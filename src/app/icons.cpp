@@ -28,6 +28,32 @@ const QColor kRed(0xC8, 0x30, 0x30);
 const QColor kYellow(0xE8, 0xB0, 0x20);
 const QColor kPaper(0xF4, 0xF4, 0xF0);
 
+// The toolbar's pictures are the project's own artwork, one PNG per size;
+// the rest are drawn here.
+const char* bitmapName(IconId id)
+{
+    switch (id) {
+    case IconId::Run: return "01-run";
+    case IconId::Pause: return "02-pause";
+    case IconId::SingleStep: return "03-single-step";
+    case IconId::StepOver: return "04-step-over";
+    case IconId::Library: return "05-library";
+    case IconId::Disc: return "06-change-disc";
+    case IconId::Cartridge: return "07-change-cartridge";
+    case IconId::Tape: return "08-tape-control";
+    case IconId::LoadSnapshot: return "09-load-snapshot";
+    case IconId::SaveSnapshot: return "10-save-snapshot";
+    case IconId::Photo: return "11-screen-thumbnail";
+    case IconId::Registers: return "12-crtc-registers";
+    case IconId::Assembler: return "13-assembler";
+    case IconId::Settings: return "14-settings";
+    case IconId::FullScreen: return "15-full-screen";
+    case IconId::Theme: return "16-dark-theme";
+    case IconId::Help: return "17-help";
+    default: return nullptr;
+    }
+}
+
 QPen outline(const QColor& colour = ink(), qreal width = 1.4)
 {
     QPen pen(colour, width);
@@ -313,9 +339,21 @@ void draw(QPainter& p, IconId id)
 
 }  // namespace
 
+static void ensurePictures()
+{
+    Q_INIT_RESOURCE(macape);
+}
+
 QIcon makeIcon(IconId id)
 {
+    ensurePictures();
     QIcon icon;
+    if (const char* name = bitmapName(id)) {
+        for (int size : {24, 32, 48, 64, 128, 256})
+            icon.addFile(QStringLiteral(":/icons/toolbar/%1/%2.png").arg(size).arg(QLatin1String(name)));
+        if (!icon.isNull())
+            return icon;
+    }
     for (int scale : {1, 2, 3}) {
         QPixmap pixmap(kGrid * scale, kGrid * scale);
         pixmap.fill(Qt::transparent);
@@ -334,6 +372,7 @@ QIcon makeToggleIcon(IconId id)
 {
     QIcon icon = makeIcon(id);
     const QPalette look = QGuiApplication::palette();
+    const char* name = bitmapName(id);
     for (int scale : {1, 2, 3}) {
         QPixmap pixmap(kGrid * scale, kGrid * scale);
         pixmap.fill(Qt::transparent);
@@ -346,7 +385,18 @@ QIcon makeToggleIcon(IconId id)
         painter.setBrush(look.color(QPalette::Window));
         painter.drawRoundedRect(QRectF(0, 0, kGrid, kGrid), 3, 3);
         painter.save();
-        draw(painter, id);
+        if (name) {
+            const int assetSize = scale == 1 ? 24 : scale == 2 ? 48 : 64;
+            const QPixmap art(QStringLiteral(":/icons/toolbar/%1/%2.png").arg(assetSize).arg(QLatin1String(name)));
+            if (!art.isNull()) {
+                painter.setRenderHint(QPainter::SmoothPixmapTransform);
+                painter.drawPixmap(QRectF(0, 0, kGrid, kGrid), art, QRectF(art.rect()));
+            } else {
+                draw(painter, id);
+            }
+        } else {
+            draw(painter, id);
+        }
         painter.restore();
         // The tick, in the corner.
         const QColor mark = readable(look.color(QPalette::Text), look.color(QPalette::Window));
