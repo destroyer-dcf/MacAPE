@@ -769,11 +769,11 @@ LibraryDialog::LibraryDialog(const QStringList& folders, QWidget* parent)
         IconId icon;
     };
     const FilterButton filterButtons[5] = {
-        {"bDiscs", QString(), tr("Discs: lists them alone when down"), IconId::Disc},
-        {"bTapes", QString(), tr("Tapes: lists them alone when down"), IconId::Tape},
-        {"bCartridges", QString(), tr("Cartridges: lists them alone when down"), IconId::Cartridge},
-        {"bCpc", tr("CPC"), tr("Lists the programs for the CPC: those not marked for the Plus"), IconId::Run},
-        {"bPlus", tr("CPC+"), tr("Lists the programs for the Plus: the cartridges, and what is marked CPC+"), IconId::Run},
+        {"bDiscs", QString(), tr("Discs: lists them alone when down"), IconId::UiDisc},
+        {"bTapes", QString(), tr("Tapes: lists them alone when down"), IconId::UiTape},
+        {"bCartridges", QString(), tr("Cartridges: lists them alone when down"), IconId::UiCartridge},
+        {"bCpc", tr("CPC"), tr("Lists the programs for the CPC: those not marked for the Plus"), IconId::UiCpc},
+        {"bPlus", tr("CPC+"), tr("Lists the programs for the Plus: the cartridges, and what is marked CPC+"), IconId::UiCpcPlus},
     };
     const QColor paper = palette().color(QPalette::Base);
     const QColor ink = readable(palette().color(QPalette::Text), paper);
@@ -794,11 +794,11 @@ LibraryDialog::LibraryDialog(const QStringList& folders, QWidget* parent)
         button->setToolTip(filterButtons[n].hint);
         button->setStyleSheet(look);
         const QString text = filterButtons[n].text;
-        if (text.isEmpty()) {
-            setThemedIcon(button, filterButtons[n].icon, true);
-            button->setIconSize(QSize(22, 22));
-        } else {
+        setThemedIcon(button, filterButtons[n].icon, true);
+        button->setIconSize(QSize(22, 22));
+        if (!text.isEmpty()) {
             button->setText(text);
+            button->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
         }
         button->setFocusPolicy(Qt::NoFocus);
         connect(button, &QToolButton::toggled, this, [this, button, text](bool down) {
@@ -903,8 +903,8 @@ void LibraryDialog::fill()
     // Sorted once they are all there, not one by one.
     list_->setSortingEnabled(false);
     // The pictures of the kinds, drawn for the look in use.
-    const QIcon kIcons[] = {makeIcon(IconId::Disc), makeIcon(IconId::LoadSnapshot), makeIcon(IconId::Tape),
-                            makeIcon(IconId::Cartridge), makeIcon(IconId::Run)};
+    const QIcon kIcons[] = {makeIcon(IconId::UiDisc), makeIcon(IconId::UiSnapshot), makeIcon(IconId::UiTape),
+                            makeIcon(IconId::UiCartridge), makeIcon(IconId::UiSession)};
     for (int i = 0; i < entries_.size(); ++i) {
         const LibraryEntry& entry = entries_[i];
         const QString kind = entry.kind == LibraryEntry::Disc        ? tr("Disc")
@@ -945,7 +945,7 @@ void LibraryDialog::updateThumbnails()
         const QString picture = pictureOf(entry, *found);
         thumbnails_ << (picture.isEmpty() ? QString() : folder + '/' + picture);
     }
-    const QIcon kPhoto = makeIcon(IconId::Photo);
+    const QIcon kPhoto = makeIcon(IconId::UiPhoto);
     for (int row = 0; row < list_->topLevelItemCount(); ++row) {
         QTreeWidgetItem* item = list_->topLevelItem(row);
         const QString& picture = thumbnails_[item->data(0, Qt::UserRole).toInt()];

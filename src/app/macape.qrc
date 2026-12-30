@@ -118,4 +118,14 @@
         <file alias="256/16-dark-theme.png">resources/icons/toolbar/256/16-dark-theme.png</file>
         <file alias="256/17-help.png">resources/icons/toolbar/256/17-help.png</file>
     </qresource>
+    <qresource prefix="/icons/ui">
+        <file alias="captura.svg">resources/icons/ui/captura.svg</file>
+        <file alias="cargar-estado.svg">resources/icons/ui/cargar-estado.svg</file>
+        <file alias="cartucho.svg">resources/icons/ui/cartucho.svg</file>
+        <file alias="cinta.svg">resources/icons/ui/cinta.svg</file>
+        <file alias="cpc-plus.svg">resources/icons/ui/cpc-plus.svg</file>
+        <file alias="cpc.svg">resources/icons/ui/cpc.svg</file>
+        <file alias="disco.svg">resources/icons/ui/disco.svg</file>
+        <file alias="ejecutar.svg">resources/icons/ui/ejecutar.svg</file>
+    </qresource>
 </RCC>

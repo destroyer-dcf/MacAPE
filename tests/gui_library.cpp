@@ -812,8 +812,9 @@ int main(int argc, char* argv[])
             if (!buttons[n])
                 return checkSummary("gui_library");
         }
-        // The kinds have their picture, the machines their name.
-        CHECK(!buttons[0]->icon().isNull() && !buttons[1]->icon().isNull() && !buttons[2]->icon().isNull());
+        // Every filter has its picture; the machines keep their names beside it.
+        for (int n = 0; n < 5; ++n)
+            CHECK(!buttons[n]->icon().isNull());
         CHECK(buttons[3]->text() == "CPC" && buttons[4]->text() == "CPC+");
 
         using Filter = LibraryDialog::Filter;

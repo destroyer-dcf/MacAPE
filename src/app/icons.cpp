@@ -7,8 +7,10 @@
 
 #include <QAbstractButton>
 #include <QApplication>
+#include <QFile>
 #include <QPainter>
 #include <QPainterPath>
+#include <QSvgRenderer>
 #include <QPixmap>
 
 namespace {
@@ -50,6 +52,23 @@ const char* bitmapName(IconId id)
     case IconId::FullScreen: return "15-full-screen";
     case IconId::Theme: return "16-dark-theme";
     case IconId::Help: return "17-help";
+    default: return nullptr;
+    }
+}
+
+// The Lucide SVGs of iconos-ui, for the Library window's own buttons and
+// columns. Their strokes take the look's ink colour when drawn.
+const char* uiSvgName(IconId id)
+{
+    switch (id) {
+    case IconId::UiDisc: return "disco";
+    case IconId::UiTape: return "cinta";
+    case IconId::UiCartridge: return "cartucho";
+    case IconId::UiCpc: return "cpc";
+    case IconId::UiCpcPlus: return "cpc-plus";
+    case IconId::UiSnapshot: return "cargar-estado";
+    case IconId::UiSession: return "ejecutar";
+    case IconId::UiPhoto: return "captura";
     default: return nullptr;
     }
 }
@@ -334,6 +353,8 @@ void draw(QPainter& p, IconId id)
         p.drawText(QRectF(2, 2, 16, 16), Qt::AlignCenter, QStringLiteral("?"));
         break;
     }
+    default:
+        break;
     }
 }
 
@@ -344,10 +365,40 @@ static void ensurePictures()
     Q_INIT_RESOURCE(macape);
 }
 
+bool paintSvg(QPainter& painter, const char* name, const QRectF& target, const QColor& colour)
+{
+    QFile file(QStringLiteral(":/icons/ui/%1.svg").arg(QLatin1String(name)));
+    if (!file.open(QIODevice::ReadOnly))
+        return false;
+    QByteArray svg = file.readAll();
+    svg.replace("currentColor", colour.name(QColor::HexRgb).toLatin1());
+    QSvgRenderer renderer(svg);
+    if (!renderer.isValid())
+        return false;
+    renderer.render(&painter, target);
+    return true;
+}
+
 QIcon makeIcon(IconId id)
 {
     ensurePictures();
     QIcon icon;
+    if (const char* ui = uiSvgName(id)) {
+        const QColor colour = ink();
+        for (int scale : {1, 2, 3}) {
+            QPixmap pixmap(24 * scale, 24 * scale);
+            pixmap.fill(Qt::transparent);
+            QPainter painter(&pixmap);
+            painter.setRenderHint(QPainter::Antialiasing);
+            const bool drew = paintSvg(painter, ui, QRectF(0, 0, 24 * scale, 24 * scale), colour);
+            painter.end();
+            if (!drew)
+                return {};
+            pixmap.setDevicePixelRatio(scale);
+            icon.addPixmap(pixmap);
+        }
+        return icon;
+    }
     if (const char* name = bitmapName(id)) {
         for (int size : {24, 32, 48, 64, 128, 256})
             icon.addFile(QStringLiteral(":/icons/toolbar/%1/%2.png").arg(size).arg(QLatin1String(name)));
@@ -373,6 +424,7 @@ QIcon makeToggleIcon(IconId id)
     QIcon icon = makeIcon(id);
     const QPalette look = QGuiApplication::palette();
     const char* name = bitmapName(id);
+    const char* ui = uiSvgName(id);
     for (int scale : {1, 2, 3}) {
         QPixmap pixmap(kGrid * scale, kGrid * scale);
         pixmap.fill(Qt::transparent);
@@ -394,6 +446,8 @@ QIcon makeToggleIcon(IconId id)
             } else {
                 draw(painter, id);
             }
+        } else if (ui) {
+            paintSvg(painter, ui, QRectF(0, 0, kGrid, kGrid), ink());
         } else {
             draw(painter, id);
         }

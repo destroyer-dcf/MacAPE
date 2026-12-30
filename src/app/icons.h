@@ -32,6 +32,15 @@ enum class IconId {
     Graphics,
     // The switch between the light look and the dark one.
     Theme,
+    // The line pictograms of iconos-ui, for the Library window.
+    UiDisc,
+    UiTape,
+    UiCartridge,
+    UiCpc,
+    UiCpcPlus,
+    UiSnapshot,
+    UiSession,
+    UiPhoto,
 };
 
 class QAbstractButton;

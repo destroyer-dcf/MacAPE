@@ -1,4 +1,4 @@
-find_package(Qt6 6.4 REQUIRED COMPONENTS Widgets OpenGLWidgets)
+find_package(Qt6 6.4 REQUIRED COMPONENTS Widgets OpenGLWidgets Svg)
 find_package(SDL2 REQUIRED)
 # vcpkg's SDL2 built to be linked in (Windows, Mac) has a name of its own.
 if(NOT TARGET SDL2::SDL2 AND TARGET SDL2::SDL2-static)
@@ -100,7 +100,7 @@ target_compile_definitions(tuxape_app PRIVATE
     # none beside the program.
     TUXAPE_DEV_PLUGIN_DIR="${PROJECT_SOURCE_DIR}/plugins"
 )
-target_link_libraries(tuxape_app PUBLIC tuxape_core tuxape_sign Qt6::Widgets Qt6::OpenGLWidgets)
+target_link_libraries(tuxape_app PUBLIC tuxape_core tuxape_sign Qt6::Widgets Qt6::OpenGLWidgets Qt6::Svg)
 target_link_libraries(tuxape_app PRIVATE SDL2::SDL2)
 
 # The languages of the interface: English, the language of the sources, and
