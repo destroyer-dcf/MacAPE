@@ -5,7 +5,7 @@
 
 // The languages TuxAPE's windows can be in: English, the language of its
 // sources, and each translation there is of them. Translations are built
-// in (src/app/translations/tuxape_<code>.ts), or a tuxape_<code>.qm put in
+// in (src/app/translations/macape_<code>.ts), or a macape_<code>.qm put in
 // the languages folder beside the program: a language is added without
 // touching the code.
 struct Language {

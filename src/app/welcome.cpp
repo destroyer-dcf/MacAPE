@@ -12,7 +12,7 @@
 // there once asked for.
 static void needPictures()
 {
-    Q_INIT_RESOURCE(tuxape);
+    Q_INIT_RESOURCE(macape);
 }
 
 QPixmap welcomePicture()

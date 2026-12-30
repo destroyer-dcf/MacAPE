@@ -15,7 +15,7 @@
 namespace {
 
 constexpr char kBuiltIn[] = ":/i18n";
-constexpr char kPrefix[] = "tuxape_";
+constexpr char kPrefix[] = "macape_";
 
 // Each translation says what its language is called, in that language: the
 // text below, translated. The translator of a new language writes its

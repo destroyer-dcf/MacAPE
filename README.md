@@ -89,26 +89,26 @@ autre dossier avec la variable d'environnement `TUXAPE_ROM_DIR`.
 
 ## Langues
 
-L'interface est en anglais, la langue des sources, ou en français : on la
+L'interface est en anglais, la langue des sources, en français ou en espagnol : on la
 choisit dans **Settings ▸ Language**. TuxAPE redémarre alors dans la nouvelle
 langue, en gardant l'état de la machine, ses disquettes et sa cassette.
 
 Les traductions sont celles de Qt : un fichier
-`src/app/translations/tuxape_<langue>.ts` par langue, qui se modifie avec Qt
+`src/app/translations/macape_<langue>.ts` par langue, qui se modifie avec Qt
 Linguist et se compile dans le programme. Pour ajouter une langue :
 
 ```sh
 printf '<?xml version="1.0" encoding="utf-8"?>\n<!DOCTYPE TS>\n<TS version="2.1" language="es_ES"></TS>\n' \
-    > src/app/translations/tuxape_es.ts                # un fichier vide pour l'espagnol
+    > src/app/translations/macape_es.ts                # un fichier vide pour l'espagnol
 cmake --preset dev                                   # le nouveau fichier est trouvé
 cmake --build build --target update_translations     # lupdate : les textes des sources
-linguist src/app/translations/tuxape_es.ts            # traduire, y compris le nom de la langue
+linguist src/app/translations/macape_es.ts            # traduire, y compris le nom de la langue
 cmake --build build
 ```
 
 Le texte « English » du contexte `Language` se traduit par le nom de la
 langue, écrit dans cette langue : c'est lui que montre le menu. Une
-traduction compilée (`tuxape_<langue>.qm`) posée dans un dossier `languages`
+traduction compilée (`macape_<langue>.qm`) posée dans un dossier `languages`
 à côté du programme s'ajoute aussi au menu, sans recompiler TuxAPE.
 
 ## Plugins
