@@ -225,9 +225,9 @@ AutoTypeDialog::AutoTypeDialog(const QString& text, QWidget* parent)
     edit_->setLineWrapMode(QPlainTextEdit::NoWrap);
     edit_->setPlainText(text);
 
-    auto* load = new QPushButton(style()->standardIcon(QStyle::SP_DialogOpenButton), tr("Load"));
+    auto* load = new QPushButton(tr("Load"));
     load->setObjectName("bLoad");
-    auto* save = new QPushButton(style()->standardIcon(QStyle::SP_DialogSaveButton), tr("Save"));
+    auto* save = new QPushButton(tr("Save"));
     save->setObjectName("bSave");
     const QString filter = tr("Text files (*.txt);;All files (*)");
     connect(load, &QPushButton::clicked, this, [this, filter] {

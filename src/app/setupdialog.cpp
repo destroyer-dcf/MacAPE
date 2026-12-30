@@ -466,7 +466,7 @@ SetupDialog::SetupDialog(const Settings& settings, QWidget* parent)
     fillProfiles();
     profileLabel->setBuddy(profile_);
     connect(profile_, &QComboBox::activated, this, &SetupDialog::profileChosen);
-    auto* saveProfile = new QPushButton(style()->standardIcon(QStyle::SP_DialogSaveButton), tr("Save"), content);
+    auto* saveProfile = new QPushButton(tr("Save"), content);
     saveProfile->setObjectName("bSaveProfile");
     connect(saveProfile, &QPushButton::clicked, this, &SetupDialog::saveProfileAs);
     header->addWidget(profileLabel);
@@ -510,11 +510,11 @@ SetupDialog::SetupDialog(const Settings& settings, QWidget* parent)
 
     // The keyboard layout's Load and Save sit beside OK, on the Input page
     // only.
-    loadKeys_ = new QPushButton(style()->standardIcon(QStyle::SP_DialogOpenButton), tr("Load Layout..."));
+    loadKeys_ = new QPushButton(tr("Load Layout..."));
     loadKeys_->setObjectName("bLoadKeys");
     loadKeys_->setToolTip(tr("Which keys of this computer press which keys of the CPC: a layout saved before, or "
                              "one of WinAPE's (.kbd)"));
-    saveKeys_ = new QPushButton(style()->standardIcon(QStyle::SP_DialogSaveButton), tr("Save Layout..."));
+    saveKeys_ = new QPushButton(tr("Save Layout..."));
     saveKeys_->setObjectName("bSaveKeys");
     saveKeys_->setToolTip(tr("Keeps which keys of this computer press which keys of the CPC, in a file (.kbd)"));
     connect(loadKeys_, &QPushButton::clicked, this, [this] {
