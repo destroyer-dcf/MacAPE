@@ -151,7 +151,7 @@ public:
         buttons_.insert(action, button);
         button->setIcon(icon);
         button->setIconSize(QSize(window_->toolbar_ ? 24 : 20, window_->toolbar_ ? 24 : 20));
-        button->setFixedSize(window_->toolbar_ ? 32 : kButtonSize, window_->toolbar_ ? 32 : kButtonSize);
+        button->setFixedSize(window_->toolbar_ ? 28 : kButtonSize, window_->toolbar_ ? 28 : kButtonSize);
         button->setAutoRaise(true);
         // The buttons must not take the keyboard away from the emulated machine.
         button->setFocusPolicy(Qt::NoFocus);
@@ -908,7 +908,7 @@ QToolButton* MainWindow::addButton(IconId icon, const QString& hint, QAction* ac
     auto* button = new QToolButton(controlPanel_);
     setThemedIcon(button, icon);
     button->setIconSize(QSize(toolbar_ ? 24 : 20, toolbar_ ? 24 : 20));
-    const int side = toolbar_ ? 32 : kButtonSize;
+    const int side = toolbar_ ? 28 : kButtonSize;
     button->setFixedSize(side, side);
     button->setAutoRaise(true);
     button->setToolTip(hint);
@@ -1038,8 +1038,8 @@ void MainWindow::createNativeToolbar()
     toolbar_->setFloatable(false);
     toolbar_->setToolButtonStyle(Qt::ToolButtonIconOnly);
     toolbar_->setIconSize(QSize(24, 24));
-    addToolBar(Qt::TopToolBarArea, toolbar_);
-    setUnifiedTitleAndToolBarOnMac(true);
+    toolbar_->setOrientation(Qt::Vertical);
+    addToolBar(Qt::LeftToolBarArea, toolbar_);
     controlPanel_ = toolbar_;
 
     addButton(IconId::Run, tr("Run (F9, Pause)"), runAction_);
@@ -1062,10 +1062,14 @@ void MainWindow::createNativeToolbar()
     addButton(IconId::Assembler, tr("Assembler (F3)"), assemblerAction_);
     // The plugins' buttons, after a separator of their own.
     pluginButtons_ = new QWidget(toolbar_);
-    auto* pluginRow = new QHBoxLayout(pluginButtons_);
+    auto* pluginRow = new QVBoxLayout(pluginButtons_);
     pluginRow->setContentsMargins(0, 0, 0, 0);
     pluginRow->setSpacing(0);
-    pluginRow->addWidget(separator(pluginButtons_));
+    auto* pluginLine = new QFrame(pluginButtons_);
+    pluginLine->setFrameShape(QFrame::HLine);
+    pluginLine->setFrameShadow(QFrame::Sunken);
+    pluginLine->setFixedWidth(kButtonSize);
+    pluginRow->addWidget(pluginLine);
     pluginButtons_->setVisible(false);
     toolbar_->addWidget(pluginButtons_);
     // The toolbar leaves the buttons off while its widget is hidden.
