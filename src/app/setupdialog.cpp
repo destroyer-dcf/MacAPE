@@ -596,10 +596,9 @@ SetupDialog::SetupDialog(const Settings& settings, QWidget* parent)
         auto* scroll = new QScrollArea(pages_);
         scroll->setFrameShape(QFrame::NoFrame);
         scroll->setWidgetResizable(true);
-        scroll->setStyleSheet(QStringLiteral(
-            "QScrollArea { background: transparent; border: none; }"
-            "QScrollArea > QWidget > QWidget { background: transparent; }"));
+        scroll->setAutoFillBackground(false);
         scroll->viewport()->setAutoFillBackground(false);
+        page->setAutoFillBackground(false);
         scroll->setWidget(page);
         pages_->addWidget(scroll);
     };
