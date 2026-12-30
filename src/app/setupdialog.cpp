@@ -207,6 +207,66 @@ private:
     SetupDialog* dialog_;
 };
 
+// A check box drawn as the switch of macOS: a pill with a white knob on
+// the left when off and on the right when on. Still a QCheckBox, so every
+// object name, signal and test keeps working.
+class MacSwitch : public QCheckBox {
+public:
+    explicit MacSwitch(const QString& text = QString(), QWidget* parent = nullptr)
+        : QCheckBox(text, parent)
+    {
+        setMinimumHeight(26);
+    }
+
+    QSize sizeHint() const override
+    {
+        QFontMetrics metrics(font());
+        QString plain = text();
+        plain.remove('&');
+        const int label = text().isEmpty() ? 0 : 10 + metrics.horizontalAdvance(plain);
+        return QSize(38 + label + 2, 26);
+    }
+
+    QSize minimumSizeHint() const override { return sizeHint(); }
+
+protected:
+    bool hitButton(const QPoint& pos) const override { return rect().contains(pos); }
+
+    void paintEvent(QPaintEvent*) override
+    {
+        QPainter painter(this);
+        painter.setRenderHint(QPainter::Antialiasing);
+        painter.setOpacity(isEnabled() ? 1.0 : 0.45);
+        const bool dark = palette().color(QPalette::Window).lightness() < 128;
+        const QRectF track(0.5, (height() - 22) / 2.0, 37, 22);
+        const bool on = isChecked();
+        painter.setPen(Qt::NoPen);
+        painter.setBrush(on ? QColor(dark ? 0x0A : 0x00, dark ? 0x84 : 0x7A, 0xFF)
+                            : (dark ? QColor(0x48, 0x48, 0x4A) : QColor(0xD1, 0xD1, 0xD6)));
+        painter.drawRoundedRect(track, 11, 11);
+        const QRectF knob(track.left() + (on ? track.width() - 20 : 2), track.top() + 2, 18, 18);
+        painter.setBrush(QColor(0, 0, 0, 48));
+        painter.drawEllipse(knob.translated(0, 1));
+        painter.setBrush(Qt::white);
+        painter.drawEllipse(knob);
+        if (hasFocus()) {
+            painter.setOpacity(1.0);
+            painter.setBrush(Qt::NoBrush);
+            painter.setPen(QPen(palette().color(QPalette::Highlight), 2));
+            painter.drawRoundedRect(track.adjusted(-3, -3, 3, 3), 14, 14);
+        }
+        if (!text().isEmpty()) {
+            painter.setOpacity(1.0);
+            painter.setPen(palette().color(isEnabled() ? QPalette::Active : QPalette::Disabled, QPalette::WindowText));
+            const QRectF textRect(track.right() + 10, 0, width() - track.right() - 10, height());
+            QString plain = text();
+            plain.remove('&');
+            const QString shown = fontMetrics().elidedText(plain, Qt::ElideRight, static_cast<int>(textRect.width()));
+            painter.drawText(textRect, Qt::AlignVCenter | Qt::AlignLeft, shown);
+        }
+    }
+};
+
 // A rounded-square section icon in the style of macOS System Settings.
 QIcon settingsPageIcon(SetupDialog::Page page)
 {
@@ -375,7 +435,7 @@ QString settingsCardStyle(const QPalette& look)
     const QString heading = dark ? QStringLiteral("#A1A1A6") : QStringLiteral("#6E6E73");
     return QStringLiteral(
                "QGroupBox { background-color: %1; border: 1px solid %2; border-radius: 10px;"
-               " margin-top: 24px; padding: 14px 12px 12px 12px; }"
+               " margin-top: 24px; padding: 8px 10px 8px 10px; }"
                "QGroupBox::title { subcontrol-origin: margin; subcontrol-position: top left;"
                " left: 4px; top: 1px; color: %3; }")
         .arg(card, edge, heading);
@@ -479,7 +539,7 @@ SetupDialog::SetupDialog(const Settings& settings, QWidget* parent)
     content->setAutoFillBackground(true);
     const auto addPage = [&](QWidget* page) {
         if (QLayout* pageLayout = page->layout()) {
-            pageLayout->setContentsMargins(22, 12, 22, 18);
+            pageLayout->setContentsMargins(22, 10, 22, 10);
             pageLayout->setSpacing(12);
         }
         auto* scroll = new QScrollArea(pages_);
@@ -628,32 +688,32 @@ QWidget* SetupDialog::createGeneralPage()
     crtcRow->addWidget(crtcLabel);
     crtcRow->addWidget(crtcType_, 1);
 
-    enablePlus_ = new QCheckBox(tr("Enable Plus Features"));
+    enablePlus_ = new MacSwitch(tr("Enable Plus Features"));
     enablePlus_->setObjectName("ckEnablePlus");
     enablePlus_->setToolTip(tr("Needs a cartridge, on the Memory page"));
-    plusPpi_ = new QCheckBox(tr("Plus PPI Emulation"));
+    plusPpi_ = new MacSwitch(tr("Plus PPI Emulation"));
     plusPpi_->setObjectName("ckPlusPPI");
     auto* plusPpi = plusPpi_;
-    fourDrives_ = new QCheckBox(tr("Enable Four Drives (Non-Standard)"));
+    fourDrives_ = new MacSwitch(tr("Enable Four Drives (Non-Standard)"));
     fourDrives_->setObjectName("ckFourDrives");
     fourDrives_->setToolTip(tr("Drives C: and D:, for CP/M Plus and the few programs that know of them"));
     auto* fourDrives = fourDrives_;
-    fastDisc_ = new QCheckBox(tr("&Fast Disc Emulation"));
+    fastDisc_ = new MacSwitch(tr("&Fast Disc Emulation"));
     fastDisc_->setObjectName("ckFastDisc");
-    flyback_ = new QCheckBox(tr("Save Screenshot on Frame Flyback"));
+    flyback_ = new MacSwitch(tr("Save Screenshot on Frame Flyback"));
     flyback_->setObjectName("ckFlyback");
     auto* flyback = flyback_;
     // TuxAPE never looks for updates by itself.
-    auto* disableUpdate = notYet(new QCheckBox(tr("Disable Automatic Update")));
+    auto* disableUpdate = notYet(new MacSwitch(tr("Disable Automatic Update")));
     disableUpdate->setObjectName("ckDisableUpdate");
     disableUpdate->setChecked(true);
     auto* update = notYet(new QPushButton(tr("Check for updates now")));
     update->setObjectName("bUpdate");
     // TuxAPE's own: its picture as it starts, for those who want it.
-    welcome_ = new QCheckBox(tr("Show the welcome picture at start-up"));
+    welcome_ = new MacSwitch(tr("Show the welcome picture at start-up"));
     welcome_->setObjectName("ckWelcome");
     // TuxAPE's own, under Wayland only: windows back where they were.
-    throughX11_ = new QCheckBox(tr("Put the windows back where they were (through XWayland, from the next start)"));
+    throughX11_ = new MacSwitch(tr("Put the windows back where they were (through XWayland, from the next start)"));
     throughX11_->setObjectName("ckThroughX11");
     throughX11_->setToolTip(tr("Under Wayland, the system chooses where windows go. Started through XWayland, MacAPE "
                                "opens its windows again on the screens and at the places they had"));
@@ -688,7 +748,7 @@ QWidget* SetupDialog::createGeneralPage()
     speedRow->addWidget(speed_, 1);
     speedRow->addWidget(speedLabel_);
 
-    displayEvery_ = new QCheckBox(tr("&Display Every"));
+    displayEvery_ = new MacSwitch(tr("&Display Every"));
     displayEvery_->setObjectName("ckUseRate");
     displayEveryFrames_ = new QSpinBox;
     displayEveryFrames_->setObjectName("edRate");
@@ -699,7 +759,7 @@ QWidget* SetupDialog::createGeneralPage()
     everyRow->addWidget(new QLabel(tr("frame(s)")));
     everyRow->addStretch(1);
 
-    turbo_ = new QCheckBox(tr("Turbo Mode"));
+    turbo_ = new MacSwitch(tr("Turbo Mode"));
     turbo_->setObjectName("ckTurbo");
     turbo_->setToolTip(tr("Every instruction takes a microsecond: faster, and unlike a real CPC"));
     auto* turbo = turbo_;
@@ -749,7 +809,7 @@ QWidget* SetupDialog::createDisplayPage()
     // ---- TuxAPE's own: the keys being pressed, on the picture ----
     auto* keysBox = new QGroupBox(tr("Keys on Screen"));
     keysBox->setObjectName("gbKeysOnScreen");
-    keysOnScreen_ = new QCheckBox(tr("Show the CPC Keys Pressed"));
+    keysOnScreen_ = new MacSwitch(tr("Show the CPC Keys Pressed"));
     keysOnScreen_->setObjectName("ckKeysOnScreen");
     keysOnScreen_->setToolTip(tr("The keys of the CPC being pressed, as its own keyboard has them printed, shown "
                                  "on the picture until a moment after they are let go: for a stream or a video "
@@ -810,15 +870,15 @@ QWidget* SetupDialog::createDisplayPage()
     optionBoxes[1]->setObjectName("gbFullScreen");
     for (int mode = 0; mode < 2; ++mode) {
         auto* layout = new QVBoxLayout(optionBoxes[mode]);
-        layout->setSpacing(2);
+        layout->setSpacing(1);
         for (int i = 0; i < 6; ++i) {
-            windowOptions_[mode][i] = new QCheckBox(optionTexts[i]);
+            windowOptions_[mode][i] = new MacSwitch(optionTexts[i]);
             windowOptions_[mode][i]->setObjectName(QString::fromLatin1(optionNames[i]) + (mode ? "FS" : ""));
             layout->addWidget(windowOptions_[mode][i]);
         }
         if (mode == 0) {
             // Stretching is the window system's business here.
-            auto* stretch = notYet(new QCheckBox(tr("DirectX Stretch")));
+            auto* stretch = notYet(new MacSwitch(tr("DirectX Stretch")));
             stretch->setObjectName("ckDXStretch");
             layout->addWidget(stretch);
         }
@@ -827,22 +887,22 @@ QWidget* SetupDialog::createDisplayPage()
 
     // ---- Shared ----
     auto* sharedBox = new QGroupBox(tr("Shared"));
-    pal_ = new QCheckBox(tr("PAL Emulation"));
+    pal_ = new MacSwitch(tr("PAL Emulation"));
     pal_->setObjectName("ckPAL");
     // TuxAPE's own.
-    crtShader_ = new QCheckBox(tr("CTM644 Monitor Shader"));
+    crtShader_ = new MacSwitch(tr("CTM644 Monitor Shader"));
     crtShader_->setObjectName("ckCrtShader");
     crtShader_->setToolTip(tr("The picture as an Amstrad CTM644 shows it: scan lines, the tube's mask, the glow of bright "
                               "areas and the curve of the glass. Needs a graphics card; best in full screen."));
-    linearPalette_ = new QCheckBox(tr("Linear Palette"));
+    linearPalette_ = new MacSwitch(tr("Linear Palette"));
     linearPalette_->setObjectName("ckLinearPalette");
     connect(linearPalette_, &QCheckBox::toggled, this, &SetupDialog::updatePreview);
-    driveLed_ = new QCheckBox(tr("On-Screen Drive LED"));
+    driveLed_ = new MacSwitch(tr("On-Screen Drive LED"));
     driveLed_->setObjectName("ckDriveLED");
-    showTrack_ = new QCheckBox(tr("Show Drive Cylinders"));
+    showTrack_ = new MacSwitch(tr("Show Drive Cylinders"));
     showTrack_->setObjectName("ckShowTrack");
     auto* sharedLayout = new QVBoxLayout(sharedBox);
-    sharedLayout->setSpacing(2);
+    sharedLayout->setSpacing(1);
     for (QCheckBox* box : {pal_, linearPalette_, driveLed_, showTrack_})
         sharedLayout->addWidget(box);
 
@@ -861,7 +921,7 @@ QWidget* SetupDialog::createDisplayPage()
                        "areas and the curve of the glass. Needs a graphics card; best in full screen."));
     });
     auto* shaderGrid = new QGridLayout(shaderBox);
-    shaderGrid->setVerticalSpacing(2);
+    shaderGrid->setVerticalSpacing(1);
     crtShader_->setText(tr("Enabled"));
     auto* defaults = new QPushButton(tr("Defaults"));
     defaults->setObjectName("bCrtDefaults");
@@ -902,7 +962,7 @@ QWidget* SetupDialog::createDisplayPage()
         shaderGrid->addWidget(value, row, column + 2);
         crtSliders_[i] = slider;
     }
-    displaySync_ = new QCheckBox(tr("In step with a 50 Hz screen"));
+    displaySync_ = new MacSwitch(tr("In step with a 50 Hz screen"));
     displaySync_->setObjectName("ckDisplaySync");
     displaySync_->setToolTip(tr("On a screen set to 50 Hz (or 100 Hz) the machine runs one frame to each picture the screen "
                                 "shows: what scrolls is as smooth as on a CTM644. On any other screen this does nothing."));
@@ -919,7 +979,7 @@ QWidget* SetupDialog::createDisplayPage()
     connect(crtQuality_, &QComboBox::currentIndexChanged, this, announce);
     // Without the shader, the picture can show what the tube draws under
     // the monitor's case too.
-    wholeRaster_ = new QCheckBox(tr("Without it: the whole picture the tube draws, what the monitor's case hides too"));
+    wholeRaster_ = new MacSwitch(tr("Without it: the whole picture the tube draws, what the monitor's case hides too"));
     wholeRaster_->setObjectName("ckWholeRaster");
     wholeRaster_->setToolTip(tr("The 64 microseconds of each line and its 312 lines, borders and sync included, "
                                 "around the part WinAPE shows"));
@@ -969,6 +1029,7 @@ QWidget* SetupDialog::createDisplayPage()
     brightLayout->addWidget(brightnessLabel_);
 
     auto* grid = new QGridLayout;
+    grid->setVerticalSpacing(3);
     grid->addWidget(holdBox, 0, 0, 2, 1);
     grid->addWidget(optionBoxes[0], 0, 1);
     grid->addWidget(optionBoxes[1], 0, 2);
@@ -1108,21 +1169,21 @@ QWidget* SetupDialog::createSoundPage()
 
     // ---- Other Sounds ----
     auto* otherBox = new QGroupBox(tr("Other Sounds"));
-    discSounds_ = new QCheckBox(tr("Disc Drive Sounds"));
+    discSounds_ = new MacSwitch(tr("Disc Drive Sounds"));
     discSounds_->setObjectName("ckDiscSound");
     discSounds_->setToolTip(tr("A real CPC 6128's 3\" drive, recorded: its motor starting, turning and stopping, "
                                "the head's steps and seeks"));
     auto* discSounds = discSounds_;
-    tapeSounds_ = new QCheckBox(tr("Tape Loading Sounds"));
+    tapeSounds_ = new MacSwitch(tr("Tape Loading Sounds"));
     tapeSounds_->setObjectName("ckTapeSound");
-    printerSounds_ = new QCheckBox(tr("Printer Sounds"));
+    printerSounds_ = new MacSwitch(tr("Printer Sounds"));
     printerSounds_->setObjectName("ckPrinterSound");
     printerSounds_->setToolTip(tr("The DMP2000's needles, carriage, paper and beeper, heard beside the machine"));
-    keyboardSounds_ = new QCheckBox(tr("Keyboard Sounds"));
+    keyboardSounds_ = new MacSwitch(tr("Keyboard Sounds"));
     keyboardSounds_->setObjectName("ckKeyboardSound");
     keyboardSounds_->setToolTip(tr("The CPC's keys heard as they are typed on: plungers on a membrane in a hollow case, "
                                    "in a small office"));
-    amDrum_ = new QCheckBox(tr("AmDrum"));
+    amDrum_ = new MacSwitch(tr("AmDrum"));
     amDrum_->setObjectName("ckAmDrum");
     amDrum_->setToolTip(tr("A sound converter on ports #FF00 to #FFFF"));
     auto* amDrum = amDrum_;
@@ -1256,10 +1317,10 @@ QWidget* SetupDialog::createInputPage()
     bindings->addWidget(boxes[1]);  // WinAPE has "Num Lock On" on the left
     bindings->addWidget(boxes[0]);
 
-    joystick_ = new QCheckBox(tr("Enable Joystick"));
+    joystick_ = new MacSwitch(tr("Enable Joystick"));
     joystick_->setObjectName("ckJoystick");
     joystick_->setToolTip(tr("A joystick or game pad plugged into this computer is the CPC's joystick"));
-    amxMouse_ = new QCheckBox(tr("Enable AMX Mouse"));
+    amxMouse_ = new MacSwitch(tr("Enable AMX Mouse"));
     amxMouse_->setObjectName("ckAMXMouse");
     amxMouse_->setToolTip(tr("This computer's mouse, over the picture, is an AMX mouse on the CPC's joystick port"));
     auto* mouse = amxMouse_;
@@ -1691,7 +1752,7 @@ QWidget* SetupDialog::createOtherPage()
     // ---- Symbiface II: to come ----
     auto* symbiface = new QGroupBox(tr("Symbiface II"));
     auto* symbifaceLayout = new QVBoxLayout(symbiface);
-    auto* ide = notYet(new QCheckBox(tr("Enable IDE Devices")));
+    auto* ide = notYet(new MacSwitch(tr("Enable IDE Devices")));
     ide->setObjectName("ckIDE");
     symbifaceLayout->addWidget(ide);
     for (const QString& title : {tr("Master"), tr("Slave")}) {
@@ -1717,7 +1778,7 @@ QWidget* SetupDialog::createOtherPage()
                     {tr("Enable PS/2 Mouse"), "ckPS2Mouse"},
                     {tr("Adjust Mouse for Screen Mode"), "ckAdjustMouse"}};
     for (const auto& device : kDevices) {
-        auto* box = notYet(new QCheckBox(device.text));
+        auto* box = notYet(new MacSwitch(device.text));
         box->setObjectName(device.name);
         symbifaceLayout->addWidget(box);
     }
@@ -1820,7 +1881,7 @@ QWidget* SetupDialog::createMemoryPage()
         connect(ram_[i], &QRadioButton::toggled, this, &SetupDialog::updateTotalRam);
         ramLayout->addWidget(ram_[i]);
     }
-    siliconDisc_ = new QCheckBox(tr("256K Silicon Disc"));
+    siliconDisc_ = new MacSwitch(tr("256K Silicon Disc"));
     siliconDisc_->setObjectName("ckSiliDisc");
     connect(siliconDisc_, &QCheckBox::toggled, this, &SetupDialog::updateTotalRam);
     ramLayout->addWidget(siliconDisc_);
@@ -1838,7 +1899,7 @@ QWidget* SetupDialog::createMemoryPage()
 
     // ---- Cartridge and Multiface ----
     auto* cartridgeBox = new QGroupBox(tr("Cartridge"));
-    enableCartridge_ = new QCheckBox(tr("Enable Cartridge"));
+    enableCartridge_ = new MacSwitch(tr("Enable Cartridge"));
     enableCartridge_->setObjectName("ckEnableCart");
     cartridgeFile_ = new QLabel;
     cartridgeFile_->setObjectName("lCartridge");
@@ -1851,7 +1912,7 @@ QWidget* SetupDialog::createMemoryPage()
     cartridgeRow->addWidget(cartridgeFile_, 1);
     cartridgeRow->addWidget(browseCartridge);
     // TuxAPE's own, as ACE-DL.
-    largeCartridges_ = new QCheckBox(tr("Cartridges over 512K"));
+    largeCartridges_ = new MacSwitch(tr("Cartridges over 512K"));
     largeCartridges_->setObjectName("ckLargeCart");
     largeCartridges_->setToolTip(tr("Up to 100 pages (1.5M) in slots of 512K, as ACE-DL has them: reading the last bytes "
                                     "of page 0 chooses the slot (&3FFF the first, &3FFE the second...). Without it, the "
@@ -1863,7 +1924,7 @@ QWidget* SetupDialog::createMemoryPage()
     cartridgeLayout->addWidget(largeCartridges_);
 
     auto* multifaceBox = new QGroupBox(tr("Multiface"));
-    enableMultiface_ = new QCheckBox(tr("Enable Multiface"));
+    enableMultiface_ = new MacSwitch(tr("Enable Multiface"));
     enableMultiface_->setObjectName("ckEnableMultiface");
     enableMultiface_->setToolTip(tr("A Multiface II on the expansion port: Settings > Multiface Stop (F11) is its red button"));
     multifaceFile_ = new QLabel;
@@ -1896,11 +1957,11 @@ QWidget* SetupDialog::createMemoryPage()
     roms_->setEditTriggers(QAbstractItemView::AllEditTriggers);
     roms_->setItemDelegateForColumn(1, new RomDelegate(this));
 
-    rom32_ = new QCheckBox(tr("Enable 32 ROMs"));
+    rom32_ = new MacSwitch(tr("Enable 32 ROMs"));
     rom32_->setObjectName("ckEnable32");
-    disableRoms_ = new QCheckBox(tr("Disable all ROMS"));
+    disableRoms_ = new MacSwitch(tr("Disable all ROMS"));
     disableRoms_->setObjectName("ckDisableROMs");
-    onlyLower0And7_ = new QCheckBox(tr("Disable all but Lower, 0 and 7"));
+    onlyLower0And7_ = new MacSwitch(tr("Disable all but Lower, 0 and 7"));
     onlyLower0And7_->setObjectName("ckEnableL07");
     connect(rom32_, &QCheckBox::toggled, this, &SetupDialog::updateRomRows);
     auto* romChecks = new QHBoxLayout;
@@ -2217,7 +2278,7 @@ Dmp2000Dialog::Dmp2000Dialog(const Settings& settings, QWidget* parent)
     int shown = 7;  // DS1-1 to 3
     for (const auto& s : kSwitches) {
         const int bit = (s.bank - 1) * 8 + s.number - 1;
-        auto* box = new QCheckBox(tr("DS%1-%2: %3").arg(s.bank).arg(s.number).arg(s.text));
+        auto* box = new MacSwitch(tr("DS%1-%2: %3").arg(s.bank).arg(s.number).arg(s.text));
         box->setObjectName(QStringLiteral("ckDs%1_%2").arg(s.bank).arg(s.number));
         box->setChecked(banks >> bit & 1);
         switchesLayout->addRow(box);
