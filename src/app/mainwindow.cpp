@@ -150,7 +150,7 @@ public:
         auto* button = new QToolButton(window_->pluginButtons_);
         buttons_.insert(action, button);
         button->setIcon(icon);
-        button->setIconSize(QSize(window_->toolbar_ ? 24 : 20, window_->toolbar_ ? 24 : 20));
+        button->setIconSize(QSize(window_->toolbar_ ? 28 : 20, window_->toolbar_ ? 28 : 20));
         button->setFixedSize(window_->toolbar_ ? 28 : kButtonSize, window_->toolbar_ ? 28 : kButtonSize);
         button->setAutoRaise(true);
         // The buttons must not take the keyboard away from the emulated machine.
@@ -907,7 +907,7 @@ QToolButton* MainWindow::addButton(IconId icon, const QString& hint, QAction* ac
 {
     auto* button = new QToolButton(controlPanel_);
     setThemedIcon(button, icon);
-    button->setIconSize(QSize(toolbar_ ? 24 : 20, toolbar_ ? 24 : 20));
+    button->setIconSize(QSize(toolbar_ ? 28 : 20, toolbar_ ? 28 : 20));
     const int side = toolbar_ ? 28 : kButtonSize;
     button->setFixedSize(side, side);
     button->setAutoRaise(true);
@@ -1037,7 +1037,7 @@ void MainWindow::createNativeToolbar()
     toolbar_->setMovable(false);
     toolbar_->setFloatable(false);
     toolbar_->setToolButtonStyle(Qt::ToolButtonIconOnly);
-    toolbar_->setIconSize(QSize(24, 24));
+    toolbar_->setIconSize(QSize(28, 28));
     toolbar_->setOrientation(Qt::Vertical);
     addToolBar(Qt::LeftToolBarArea, toolbar_);
     controlPanel_ = toolbar_;
