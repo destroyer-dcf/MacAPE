@@ -207,15 +207,26 @@ private:
     SetupDialog* dialog_;
 };
 
-// A check box drawn as the switch of macOS: a pill with a white knob on
-// the left when off and on the right when on. Still a QCheckBox, so every
-// object name, signal and test keeps working.
+// A check box drawn as the switch of macOS. In a list it is a whole
+// settings row: the name on the left, the switch on the right and a fine
+// rule under it, as in System Settings. Inside a grid or a horizontal row
+// setRow(false) keeps it compact, switch beside its name. It is still a
+// QCheckBox, so every object name, signal and test keeps working.
 class MacSwitch : public QCheckBox {
 public:
     explicit MacSwitch(const QString& text = QString(), QWidget* parent = nullptr)
         : QCheckBox(text, parent)
     {
-        setMinimumHeight(26);
+        setRow(true);
+    }
+
+    void setRow(bool row)
+    {
+        row_ = row;
+        setMinimumHeight(row_ ? 40 : 26);
+        setSizePolicy(row_ ? QSizePolicy::Expanding : QSizePolicy::Preferred, QSizePolicy::Fixed);
+        updateGeometry();
+        update();
     }
 
     QSize sizeHint() const override
@@ -223,11 +234,17 @@ public:
         QFontMetrics metrics(font());
         QString plain = text();
         plain.remove('&');
-        const int label = text().isEmpty() ? 0 : 10 + metrics.horizontalAdvance(plain);
-        return QSize(38 + label + 2, 26);
+        const int label = metrics.horizontalAdvance(plain);
+        if (row_)
+            return QSize(4 + label + 12 + 38 + 4, 40);
+        const int textWidth = text().isEmpty() ? 0 : 10 + label;
+        return QSize(38 + textWidth + 10, 26);
     }
 
-    QSize minimumSizeHint() const override { return sizeHint(); }
+    QSize minimumSizeHint() const override
+    {
+        return row_ ? QSize(qMin(sizeHint().width(), 120), 40) : sizeHint();
+    }
 
 protected:
     bool hitButton(const QPoint& pos) const override { return rect().contains(pos); }
@@ -236,10 +253,22 @@ protected:
     {
         QPainter painter(this);
         painter.setRenderHint(QPainter::Antialiasing);
-        painter.setOpacity(isEnabled() ? 1.0 : 0.45);
         const bool dark = palette().color(QPalette::Window).lightness() < 128;
-        const QRectF track(0.5, (height() - 22) / 2.0, 37, 22);
         const bool on = isChecked();
+        const bool active = isEnabled();
+        QRectF track;
+        int textLeft = 0;
+        int textRight = 0;
+        if (row_) {
+            track = QRectF(width() - 39, (height() - 22) / 2.0, 37, 22);
+            textLeft = 4;
+            textRight = static_cast<int>(track.left()) - 8;
+        } else {
+            track = QRectF(0.5, (height() - 22) / 2.0, 37, 22);
+            textLeft = 48;
+            textRight = width() - 2;
+        }
+        painter.setOpacity(active ? 1.0 : 0.45);
         painter.setPen(Qt::NoPen);
         painter.setBrush(on ? QColor(dark ? 0x0A : 0x00, dark ? 0x84 : 0x7A, 0xFF)
                             : (dark ? QColor(0x48, 0x48, 0x4A) : QColor(0xD1, 0xD1, 0xD6)));
@@ -257,14 +286,36 @@ protected:
         }
         if (!text().isEmpty()) {
             painter.setOpacity(1.0);
-            painter.setPen(palette().color(isEnabled() ? QPalette::Active : QPalette::Disabled, QPalette::WindowText));
-            const QRectF textRect(track.right() + 10, 0, width() - track.right() - 10, height());
+            painter.setPen(palette().color(active ? QPalette::Active : QPalette::Disabled, QPalette::WindowText));
             QString plain = text();
             plain.remove('&');
-            const QString shown = fontMetrics().elidedText(plain, Qt::ElideRight, static_cast<int>(textRect.width()));
+            const QRect textRect(textLeft, 0, qMax(0, textRight - textLeft), height());
+            const QString shown = fontMetrics().elidedText(plain, Qt::ElideRight, textRect.width());
             painter.drawText(textRect, Qt::AlignVCenter | Qt::AlignLeft, shown);
         }
+        if (row_ && hasSwitchBelow()) {
+            painter.setOpacity(1.0);
+            painter.setPen(QPen(dark ? QColor(255, 255, 255, 24) : QColor(0, 0, 0, 22), 1));
+            painter.drawLine(QPointF(4, height() - 0.5), QPointF(width() - 4, height() - 0.5));
+        }
     }
+
+private:
+    bool hasSwitchBelow() const
+    {
+        const QWidget* parent = parentWidget();
+        if (!parent)
+            return false;
+        for (QObject* object : parent->children()) {
+            auto* widget = qobject_cast<QWidget*>(object);
+            if (widget && widget != this && widget->inherits("QCheckBox") && widget->isVisible()
+                && widget->y() > y())
+                return true;
+        }
+        return false;
+    }
+
+    bool row_ = true;
 };
 
 // A rounded-square section icon in the style of macOS System Settings.
@@ -435,7 +486,7 @@ QString settingsCardStyle(const QPalette& look)
     const QString heading = dark ? QStringLiteral("#A1A1A6") : QStringLiteral("#6E6E73");
     return QStringLiteral(
                "QGroupBox { background-color: %1; border: 1px solid %2; border-radius: 10px;"
-               " margin-top: 24px; padding: 8px 10px 8px 10px; }"
+               " margin-top: 24px; padding: 12px 14px 12px 14px; }"
                "QGroupBox::title { subcontrol-origin: margin; subcontrol-position: top left;"
                " left: 4px; top: 1px; color: %3; }")
         .arg(card, edge, heading);
@@ -718,8 +769,9 @@ QWidget* SetupDialog::createGeneralPage()
     throughX11_->setToolTip(tr("Under Wayland, the system chooses where windows go. Started through XWayland, MacAPE "
                                "opens its windows again on the screens and at the places they had"));
 
+    optionsBox->setMinimumWidth(380);
     auto* optionsLayout = new QVBoxLayout(optionsBox);
-    optionsLayout->setSpacing(3);
+    optionsLayout->setSpacing(0);
     optionsLayout->addLayout(crtcRow);
     for (QWidget* widget : {static_cast<QWidget*>(enablePlus_), static_cast<QWidget*>(plusPpi),
                             static_cast<QWidget*>(fourDrives), static_cast<QWidget*>(fastDisc_),
@@ -749,6 +801,7 @@ QWidget* SetupDialog::createGeneralPage()
     speedRow->addWidget(speedLabel_);
 
     displayEvery_ = new MacSwitch(tr("&Display Every"));
+    static_cast<MacSwitch*>(displayEvery_)->setRow(false);
     displayEvery_->setObjectName("ckUseRate");
     displayEveryFrames_ = new QSpinBox;
     displayEveryFrames_->setObjectName("edRate");
@@ -870,7 +923,7 @@ QWidget* SetupDialog::createDisplayPage()
     optionBoxes[1]->setObjectName("gbFullScreen");
     for (int mode = 0; mode < 2; ++mode) {
         auto* layout = new QVBoxLayout(optionBoxes[mode]);
-        layout->setSpacing(1);
+        layout->setSpacing(0);
         for (int i = 0; i < 6; ++i) {
             windowOptions_[mode][i] = new MacSwitch(optionTexts[i]);
             windowOptions_[mode][i]->setObjectName(QString::fromLatin1(optionNames[i]) + (mode ? "FS" : ""));
@@ -891,6 +944,7 @@ QWidget* SetupDialog::createDisplayPage()
     pal_->setObjectName("ckPAL");
     // TuxAPE's own.
     crtShader_ = new MacSwitch(tr("CTM644 Monitor Shader"));
+    static_cast<MacSwitch*>(crtShader_)->setRow(false);
     crtShader_->setObjectName("ckCrtShader");
     crtShader_->setToolTip(tr("The picture as an Amstrad CTM644 shows it: scan lines, the tube's mask, the glow of bright "
                               "areas and the curve of the glass. Needs a graphics card; best in full screen."));
@@ -902,7 +956,7 @@ QWidget* SetupDialog::createDisplayPage()
     showTrack_ = new MacSwitch(tr("Show Drive Cylinders"));
     showTrack_->setObjectName("ckShowTrack");
     auto* sharedLayout = new QVBoxLayout(sharedBox);
-    sharedLayout->setSpacing(1);
+    sharedLayout->setSpacing(0);
     for (QCheckBox* box : {pal_, linearPalette_, driveLed_, showTrack_})
         sharedLayout->addWidget(box);
 
@@ -921,7 +975,7 @@ QWidget* SetupDialog::createDisplayPage()
                        "areas and the curve of the glass. Needs a graphics card; best in full screen."));
     });
     auto* shaderGrid = new QGridLayout(shaderBox);
-    shaderGrid->setVerticalSpacing(1);
+    shaderGrid->setVerticalSpacing(6);
     crtShader_->setText(tr("Enabled"));
     auto* defaults = new QPushButton(tr("Defaults"));
     defaults->setObjectName("bCrtDefaults");
@@ -963,6 +1017,7 @@ QWidget* SetupDialog::createDisplayPage()
         crtSliders_[i] = slider;
     }
     displaySync_ = new MacSwitch(tr("In step with a 50 Hz screen"));
+    static_cast<MacSwitch*>(displaySync_)->setRow(false);
     displaySync_->setObjectName("ckDisplaySync");
     displaySync_->setToolTip(tr("On a screen set to 50 Hz (or 100 Hz) the machine runs one frame to each picture the screen "
                                 "shows: what scrolls is as smooth as on a CTM644. On any other screen this does nothing."));
@@ -980,6 +1035,7 @@ QWidget* SetupDialog::createDisplayPage()
     // Without the shader, the picture can show what the tube draws under
     // the monitor's case too.
     wholeRaster_ = new MacSwitch(tr("Without it: the whole picture the tube draws, what the monitor's case hides too"));
+    static_cast<MacSwitch*>(wholeRaster_)->setRow(false);
     wholeRaster_->setObjectName("ckWholeRaster");
     wholeRaster_->setToolTip(tr("The 64 microseconds of each line and its 312 lines, borders and sync included, "
                                 "around the part WinAPE shows"));
@@ -1028,8 +1084,11 @@ QWidget* SetupDialog::createDisplayPage()
     brightLayout->addWidget(brightness_, 1);
     brightLayout->addWidget(brightnessLabel_);
 
+    holdBox->setMaximumWidth(110);
     auto* grid = new QGridLayout;
-    grid->setVerticalSpacing(3);
+    grid->setVerticalSpacing(8);
+    grid->setColumnStretch(1, 1);
+    grid->setColumnStretch(2, 1);
     grid->addWidget(holdBox, 0, 0, 2, 1);
     grid->addWidget(optionBoxes[0], 0, 1);
     grid->addWidget(optionBoxes[1], 0, 2);
@@ -1187,7 +1246,8 @@ QWidget* SetupDialog::createSoundPage()
     amDrum_->setObjectName("ckAmDrum");
     amDrum_->setToolTip(tr("A sound converter on ports #FF00 to #FFFF"));
     auto* amDrum = amDrum_;
-    auto* otherLayout = new QHBoxLayout(otherBox);
+    auto* otherLayout = new QVBoxLayout(otherBox);
+    otherLayout->setSpacing(0);
     otherLayout->addWidget(discSounds);
     otherLayout->addWidget(tapeSounds_);
     otherLayout->addWidget(printerSounds_);
@@ -1324,11 +1384,10 @@ QWidget* SetupDialog::createInputPage()
     amxMouse_->setObjectName("ckAMXMouse");
     amxMouse_->setToolTip(tr("This computer's mouse, over the picture, is an AMX mouse on the CPC's joystick port"));
     auto* mouse = amxMouse_;
-    auto* checks = new QHBoxLayout;
+    auto* checks = new QVBoxLayout;
+    checks->setSpacing(0);
     checks->addWidget(joystick_);
-    checks->addSpacing(20);
     checks->addWidget(mouse);
-    checks->addStretch(1);
 
     auto* layout = new QVBoxLayout(page);
     layout->addLayout(keyboardRow);
@@ -1871,6 +1930,7 @@ QWidget* SetupDialog::createMemoryPage()
 
     // ---- RAM ----
     auto* ramBox = new QGroupBox(tr("RAM"));
+    ramBox->setMinimumWidth(300);
     const char* const ramNames[4] = {"rb64K", "rb128K", "rb256K", "rb4M"};
     const QString ramTexts[4] = {tr("64K"), tr("128K"), tr("64K + 256K RAM Expansion"), tr("4M Expansion")};
     auto* ramLayout = new QVBoxLayout(ramBox);
@@ -1964,11 +2024,11 @@ QWidget* SetupDialog::createMemoryPage()
     onlyLower0And7_ = new MacSwitch(tr("Disable all but Lower, 0 and 7"));
     onlyLower0And7_->setObjectName("ckEnableL07");
     connect(rom32_, &QCheckBox::toggled, this, &SetupDialog::updateRomRows);
-    auto* romChecks = new QHBoxLayout;
+    auto* romChecks = new QVBoxLayout;
+    romChecks->setSpacing(0);
     romChecks->addWidget(rom32_);
     romChecks->addWidget(disableRoms_);
     romChecks->addWidget(onlyLower0And7_);
-    romChecks->addStretch(1);
     romsNote_ = new QLabel(tr("In grey italics: the X-MEM's own ROMs (Expansions page), which take these places while the "
                               "card is in. What was chosen here is kept for when it is out."));
     romsNote_->setObjectName("lXmemTakes");
@@ -2279,6 +2339,7 @@ Dmp2000Dialog::Dmp2000Dialog(const Settings& settings, QWidget* parent)
     for (const auto& s : kSwitches) {
         const int bit = (s.bank - 1) * 8 + s.number - 1;
         auto* box = new MacSwitch(tr("DS%1-%2: %3").arg(s.bank).arg(s.number).arg(s.text));
+        box->setRow(false);
         box->setObjectName(QStringLiteral("ckDs%1_%2").arg(s.bank).arg(s.number));
         box->setChecked(banks >> bit & 1);
         switchesLayout->addRow(box);
