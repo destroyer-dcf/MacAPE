@@ -1,6 +1,13 @@
 <RCC>
     <qresource prefix="/">
         <file alias="welcome.png">resources/welcome.png</file>
+        <file alias="welcome@2x.png">resources/welcome@2x.png</file>
+        <file alias="icons/macape-512.png">resources/icons/macape-512.png</file>
+        <file alias="icons/macape-256.png">resources/icons/macape-256.png</file>
+        <file alias="icons/macape-128.png">resources/icons/macape-128.png</file>
+        <file alias="icons/macape-64.png">resources/icons/macape-64.png</file>
+        <file alias="icons/macape-32.png">resources/icons/macape-32.png</file>
+        <file alias="icons/macape-16.png">resources/icons/macape-16.png</file>
         <file alias="icons/tuxape-256.png">resources/icons/tuxape-256.png</file>
         <file alias="icons/tuxape-64.png">resources/icons/tuxape-64.png</file>
         <file alias="icons/tuxape-48.png">resources/icons/tuxape-48.png</file>

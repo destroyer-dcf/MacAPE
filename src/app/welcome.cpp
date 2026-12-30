@@ -18,6 +18,14 @@ static void needPictures()
 QPixmap welcomePicture()
 {
     needPictures();
+    const QScreen* screen = QGuiApplication::primaryScreen();
+    if (screen && screen->devicePixelRatio() > 1.5) {
+        QPixmap picture(QStringLiteral(":/welcome@2x.png"));
+        if (!picture.isNull()) {
+            picture.setDevicePixelRatio(2.0);
+            return picture;
+        }
+    }
     return QPixmap(QStringLiteral(":/welcome.png"));
 }
 
@@ -55,8 +63,11 @@ QSplashScreen* showWelcome(std::function<void()> gone, int milliseconds)
     }
     const QScreen* screen = QGuiApplication::primaryScreen();
     const int most = screen ? screen->availableGeometry().height() / 2 : 480;
-    if (picture.height() > most)
-        picture = picture.scaledToHeight(most, Qt::SmoothTransformation);
+    const qreal ratio = picture.devicePixelRatio();
+    if (picture.height() / ratio > most) {
+        picture = picture.scaledToHeight(qRound(most * ratio), Qt::SmoothTransformation);
+        picture.setDevicePixelRatio(ratio);
+    }
     auto* splash = new QSplashScreen(picture, Qt::WindowStaysOnTopHint);
     splash->setObjectName("Welcome");
     splash->installEventFilter(new Leaving(splash, std::move(gone)));

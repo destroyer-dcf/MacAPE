@@ -34,11 +34,12 @@ int main(int argc, char* argv[])
     QApplication::setApplicationVersion(tuxape::versionString());
     QApplication::setApplicationDisplayName("MacAPE");
     QApplication::setOrganizationName("TuxAPE");
-    // Its icon, Tux with his CPC, in the window and the task bar; the menu
-    // entry (tools/linux-desktop/tuxape.desktop) is found by its name.
+    // Its icon, in the window and the task bar; the menu entry
+    // (tools/linux-desktop/tuxape.desktop) is found by its name.
+    Q_INIT_RESOURCE(macape);
     QIcon icon;
-    for (const int size : {16, 32, 48, 64, 256})
-        icon.addFile(QStringLiteral(":/icons/tuxape-%1.png").arg(size), QSize(size, size));
+    for (const int size : {16, 32, 64, 128, 256, 512})
+        icon.addFile(QStringLiteral(":/icons/macape-%1.png").arg(size), QSize(size, size));
     QApplication::setWindowIcon(icon);
     QGuiApplication::setDesktopFileName(QStringLiteral("tuxape"));
 
