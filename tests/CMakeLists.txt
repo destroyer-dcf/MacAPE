@@ -214,6 +214,13 @@ endif()
 
 if(TUXAPE_BUILD_APP)
     find_package(Qt6 REQUIRED COMPONENTS Test Widgets)
+    # The physical key behind each Qt key event, on every platform.
+    add_executable(hostkeys hostkeys.cpp)
+    target_link_libraries(hostkeys PRIVATE tuxape_app)
+    add_test(NAME hostkeys COMMAND hostkeys)
+    set_tests_properties(hostkeys PROPERTIES
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen;XDG_CONFIG_HOME=${CMAKE_CURRENT_BINARY_DIR}/config/hostkeys")
+
     # The keyboard heard (no window).
     add_executable(keyboard_sound keyboard_sound.cpp)
     target_link_libraries(keyboard_sound PRIVATE tuxape_app)
@@ -222,7 +229,7 @@ if(TUXAPE_BUILD_APP)
     add_executable(user_folder user_folder.cpp)
     target_link_libraries(user_folder PRIVATE tuxape_app)
     add_test(NAME user_folder COMMAND user_folder)
-    foreach(test gui_smoke gui_discs gui_sound gui_snapshot gui_setup gui_tools gui_library gui_tape gui_plus gui_debugger gui_session gui_disceditor gui_assembler gui_registers gui_breakpoints gui_memtools gui_graphics gui_crt gui_multiface gui_theme gui_plugins gui_language gui_filedialogs gui_printer gui_keys gui_fdc gui_gotek gui_c4cpc)
+    foreach(test gui_smoke gui_discs gui_sound gui_avi gui_snapshot gui_setup gui_tools gui_library gui_tape gui_plus gui_debugger gui_session gui_disceditor gui_assembler gui_registers gui_breakpoints gui_memtools gui_graphics gui_crt gui_multiface gui_theme gui_plugins gui_language gui_filedialogs gui_printer gui_keys gui_fdc gui_gotek gui_c4cpc)
         add_executable(${test} ${test}.cpp)
         target_link_libraries(${test} PRIVATE tuxape_app Qt6::Test)
         add_test(NAME ${test} COMMAND ${test})

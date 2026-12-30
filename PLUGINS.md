@@ -46,7 +46,7 @@ L'archive à distribuer est alors dans `dist/`.
 | `api` du `plugin.json` | entre `kOldestPluginApi` et `kPluginApi` de `sdk/plugin.h` (aujourd'hui 1 à 5) | à la compilation et au chargement |
 | Bibliothèque | une pour l'ordinateur de l'utilisateur, dans le dossier du plugin | au chargement |
 | Interface | la bibliothèque déclare `org.tuxape.Plugin/1` | au chargement |
-| Qt | celui de TuxAPE (6.10) ou un Qt 6 plus ancien, jamais plus récent | à la compilation (Qt refuse sinon) |
+| Qt | celui de TuxAPE (6.12) ou un Qt 6 plus ancien, jamais plus récent | à la compilation (Qt refuse sinon) |
 | Signature | auteur de confiance, ou plugin accepté par l'utilisateur ; jamais modifié depuis la signature | au chargement, à chaque démarrage |
 | `start()` | renvoie `true` | au chargement |
 
@@ -193,7 +193,7 @@ Les règles :
 - **N'incluez de TuxAPE que `sdk/plugin.h`**, dans le plugin comme dans ses
   tests et ses outils : le reste de TuxAPE peut changer à tout moment, et un
   plugin est un projet à lui. N'appelez aucun de vos fichiers `plugin.h`.
-- **Qt :** le Qt 6 de TuxAPE (aujourd'hui 6.10) ou un plus ancien, jamais un
+- **Qt :** le Qt 6 de TuxAPE (aujourd'hui 6.12) ou un plus ancien, jamais un
   plus récent, que Qt refuserait de charger. `TuxAPEPlugin.cmake` l'interdit
   à la compilation.
 - **Compilation en Release**, avec le compilateur habituel du système : GCC et

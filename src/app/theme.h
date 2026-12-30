@@ -10,6 +10,9 @@
 enum class Theme { Light, Dark };
 
 QPalette themePalette(Theme theme);
-// Gives the whole application that look, pictograms included.
+// Gives the whole application that look, pictograms included. On macOS the
+// native style is kept and only the appearance (light/dark) is chosen.
 void applyTheme(Theme theme);
+// On macOS, follows the system's light/dark appearance.
+void applySystemTheme();
 Theme currentTheme();

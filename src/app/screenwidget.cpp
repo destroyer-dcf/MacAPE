@@ -870,13 +870,18 @@ void ScreenWidget::paintDriveLight(QPainter& painter, const QRect& light) const
 // letter is a menu, as long as no layout has put COPY on Alt.
 bool ScreenWidget::isCpcKey(const QKeyEvent* event) const
 {
-    if (event->key() >= Qt::Key_F1 && event->key() <= Qt::Key_F35)
+    if ((event->key() >= Qt::Key_F1 && event->key() <= Qt::Key_F35) || event->key() == Qt::Key_Print)
         return false;
     const tuxape::KeyMap map = emulator_->keyMap();
     const auto given = [&](uint8_t pcKey) { return pcKey != 0 && !map.cpcKeys(pcKey, numLock_).empty(); };
     const Qt::KeyboardModifiers held = event->modifiers();
+#ifdef Q_OS_MACOS
+    if (held & Qt::ControlModifier)  // Command: menus, the interface's
+        return false;
+#else
     if (held & Qt::MetaModifier)
         return false;
+#endif
     if ((held & Qt::AltModifier) && !given(tuxape::PcLeftAlt))
         return false;
     if ((held & Qt::ControlModifier) && !given(tuxape::PcLeftControl) && !given(tuxape::PcRightControl))

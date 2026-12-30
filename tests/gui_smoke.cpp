@@ -64,7 +64,13 @@ int main(int argc, char* argv[])
     for (const bool pressed : {true, false}) {
         const QEvent::Type type = pressed ? QEvent::KeyPress : QEvent::KeyRelease;
         QKeyEvent alt(type, Qt::Key_Alt, pressed ? Qt::AltModifier : Qt::NoModifier);
+#if defined(Q_OS_MACOS)
+        // IS0 key left of Z: kVK_ISO_Section.
+        QKeyEvent less(type, Qt::Key_Less, Qt::NoModifier, 0, 0x0A, 0, QStringLiteral("<"));
+        less.setTimestamp(1);
+#else
         QKeyEvent less(type, Qt::Key_Less, Qt::NoModifier, 94, 0, 0, QStringLiteral("<"));
+#endif
         QKeyEvent insert(type, Qt::Key_Insert, Qt::NoModifier, 118, 0, 0);
         QApplication::sendEvent(window.screen(), &alt);
         QApplication::sendEvent(window.screen(), &less);
@@ -116,20 +122,28 @@ int main(int argc, char* argv[])
         window.activateWindow();
         screen->setFocus();
         CHECK(QTest::qWaitForWindowActive(&window, 3000));
-        QTest::keyPress(screen, Qt::Key_Control, Qt::ControlModifier);
-        QTest::keyPress(screen, Qt::Key_L, Qt::ControlModifier);
+#if defined(Q_OS_MACOS)
+        // Physical Control is Meta in Qt on macOS; Command is the interface's.
+        const Qt::Key cpcControl = Qt::Key_Meta;
+        const Qt::KeyboardModifiers cpcControlMod = Qt::MetaModifier;
+#else
+        const Qt::Key cpcControl = Qt::Key_Control;
+        const Qt::KeyboardModifiers cpcControlMod = Qt::ControlModifier;
+#endif
+        QTest::keyPress(screen, cpcControl, cpcControlMod);
+        QTest::keyPress(screen, Qt::Key_L, cpcControlMod);
         CHECK(QTest::qWaitFor([&] { return down(CpcKey::Control) && down(CpcKey::L); }, 2000));
         CHECK_EQ(letters, 0);
-        QTest::keyRelease(screen, Qt::Key_L, Qt::ControlModifier);
-        QTest::keyRelease(screen, Qt::Key_Control);
+        QTest::keyRelease(screen, Qt::Key_L, cpcControlMod);
+        QTest::keyRelease(screen, cpcControl);
         CHECK(QTest::qWaitFor([&] { return !down(CpcKey::Control) && !down(CpcKey::L); }, 2000));
         // CONTROL and ESC too, which IMP Draw has for its sprites: both
         // down in the CPC's keyboard.
-        QTest::keyPress(screen, Qt::Key_Control, Qt::ControlModifier);
-        QTest::keyPress(screen, Qt::Key_Escape, Qt::ControlModifier);
+        QTest::keyPress(screen, cpcControl, cpcControlMod);
+        QTest::keyPress(screen, Qt::Key_Escape, cpcControlMod);
         CHECK(QTest::qWaitFor([&] { return down(CpcKey::Control) && down(CpcKey::Escape); }, 2000));
-        QTest::keyRelease(screen, Qt::Key_Escape, Qt::ControlModifier);
-        QTest::keyRelease(screen, Qt::Key_Control);
+        QTest::keyRelease(screen, Qt::Key_Escape, cpcControlMod);
+        QTest::keyRelease(screen, cpcControl);
         CHECK(QTest::qWaitFor([&] { return !down(CpcKey::Control) && !down(CpcKey::Escape); }, 2000));
         QTest::keyClick(screen, Qt::Key_F10, Qt::ControlModifier | Qt::ShiftModifier);
         CHECK_EQ(function, 1);

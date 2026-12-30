@@ -1,3 +1,11 @@
+# MacAPE
+
+Fork macOS natif de TuxAPE (https://github.com/thomas-bressel/tux-ape), sous
+licence CC BY-NC 4.0 : voir [LICENSE](LICENSE) et [NOTICE](NOTICE). MacAPE
+contient TuxAPE, de Thomas Bressel. Changements : portage natif macOS (bundle
+`.app`, icône, thème système, clavier macOS, audio/périphériques SDL, paquet
+signé/notarisé). Distribution gratuite, sans utilisation commerciale.
+
 # TuxAPE
 
 Émulateur Amstrad CPC / Plus multiplateforme, conçu comme une réplique de
@@ -26,6 +34,52 @@ cmake --build build -j
 
 Sans droits administrateur, `tools/setup-qt-local.sh` récupère les fichiers de
 développement Qt dans `.deps/`, où le preset `dev` les trouve.
+
+Sous macOS (Apple Silicon, Homebrew) :
+
+```sh
+brew install cmake ninja qt sdl2
+cmake --preset mac
+cmake --build build-mac -j
+ctest --preset mac
+open build-mac/src/app/MacAPE.app
+```
+
+Qt 6.12 ou plus récent est nécessaire sur macOS 26 : les versions antérieures
+demandent le cadre AGL, retiré du SDK. Sur macOS, les données de l'utilisateur
+sont dans `~/Library/Application Support/MacAPE` et le minimum système est
+macOS 14.4 (celui du Qt de Homebrew). L'icône se refait avec
+`tools/make-icns.sh`.
+
+Pour empaqueter macOS : `tools/macos-release.sh [OUT]` construit, teste et
+dépose dans `release/` un `.zip` et un `.dmg` contenant `MacAPE.app` avec Qt,
+SDL2 et SDL3 à l'intérieur, signés ad-hoc. Le job `macos-arm64` de
+`.github/workflows/build.yml` publie les mêmes fichiers en artefact. Les ROMs
+ne sont pas incluses : les placer dans
+`~/Library/Application Support/MacAPE/roms` (ou `TUXAPE_ROM_DIR`). Le paquet
+est signé ad-hoc par défaut : au téléchargement, Gatekeeper le bloque ;
+ouvrir avec clic droit ▸ Ouvrir, ou
+`xattr -dr com.apple.quarantine /Applications/MacAPE.app`.
+
+Avec un compte Apple Developer, la signature Developer ID et la notarisation
+sont automatisées. Mettre le certificat `Developer ID Application` dans le
+trousseau et créer un profil `notarytool` :
+
+```sh
+xcrun notarytool store-credentials macape-notary --apple-id ... --team-id ... --password ...
+MACOS_SIGN_IDENTITY="Developer ID Application: ..." NOTARYTOOL_PROFILE=macape-notary tools/macos-release.sh
+```
+
+`tools/macos-package.sh` signe alors avec le durcissement (`--options
+runtime`), les droits de `src/app/MacAPE.entitlements` (validation de
+bibliothèques désactivée pour les plugins TuxAPE) et un horodatage, soumet
+l'app à `notarytool`, l'agrafé avec `stapler` puis refait `.zip` et `.dmg`.
+Les variables `NOTARYTOOL_KEY_FILE`/`NOTARYTOOL_KEY_ID`/`NOTARYTOOL_ISSUER`
+ou `NOTARYTOOL_APPLE_ID`/`NOTARYTOOL_PASSWORD`/`NOTARYTOOL_TEAM_ID` sont
+aussi acceptées. En CI, définir les secrets `MACOS_CERTIFICATE` (.p12 base64),
+`MACOS_CERTIFICATE_PASSWORD`, `NOTARYTOOL_APPLE_ID`,
+`NOTARYTOOL_PASSWORD` et `NOTARYTOOL_TEAM_ID` ; sans eux le job produit le
+paquet ad-hoc.
 
 ## ROMs
 

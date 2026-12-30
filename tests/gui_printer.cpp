@@ -211,7 +211,7 @@ int main(int argc, char* argv[])
         // 20 ms a chunk, from 20 ms: chunk n ends at (n + 1) * 20 ms.
         const auto loudest = [&](uint64_t from, uint64_t to) {
             int most = 0;
-            for (size_t i = from / 20000 * 1764; i < std::min(heard.size(), to / 20000 * 1764); ++i)
+            for (size_t i = from / 20000 * 1764; i < std::min(heard.size(), static_cast<size_t>(to / 20000 * 1764)); ++i)
                 most = std::max(most, std::abs(static_cast<int>(heard[i])));
             return most;
         };

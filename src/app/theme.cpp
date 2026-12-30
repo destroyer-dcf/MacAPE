@@ -3,6 +3,8 @@
 #include <QApplication>
 #include <QStyle>
 #include <QStyleFactory>
+#include <QStyleHints>
+#include <QTimer>
 
 #include "icons.h"
 
@@ -47,13 +49,65 @@ QPalette themePalette(Theme theme)
     return look;
 }
 
+#ifdef Q_OS_MACOS
+namespace {
+
+void watchSystemAppearance()
+{
+    static bool watched = false;
+    if (watched)
+        return;
+    watched = true;
+    QObject::connect(QGuiApplication::styleHints(), &QStyleHints::colorSchemeChanged, qApp,
+                     [](Qt::ColorScheme scheme) {
+                         if (scheme == Qt::ColorScheme::Dark)
+                             g_theme = Theme::Dark;
+                         else if (scheme == Qt::ColorScheme::Light)
+                             g_theme = Theme::Light;
+                         QTimer::singleShot(0, qApp, [] { refreshThemedIcons(); });
+                     });
+}
+
+}  // namespace
+#endif
+
 void applyTheme(Theme theme)
 {
     g_theme = theme;
+#ifdef Q_OS_MACOS
+    watchSystemAppearance();
+    // Native macOS style: no Fusion, no custom palette. The appearance is
+    // chosen for the whole application, controls keep their system look.
+    if (!QApplication::style() || QApplication::style()->objectName().compare("macos", Qt::CaseInsensitive) != 0)
+        QApplication::setStyle(QStyleFactory::create("macos"));
+    QApplication::setPalette(QPalette());
+    QGuiApplication::styleHints()->setColorScheme(theme == Theme::Dark ? Qt::ColorScheme::Dark : Qt::ColorScheme::Light);
+#else
     if (!QApplication::style() || QApplication::style()->objectName().compare("fusion", Qt::CaseInsensitive) != 0)
         QApplication::setStyle(QStyleFactory::create("Fusion"));
     QApplication::setPalette(themePalette(theme));
+#endif
     refreshThemedIcons();
+}
+
+void applySystemTheme()
+{
+#ifdef Q_OS_MACOS
+    watchSystemAppearance();
+    if (!QApplication::style() || QApplication::style()->objectName().compare("macos", Qt::CaseInsensitive) != 0)
+        QApplication::setStyle(QStyleFactory::create("macos"));
+    QApplication::setPalette(QPalette());
+    const Qt::ColorScheme scheme = QGuiApplication::styleHints()->colorScheme();
+    if (scheme == Qt::ColorScheme::Dark)
+        g_theme = Theme::Dark;
+    else if (scheme == Qt::ColorScheme::Light)
+        g_theme = Theme::Light;
+    else
+        g_theme = QApplication::palette().color(QPalette::Window).lightness() < 128 ? Theme::Dark : Theme::Light;
+    refreshThemedIcons();
+#else
+    applyTheme(g_theme);
+#endif
 }
 
 Theme currentTheme()

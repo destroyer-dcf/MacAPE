@@ -13,8 +13,14 @@ constexpr int kDeadZone = 11000;
 HostJoystick::~HostJoystick()
 {
     close();
+#ifdef __APPLE__
+    // SDL2's IOHID teardown hits a CFEqual trap on macOS when quitting the
+    // controller subsystem at exit; the OS releases the HID manager anyway.
+    // shortcut: skip SDL_QuitSubSystem on macOS, revisit if SDL fixes it.
+#else
     if (initialised_)
         SDL_QuitSubSystem(SDL_INIT_GAMECONTROLLER);
+#endif
 }
 
 unsigned HostJoystick::directions(int x, int y)

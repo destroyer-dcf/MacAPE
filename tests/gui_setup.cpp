@@ -134,6 +134,7 @@ void testSettingsFile(const QString& path)
 // (Settings::kWindowsThroughX11Offered): the box is not shown.
 void testThroughX11()
 {
+#ifdef Q_OS_LINUX
     const QByteArray wayland = qgetenv("WAYLAND_DISPLAY"), display = qgetenv("DISPLAY");
     qputenv("WAYLAND_DISPLAY", "wayland-test");
     qputenv("DISPLAY", ":99");
@@ -167,6 +168,7 @@ void testThroughX11()
         qunsetenv("DISPLAY");
     else
         qputenv("DISPLAY", display);
+#endif
 }
 
 void testMachineInSettingsFile(const QString& path)
@@ -1945,7 +1947,7 @@ int main(int argc, char* argv[])
     QAction* display = actionNamed(window, "Display");
     QAction* sound = actionNamed(window, "Sound");
     QAction* memory = actionNamed(window, "Memory");
-    CHECK(general && general->isEnabled());
+    CHECK(general && general->isEnabled() && general->menuRole() == QAction::PreferencesRole);
     CHECK(display && display->isEnabled());
     CHECK(sound && sound->isEnabled());
     CHECK(memory && memory->isEnabled());

@@ -1,5 +1,9 @@
 cmake_minimum_required(VERSION 3.21)
 
+if(CMAKE_HOST_SYSTEM_NAME STREQUAL "Darwin")
+    set(CMAKE_OSX_DEPLOYMENT_TARGET "14.4" CACHE STRING "Minimum macOS version")
+endif()
+
 project(TuxAPE
     VERSION 1.2.0
     DESCRIPTION "Cross-platform Amstrad CPC / Plus emulator modelled on WinAPE"

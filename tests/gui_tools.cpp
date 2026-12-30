@@ -448,6 +448,8 @@ int main(int argc, char* argv[])
     {
         QAction* help = actionNamed(window, "Contents");
         CHECK(help && help->isEnabled() && help->shortcut() == QKeySequence(Qt::Key_F1));
+        QAction* about = actionNamed(window, "About MacAPE");
+        CHECK(about && about->menuRole() == QAction::AboutRole);
         QToolButton* button = nullptr;
         for (QToolButton* candidate : window.findChildren<QToolButton*>())
             if (candidate->toolTip() == "Help (F1)")
@@ -462,7 +464,11 @@ int main(int argc, char* argv[])
         CHECK(shown.contains("File > Library") && shown.contains("F4"));
         // Function keys for TuxAPE's own entries too: the letters are the
         // CPC's, with CONTROL as without.
+#ifdef Q_OS_MACOS
+        CHECK(shown.contains("File > Screen to Thumbnail") && shown.contains(QStringLiteral("\u2318F8")));
+#else
         CHECK(shown.contains("File > Screen to Thumbnail") && shown.contains("Ctrl+F8"));
+#endif
         CHECK(!shown.contains("Ctrl+L") && !shown.contains("Ctrl+T,") && !shown.contains("Ctrl+T "));
         CHECK(shown.contains("Assembler > Show Assembler") && shown.contains("F3"));
         CHECK(shown.contains("Debug > Find Graphics"));

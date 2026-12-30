@@ -46,12 +46,12 @@ int main()
 
     // The user renames a category and removes a file: the next starts
     // leave that alone.
-    QDir().rename(home + "/library/Games/Action", home + "/library/Games/action");
+    QDir().rename(home + "/library/Games/Action", home + "/library/Games/Renamed");
     QFile::remove(home + "/assembly/hello.asm");
     fillUserFolder(program, home, "1.1.2");
     fillUserFolder(program, home, "1.1.2");
     CHECK(!QDir(home + "/library/Games/Action").exists());
-    CHECK(QDir(home + "/library/Games/action").exists());
+    CHECK(QDir(home + "/library/Games/Renamed").exists());
     CHECK(!QFileInfo::exists(home + "/assembly/hello.asm"));
 
     // A new version brings a new file: it comes, the folder made again for

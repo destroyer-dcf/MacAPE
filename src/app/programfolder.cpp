@@ -5,6 +5,7 @@
 #include <QDirIterator>
 #include <QFile>
 #include <QFileInfo>
+#include <QStandardPaths>
 
 #include "core/version.h"
 
@@ -50,6 +51,16 @@ void addMissing(const QString& from, const QString& to, bool folders)
 
 QString makeUserFolder()
 {
+#ifdef Q_OS_MACOS
+    // A real .app bundle uses the standard macOS location, independent of
+    // where the bundle lives: /Applications stays clean. Test programs and
+    // other loose binaries keep the portable behaviour below.
+    if (QCoreApplication::applicationDirPath().endsWith("/Contents/MacOS")) {
+        const QString home = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + "/MacAPE";
+        fillUserFolder(programFolder(), home, QString::fromLatin1(tuxape::versionString()));
+        return home;
+    }
+#endif
     const QString program = programFolder();
     if (QFileInfo(program).isWritable())
         return program;

@@ -95,7 +95,10 @@ int main(int argc, char* argv[])
         if (!useLanguage(settings.language))
             settings.language = kSourceLanguage;
         // The look of the windows, before any is made.
-        applyTheme(settings.darkTheme ? Theme::Dark : Theme::Light);
+        if (settings.followSystemTheme)
+            applySystemTheme();
+        else
+            applyTheme(settings.darkTheme ? Theme::Dark : Theme::Light);
         const QString error = emulator.setupMachine(settings.machine, true);
         if (!error.isEmpty()) {
             const QString message = error.left(1).toUpper() + error.mid(1) + ".";

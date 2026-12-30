@@ -606,8 +606,14 @@ void MemoryDumpView::mouseMoveEvent(QMouseEvent* event)
 
 void MemoryDumpView::keyPressEvent(QKeyEvent* event)
 {
+#ifdef Q_OS_MACOS
+    const bool command = (event->modifiers() & (Qt::ControlModifier | Qt::MetaModifier | Qt::AltModifier)) != 0;
+    const bool switchesColumn = (event->modifiers() & (Qt::ControlModifier | Qt::MetaModifier)) != 0;
+#else
     const bool command = (event->modifiers() & (Qt::ControlModifier | Qt::AltModifier)) != 0;
-    if (event->key() == Qt::Key_Tab && (event->modifiers() & Qt::ControlModifier)) {
+    const bool switchesColumn = (event->modifiers() & Qt::ControlModifier) != 0;
+#endif
+    if (event->key() == Qt::Key_Tab && switchesColumn) {
         setEditsCharacters(!characters_);
         return;
     }

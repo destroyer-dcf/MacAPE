@@ -751,11 +751,22 @@ void MainWindow::createMenus()
     pasteAction_ = addItem(file, tr("&Paste"), CTRL | Qt::Key_F11, [this] { paste(); });
     pasteAction_->setEnabled(!QApplication::clipboard()->text().isEmpty());
     file->addSeparator();
-    addItem(file, tr("E&xit"), {}, [this] { close(); });
+#ifdef Q_OS_MACOS
+    QAction* exitAction = addItem(file, tr("E&xit"), QKeySequence(QKeySequence::Quit), [this] { close(); });
+#else
+    QAction* exitAction = addItem(file, tr("E&xit"), {}, [this] { close(); });
+#endif
+    exitAction->setMenuRole(QAction::QuitRole);
 
     // ---- Settings ----
     QMenu* settings = menuBar()->addMenu(tr("&Settings"));
+#ifdef Q_OS_MACOS
+    setupAction_ = addItem(settings, tr("&General"), QKeySequence(QKeySequence::Preferences),
+                           [this] { showSetup(SetupDialog::General); });
+#else
     setupAction_ = addItem(settings, tr("&General"), {}, [this] { showSetup(SetupDialog::General); });
+#endif
+    setupAction_->setMenuRole(QAction::PreferencesRole);
     // WinAPE opens its Setup window on F12 without saying so in the menu.
     auto* setupKey = new QAction(this);
     setupKey->setShortcut(Qt::Key_F12);
@@ -787,13 +798,14 @@ void MainWindow::createMenus()
     // TuxAPE's own: its windows light or dark, at once and for the next
     // time too.
     darkThemeAction_ = addItem(settings, tr("Dar&k Theme"), {}, [this] {
+        settings_.followSystemTheme = false;
         settings_.darkTheme = darkThemeAction_->isChecked();
         applyTheme(settings_.darkTheme ? Theme::Dark : Theme::Light);
         if (!settings_.save())
             report(tr("Cannot save the settings to %1.").arg(QDir::toNativeSeparators(Settings::file())));
     });
     darkThemeAction_->setCheckable(true);
-    darkThemeAction_->setChecked(settings_.darkTheme);
+    darkThemeAction_->setChecked(currentTheme() == Theme::Dark);
     // Each language by its own name, whatever the language of the menus.
     QMenu* languages = settings->addMenu(tr("&Language"));
     auto* languageGroup = new QActionGroup(languages);
@@ -872,6 +884,18 @@ void MainWindow::createMenus()
     // ---- Help ----
     QMenu* help = menuBar()->addMenu(tr("&Help"));
     helpAction_ = addItem(help, tr("&Contents"), Qt::Key_F1, [this] { showHelp(); });
+    QAction* aboutAction = addItem(help, tr("&About MacAPE"), {}, [this] {
+        QMessageBox::about(this, tr("About MacAPE"),
+                           tr("<h3>MacAPE %1</h3>"
+                              "<p>Native macOS fork of TuxAPE, an emulator of the Amstrad CPC 464, 664 and 6128 "
+                              "and of the 464 Plus and 6128 Plus, made after WinAPE 2.0 Beta 2.</p>"
+                              "<p>Changes: macOS application bundle, native look and keyboard, SDL audio and "
+                              "peripherals, signed and notarized packaging.</p>"
+                              "<p>Contains TuxAPE, by Thomas Bressel "
+                              "(https://github.com/thomas-bressel/tux-ape), under CC BY-NC 4.0.</p>")
+                               .arg(QString::fromLatin1(tuxape::versionString())));
+    });
+    aboutAction->setMenuRole(QAction::AboutRole);
 }
 
 QToolButton* MainWindow::addButton(IconId icon, const QString& hint, QAction* action)
@@ -913,11 +937,14 @@ void MainWindow::createControlPanel()
     row->addWidget(separator(controlPanel_));
     addButton(IconId::Library, tr("Library (F4)"), libraryAction_);
     addButton(IconId::Disc, tr("Change Disc (F2)"), driveSetupAction_);
-    addButton(IconId::Cartridge, tr("Change Cartridge (CTRL+F3)"), cartridgeAction_);
+    const auto withKey = [](const QString& text, const QAction* action) {
+        return tr("%1 (%2)").arg(text, action->shortcut().toString(QKeySequence::NativeText));
+    };
+    addButton(IconId::Cartridge, withKey(tr("Change Cartridge"), cartridgeAction_), cartridgeAction_);
     addButton(IconId::Tape, tr("Tape Control"), tapeControlAction_);
-    addButton(IconId::LoadSnapshot, tr("Load Snapshot (Ctrl+F5)"), loadSnapshotAction_);
-    addButton(IconId::SaveSnapshot, tr("Save Snapshot (Ctrl+F6)"), saveSnapshotAction_);
-    addButton(IconId::Photo, tr("Screen to Thumbnail (CTRL+F8)"), thumbnailAction_);
+    addButton(IconId::LoadSnapshot, withKey(tr("Load Snapshot"), loadSnapshotAction_), loadSnapshotAction_);
+    addButton(IconId::SaveSnapshot, withKey(tr("Save Snapshot"), saveSnapshotAction_), saveSnapshotAction_);
+    addButton(IconId::Photo, withKey(tr("Screen to Thumbnail"), thumbnailAction_), thumbnailAction_);
     // The plugins' buttons, after a line of their own: there when a plugin
     // has one.
     pluginButtons_ = new QWidget(controlPanel_);
@@ -1256,6 +1283,9 @@ QString MainWindow::helpText() const
                "(CC BY-NC-ND).<br>"
                "Hardware tests by Kevin Thacker (the \"acid tests\") and by Longshot (the Shaker).<br>"
                "Built with Qt, SDL and zlib.</p>");
+#ifdef Q_OS_MACOS
+    html.replace(QStringLiteral("Ctrl+"), QStringLiteral("\u2318"));
+#endif
     return html;
 }
 

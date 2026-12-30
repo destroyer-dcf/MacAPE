@@ -48,7 +48,7 @@ endforeach()
 # The Qt TuxAPE is built with. Qt does not load a plugin built with a later
 # Qt 6 than the one it runs with: a plugin is built with this one, or an
 # earlier Qt 6.
-set(TUXAPE_QT_VERSION "6.10")
+set(TUXAPE_QT_VERSION "6.12")
 
 # What the computer is called in a plugin.json, as TuxAPE names the one it
 # runs on: linux-x86_64, linux-arm64, windows-x86_64, macos-arm64...

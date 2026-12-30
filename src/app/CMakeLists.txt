@@ -164,6 +164,25 @@ set_target_properties(tuxape PROPERTIES
     MACOSX_BUNDLE_BUNDLE_VERSION ${PROJECT_VERSION}
     MACOSX_BUNDLE_SHORT_VERSION_STRING ${PROJECT_VERSION})
 
+if(APPLE)
+    set(MACAPE_BUNDLE_NAME "MacAPE")
+    set(MACAPE_BUNDLE_IDENTIFIER "org.macape.MacAPE")
+    set(MACAPE_EXECUTABLE_NAME "MacAPE")
+    configure_file(${CMAKE_CURRENT_SOURCE_DIR}/Info.plist.in
+                   ${CMAKE_CURRENT_BINARY_DIR}/MacAPEInfo.plist @ONLY)
+    set_source_files_properties(${CMAKE_CURRENT_SOURCE_DIR}/resources/macape.icns
+                                PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
+    target_sources(tuxape PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/resources/macape.icns)
+    set_target_properties(tuxape PROPERTIES
+        OUTPUT_NAME "MacAPE"
+        MACOSX_BUNDLE_BUNDLE_NAME "MacAPE"
+        MACOSX_BUNDLE_GUI_IDENTIFIER "org.macape.MacAPE"
+        MACOSX_BUNDLE_ICON_FILE "macape.icns"
+        MACOSX_BUNDLE_INFO_PLIST "${CMAKE_CURRENT_BINARY_DIR}/MacAPEInfo.plist"
+        MACOSX_BUNDLE_BUNDLE_VERSION ${PROJECT_VERSION}
+        MACOSX_BUNDLE_SHORT_VERSION_STRING ${PROJECT_VERSION})
+endif()
+
 # Each program built goes to dist/, TuxAPE ready to run, with the Qt
 # libraries it needs and the folders beside it (see tools/update-dist.cmake).
 # The target "dist" does it again on demand, the program unchanged: a dist/

@@ -113,6 +113,13 @@ struct Settings {
     int libraryThumbnailSize = 360;  // the side of a picture's box there
     // TuxAPE's own: the dark look of its windows, in place of the light one.
     bool darkTheme = false;
+    // On macOS: follow the system light/dark appearance until the user
+    // chooses one in the menu.
+#ifdef Q_OS_MACOS
+    bool followSystemTheme = true;
+#else
+    bool followSystemTheme = false;
+#endif
     QString language = "en";  // the windows' language: "en", "fr"... (language.h)
     // The plugins of the plugins folder that are not to be loaded, by the
     // names of their folders.

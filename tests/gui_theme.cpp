@@ -102,6 +102,12 @@ int main(int argc, char* argv[])
     // Applied, a look is the whole application's, in the same style on
     // every desktop; the pictograms are drawn again for it.
     applyTheme(Theme::Light);
+#ifdef Q_OS_MACOS
+    // Native macOS style and palette: the look is the system's, not ours.
+    CHECK(currentTheme() == Theme::Light && QApplication::style()->objectName().toLower() == "macos");
+    applyTheme(Theme::Dark);
+    CHECK(currentTheme() == Theme::Dark);
+#else
     CHECK(currentTheme() == Theme::Light && QApplication::style()->objectName().toLower() == "fusion");
     CHECK(QApplication::palette().color(QPalette::Window) == themePalette(Theme::Light).color(QPalette::Window));
     const QImage lightIcon = makeIcon(IconId::Registers).pixmap(20, 20).toImage();
@@ -110,6 +116,7 @@ int main(int argc, char* argv[])
     CHECK(QApplication::palette().color(QPalette::Base) == themePalette(Theme::Dark).color(QPalette::Base));
     const QImage darkIcon = makeIcon(IconId::Registers).pixmap(20, 20).toImage();
     CHECK(lightIcon != darkIcon);
+#endif
     // A button that stays down has another picture for it.
     {
         const QIcon toggle = makeToggleIcon(IconId::Disc);
@@ -142,7 +149,9 @@ int main(int argc, char* argv[])
         button->click();
         CHECK(dark->isChecked() && button->isChecked());
         CHECK(currentTheme() == Theme::Dark && window.settings().darkTheme);
+#ifndef Q_OS_MACOS
         CHECK(QApplication::palette().color(QPalette::Window) == themePalette(Theme::Dark).color(QPalette::Window));
+#endif
         {
             Settings kept;
             kept.load();

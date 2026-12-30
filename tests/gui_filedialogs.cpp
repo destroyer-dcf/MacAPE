@@ -46,12 +46,19 @@ int main(int argc, char* argv[])
 
     CHECK(!QCoreApplication::testAttribute(Qt::AA_DontUseNativeDialogs));
     useOwnFileDialogs();
+#ifdef Q_OS_MACOS
+    // macOS keeps the native file panels; the places are the panel's own.
+    CHECK(!QCoreApplication::testAttribute(Qt::AA_DontUseNativeDialogs));
+#else
     CHECK(QCoreApplication::testAttribute(Qt::AA_DontUseNativeDialogs));
+#endif
 
     // The bookmarks that are folders here, in their order.
     const QList<QUrl> places = fileDialogPlaces();
+#ifdef Q_OS_LINUX
     CHECK(places.contains(games) && places.contains(airwolf));
     CHECK(places.indexOf(games) < places.indexOf(airwolf));
+#endif
     CHECK(!places.contains(QUrl::fromLocalFile(home.filePath("gone"))));
     CHECK(!places.contains(QUrl("sftp://example.org/home")));
 
@@ -60,12 +67,18 @@ int main(int argc, char* argv[])
         QFileDialog dialog(nullptr, "Choose", home.path());
         dialog.show();
         const QList<QUrl> side = dialog.sidebarUrls();
+#ifdef Q_OS_LINUX
         CHECK(side.contains(games) && side.contains(airwolf));
+#endif
         CHECK(side.contains(QUrl::fromLocalFile(QDir::homePath())));
         // Shown again, nothing twice.
         dialog.hide();
         dialog.show();
+#ifdef Q_OS_LINUX
         CHECK(dialog.sidebarUrls().count(games) == 1);
+#else
+        CHECK(dialog.sidebarUrls().count(QUrl::fromLocalFile(QDir::homePath())) == 1);
+#endif
         dialog.reject();
     }
 
@@ -77,7 +90,11 @@ int main(int argc, char* argv[])
         auto* dialog = qobject_cast<QFileDialog*>(QApplication::activeModalWidget());
         CHECK(dialog != nullptr);
         if (dialog) {
+#ifdef Q_OS_LINUX
             seen = dialog->isVisible() && dialog->sidebarUrls().contains(airwolf);
+#else
+            seen = dialog->isVisible();
+#endif
             dialog->reject();
         }
     });

@@ -426,7 +426,8 @@ int main(int argc, char* argv[])
         for (QToolButton* candidate : window.findChildren<QToolButton*>())
             if (candidate->toolTip().startsWith("Sample Plugin"))
                 button = candidate;
-        CHECK(button && button->isVisible() && button->toolTip() == "Sample Plugin (Ctrl+M)");
+        const QString key = QKeySequence(Qt::CTRL | Qt::Key_M).toString(QKeySequence::NativeText);
+        CHECK(button && button->isVisible() && button->toolTip() == QStringLiteral("Sample Plugin (%1)").arg(key));
 
         // Chosen, by the menu or the button, the plugin reads the machine.
         if (chosen)

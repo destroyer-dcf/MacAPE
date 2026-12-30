@@ -214,7 +214,9 @@ int main(int argc, char* argv[])
     CHECK(load && load->shortcut() == QKeySequence(Qt::CTRL | Qt::Key_F3));
     QToolButton* toolButton = nullptr;
     for (QToolButton* candidate : window.findChildren<QToolButton*>())
-        if (candidate->toolTip() == "Change Cartridge (CTRL+F3)")
+        if (candidate->toolTip()
+            == QStringLiteral("Change Cartridge (%1)")
+                   .arg(QKeySequence(Qt::CTRL | Qt::Key_F3).toString(QKeySequence::NativeText)))
             toolButton = candidate;
     CHECK(toolButton && toolButton->isEnabled());
 

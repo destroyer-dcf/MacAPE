@@ -39,6 +39,131 @@ uint8_t fromNativeScanCode(quint32 native)
     }
 }
 
+#elif defined(Q_OS_MACOS)
+
+// macOS virtual key codes (Carbon's kVK_*), by physical key position, so the
+// layout (US, Spanish, French...) does not change which CPC key is pressed.
+uint8_t fromNativeScanCode(quint32 native)
+{
+    switch (native) {
+    case 0x00: return PcA;
+    case 0x01: return PcS;
+    case 0x02: return PcD;
+    case 0x03: return PcF;
+    case 0x04: return PcH;
+    case 0x05: return PcG;
+    case 0x06: return PcZ;
+    case 0x07: return PcX;
+    case 0x08: return PcC;
+    case 0x09: return PcV;
+    case 0x0A: return PcOem102;
+    case 0x0B: return PcB;
+    case 0x0C: return PcQ;
+    case 0x0D: return PcW;
+    case 0x0E: return PcE;
+    case 0x0F: return PcR;
+    case 0x10: return PcY;
+    case 0x11: return PcT;
+    case 0x12: return Pc1;
+    case 0x13: return Pc2;
+    case 0x14: return Pc3;
+    case 0x15: return Pc4;
+    case 0x16: return Pc6;
+    case 0x17: return Pc5;
+    case 0x18: return PcEquals;
+    case 0x19: return Pc9;
+    case 0x1A: return Pc7;
+    case 0x1B: return PcMinus;
+    case 0x1C: return Pc8;
+    case 0x1D: return Pc0;
+    case 0x1E: return PcRightBracket;
+    case 0x1F: return PcO;
+    case 0x20: return PcU;
+    case 0x21: return PcLeftBracket;
+    case 0x22: return PcI;
+    case 0x23: return PcP;
+    case 0x24: return PcReturn;
+    case 0x25: return PcL;
+    case 0x26: return PcJ;
+    case 0x27: return PcApostrophe;
+    case 0x28: return PcK;
+    case 0x29: return PcSemicolon;
+    case 0x2A: return PcBackslash;
+    case 0x2B: return PcComma;
+    case 0x2C: return PcSlash;
+    case 0x2D: return PcN;
+    case 0x2E: return PcM;
+    case 0x2F: return PcPeriod;
+    case 0x30: return PcTab;
+    case 0x31: return PcSpace;
+    case 0x32: return PcGrave;
+    case 0x33: return PcBackspace;
+    case 0x35: return PcEscape;
+    case 0x38: return PcLeftShift;
+    case 0x39: return PcCapsLock;
+    case 0x3A: return PcLeftAlt;
+    case 0x3B: return PcLeftControl;
+    case 0x3C: return PcRightShift;
+    case 0x3D: return PcRightAlt;
+    case 0x3E: return PcRightControl;
+    case 0x41: return PcNumPeriod;
+    case 0x43: return PcNumMultiply;
+    case 0x45: return PcNumPlus;
+    case 0x47: return PcNumLock;
+    case 0x4B: return PcNumDivide;
+    case 0x4C: return PcNumEnter;
+    case 0x4E: return PcNumMinus;
+    case 0x52: return PcNum0;
+    case 0x53: return PcNum1;
+    case 0x54: return PcNum2;
+    case 0x55: return PcNum3;
+    case 0x56: return PcNum4;
+    case 0x57: return PcNum5;
+    case 0x58: return PcNum6;
+    case 0x59: return PcNum7;
+    case 0x5B: return PcNum8;
+    case 0x5C: return PcNum9;
+    case 0x60: return PcF5;
+    case 0x61: return PcF6;
+    case 0x62: return PcF7;
+    case 0x63: return PcF3;
+    case 0x64: return PcF8;
+    case 0x65: return PcF9;
+    case 0x67: return PcF11;
+    case 0x6D: return PcF10;
+    case 0x6F: return PcF12;
+    case 0x72: return PcInsert;
+    case 0x73: return PcHome;
+    case 0x74: return PcPageUp;
+    case 0x75: return PcDelete;
+    case 0x76: return PcF4;
+    case 0x77: return PcEnd;
+    case 0x78: return PcF2;
+    case 0x79: return PcPageDown;
+    case 0x7A: return PcF1;
+    case 0x7B: return PcLeft;
+    case 0x7C: return PcRight;
+    case 0x7D: return PcDown;
+    case 0x7E: return PcUp;
+    default: return PcNone;
+    }
+}
+
+// Mac keys that exist but have no PC key: Command is the interface's, and
+// the others have no CPC equivalent. Do not let fromQtKey() invent one.
+bool macKeyHasNoPcKey(quint32 native)
+{
+    switch (native) {
+    case 0x36:  // right Command
+    case 0x37:  // left Command
+    case 0x3F:  // Fn
+    case 0x51:  // keypad =
+        return true;
+    default:
+        return false;
+    }
+}
+
 #elif defined(Q_OS_WIN)
 
 // Windows gives the scan code with bit 8 set for extended keys, which
@@ -138,8 +263,22 @@ uint8_t fromQtKey(const QKeyEvent* event)
 
 uint8_t pcKeyFromEvent(const QKeyEvent* event)
 {
+#if defined(Q_OS_MACOS)
+    // QTest's synthetic events have no native key code and timestamp 0;
+    // real events (and ones that set a native code) map by position.
+    if (event->nativeVirtualKey() != 0 || event->timestamp() != 0) {
+        const quint32 native = event->nativeVirtualKey();
+        if (const uint8_t code = fromNativeScanCode(native))
+            return code;
+        if (macKeyHasNoPcKey(native))
+            return PcNone;
+    } else if (event->key() == Qt::Key_Meta) {
+        return PcLeftControl;  // synthetic Qt event for the physical Control key
+    }
+#else
     if (const uint8_t code = fromNativeScanCode(event->nativeScanCode()))
         return code;
+#endif
     return fromQtKey(event);
 }
 

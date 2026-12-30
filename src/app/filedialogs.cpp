@@ -65,11 +65,14 @@ public:
     {
         if (event->type() == QEvent::Show)
             if (auto* dialog = qobject_cast<QFileDialog*>(watched)) {
+#ifndef Q_OS_MACOS
+                // On macOS the native panel keeps Finder's own sidebar.
                 QList<QUrl> urls = dialog->sidebarUrls();
                 for (const QUrl& url : fileDialogPlaces())
                     if (!urls.contains(url))
                         urls << url;
                 dialog->setSidebarUrls(urls);
+#endif
 
                 const QString kind = kindOf(dialog);
                 if (const QString folder = lastFolder(kind); !folder.isEmpty() && QFileInfo(folder).isDir())
@@ -104,7 +107,9 @@ QList<QUrl> fileDialogPlaces()
             QFileInfo(folder) != QFileInfo(QStandardPaths::writableLocation(QStandardPaths::HomeLocation)))
             add(folder);
     // A line of the bookmarks: the folder's address, then the name the user
-    // gave it, if any.
+    // gave it, if any. GNOME's Files is a Linux desktop's; macOS keeps its
+    // own places in the native panel's sidebar.
+#ifndef Q_OS_MACOS
     QFile bookmarks(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + "/gtk-3.0/bookmarks");
     if (bookmarks.open(QIODevice::ReadOnly | QIODevice::Text))
         while (!bookmarks.atEnd()) {
@@ -113,12 +118,15 @@ QList<QUrl> fileDialogPlaces()
             if (url.isLocalFile())
                 add(url.toLocalFile());
         }
+#endif
     return places;
 }
 
 void useOwnFileDialogs()
 {
+#ifndef Q_OS_MACOS
     QCoreApplication::setAttribute(Qt::AA_DontUseNativeDialogs);
+#endif
     // Watching the application's events costs a comparison an event.
     qApp->installEventFilter(new FileDialogFilter(qApp));
 }
