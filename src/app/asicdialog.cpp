@@ -257,7 +257,7 @@ AsicDialog::AsicDialog(Emulator* emulator, QWidget* parent)
     , emulator_(emulator)
     , state_(std::make_unique<SpriteState>())
 {
-    setWindowTitle(tr("TuxAPE - ASIC Registers"));
+    setWindowTitle(tr("MacAPE - ASIC Registers"));
 
     auto* layout = new QVBoxLayout(this);
     layout->setSizeConstraint(QLayout::SetFixedSize);

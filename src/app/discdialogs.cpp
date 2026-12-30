@@ -57,7 +57,7 @@ DriveSetupDialog::DriveSetupDialog(DiscManager* discs, QWidget* parent)
     : QDialog(parent)
     , discs_(discs)
 {
-    setWindowTitle(tr("TuxAPE - Drive Setup"));
+    setWindowTitle(tr("MacAPE - Drive Setup"));
 
     // ---- the drive page, shared by the A: and B: tabs ----
     tabs_ = new QTabBar(this);

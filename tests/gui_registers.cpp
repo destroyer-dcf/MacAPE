@@ -149,7 +149,7 @@ int main(int argc, char* argv[])
     auto* vcc = registers->findChild<QLineEdit*>("edVCC");
     CHECK(vcc && vcc->isReadOnly());
 
-    CHECK(registers->windowTitle() == "TuxAPE - CRTC Registers");
+    CHECK(registers->windowTitle() == "MacAPE - CRTC Registers");
     // The ASIC's registers are for a Plus: the button that opens their
     // window waits for one; the window, opened from the menu, says why it
     // has nothing to show.
@@ -212,7 +212,7 @@ int main(int argc, char* argv[])
     if (asicButton)
         asicButton->click();
     AsicDialog* asicWindow = window.asicRegisters();
-    CHECK(asicWindow && asicWindow->isVisible() && asicWindow->windowTitle() == "TuxAPE - ASIC Registers");
+    CHECK(asicWindow && asicWindow->isVisible() && asicWindow->windowTitle() == "MacAPE - ASIC Registers");
     if (!asicWindow)
         return checkSummary("gui_registers");
     CHECK(asicWindow->plus() && !asicWindow->findChild<QLabel*>("lNotPlus")->isVisible());

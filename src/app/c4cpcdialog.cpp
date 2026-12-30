@@ -19,7 +19,7 @@ C4cpcDialog::C4cpcDialog(Emulator* emulator, QWidget* parent)
     : QDialog(parent)
     , emulator_(emulator)
 {
-    setWindowTitle(tr("TuxAPE - C4CPC"));
+    setWindowTitle(tr("MacAPE - C4CPC"));
 
     fitted_ = new QCheckBox(tr("C4CPC in the &cartridge port"), this);
     fitted_->setObjectName("cC4cpc");

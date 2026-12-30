@@ -633,7 +633,7 @@ bool PrinterWindow::writePdf(const QString& path, int dotsPerInch) const
     if (printed.empty())
         return false;
     QPdfWriter pdf(path);
-    pdf.setCreator(QStringLiteral("TuxAPE"));
+    pdf.setCreator(QStringLiteral("MacAPE"));
     pdf.setTitle(tr("DMP2000 print"));
     pdf.setResolution(dotsPerInch);
     // Pages the paper's size, printed to their edges.

@@ -217,7 +217,7 @@ bool ScreenshotDialog::save(const QImage& picture, const QString& path)
 AutoTypeDialog::AutoTypeDialog(const QString& text, QWidget* parent)
     : QDialog(parent)
 {
-    setWindowTitle(tr("TuxAPE Auto-Type"));
+    setWindowTitle(tr("MacAPE Auto-Type"));
 
     edit_ = new QPlainTextEdit;
     edit_->setObjectName("mText");

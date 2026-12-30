@@ -27,6 +27,8 @@
 #include <QPointer>
 #include <QTimer>
 #include <QToolButton>
+#include <QToolBar>
+#include <QStatusBar>
 #include <QToolTip>
 #include <QVBoxLayout>
 
@@ -72,8 +74,10 @@ constexpr int kButtonSize = 26;
 
 // The drives' lights. Their edge is of the text's colour, to show on any
 // window; lit and unlit differ by far more than their hue.
-const char kLedOff[] = "background-color: #500000; border: 1px solid palette(window-text);";
-const char kLedOn[] = "background-color: #ff2020; border: 1px solid palette(window-text);";
+const char kLedOff[] =
+    "background-color: #6b6b6b; border: 1px solid palette(mid); border-radius: 5px;";
+const char kLedOn[] =
+    "background-color: #ff453a; border: 1px solid #c92a2a; border-radius: 5px;";
 
 QString discFilter()
 {
@@ -147,7 +151,7 @@ public:
         buttons_.insert(action, button);
         button->setIcon(icon);
         button->setIconSize(QSize(20, 20));
-        button->setFixedSize(kButtonSize, kButtonSize);
+        button->setFixedSize(window_->toolbar_ ? 28 : kButtonSize, window_->toolbar_ ? 28 : kButtonSize);
         button->setAutoRaise(true);
         // The buttons must not take the keyboard away from the emulated machine.
         button->setFocusPolicy(Qt::NoFocus);
@@ -326,7 +330,7 @@ MainWindow::MainWindow(Emulator* emulator, QWidget* parent)
     , discs_(new DiscManager(emulator, this))
 {
     // The version is in the title bar, not on the welcome picture.
-    setWindowTitle(QStringLiteral("TuxAPE %1").arg(QString::fromLatin1(tuxape::versionString())));
+    setWindowTitle(QStringLiteral("MacAPE %1").arg(QString::fromLatin1(tuxape::versionString())));
     setAcceptDrops(true);
     // The other windows' Help buttons come here.
     setHelpHandler([self = QPointer<MainWindow>(this)] {
@@ -352,7 +356,8 @@ MainWindow::MainWindow(Emulator* emulator, QWidget* parent)
 
     createMenus();
     createControlPanel();
-    layout->addWidget(controlPanel_);
+    if (!toolbar_)
+        layout->addWidget(controlPanel_);
     setCentralWidget(central);
     // The plugins are found now; they are loaded when the application asks.
     plugins_ = new PluginManager([this](const QString& id) { return std::make_unique<PluginLink>(this, id); }, this);
@@ -903,7 +908,8 @@ QToolButton* MainWindow::addButton(IconId icon, const QString& hint, QAction* ac
     auto* button = new QToolButton(controlPanel_);
     setThemedIcon(button, icon);
     button->setIconSize(QSize(20, 20));
-    button->setFixedSize(kButtonSize, kButtonSize);
+    const int side = toolbar_ ? 28 : kButtonSize;
+    button->setFixedSize(side, side);
     button->setAutoRaise(true);
     button->setToolTip(hint);
     // The buttons must not take the keyboard away from the emulated machine.
@@ -915,12 +921,19 @@ QToolButton* MainWindow::addButton(IconId icon, const QString& hint, QAction* ac
     } else {
         button->setEnabled(false);
     }
-    static_cast<QHBoxLayout*>(controlPanel_->layout())->addWidget(button);
+    if (toolbar_)
+        toolbar_->addWidget(button);
+    else
+        static_cast<QHBoxLayout*>(controlPanel_->layout())->addWidget(button);
     return button;
 }
 
 void MainWindow::createControlPanel()
 {
+#ifdef Q_OS_MACOS
+    createNativeToolbar();
+    return;
+#endif
     controlPanel_ = new QWidget(this);
     controlPanel_->setFixedHeight(kPanelHeight);
     auto* row = new QHBoxLayout(controlPanel_);
@@ -1015,6 +1028,105 @@ void MainWindow::createControlPanel()
     statusLabel_->setMinimumWidth(110);
     row->addWidget(statusLabel_);
 }
+
+#ifdef Q_OS_MACOS
+void MainWindow::createNativeToolbar()
+{
+    toolbar_ = new QToolBar(this);
+    toolbar_->setObjectName("mainToolbar");
+    toolbar_->setMovable(false);
+    toolbar_->setFloatable(false);
+    toolbar_->setToolButtonStyle(Qt::ToolButtonIconOnly);
+    toolbar_->setIconSize(QSize(20, 20));
+    addToolBar(Qt::TopToolBarArea, toolbar_);
+    setUnifiedTitleAndToolBarOnMac(true);
+    controlPanel_ = toolbar_;
+
+    addButton(IconId::Run, tr("Run (F9, Pause)"), runAction_);
+    addButton(IconId::Pause, tr("Pause (Pause)"), pauseAction_);
+    addButton(IconId::SingleStep, tr("Single Step (F7)"), stepAction_);
+    addButton(IconId::StepOver, tr("Step Over (F8)"), stepOverAction_);
+    toolbar_->addSeparator();
+    addButton(IconId::Library, tr("Library (F4)"), libraryAction_);
+    addButton(IconId::Disc, tr("Change Disc (F2)"), driveSetupAction_);
+    const auto withKey = [](const QString& text, const QAction* action) {
+        return tr("%1 (%2)").arg(text, action->shortcut().toString(QKeySequence::NativeText));
+    };
+    addButton(IconId::Cartridge, withKey(tr("Change Cartridge"), cartridgeAction_), cartridgeAction_);
+    addButton(IconId::Tape, tr("Tape Control"), tapeControlAction_);
+    addButton(IconId::LoadSnapshot, withKey(tr("Load Snapshot"), loadSnapshotAction_), loadSnapshotAction_);
+    addButton(IconId::SaveSnapshot, withKey(tr("Save Snapshot"), saveSnapshotAction_), saveSnapshotAction_);
+    addButton(IconId::Photo, withKey(tr("Screen to Thumbnail"), thumbnailAction_), thumbnailAction_);
+    toolbar_->addSeparator();
+    addButton(IconId::Registers, tr("CRTC Registers"), registersAction_);
+    addButton(IconId::Assembler, tr("Assembler (F3)"), assemblerAction_);
+    // The plugins' buttons, after a separator of their own.
+    pluginButtons_ = new QWidget(toolbar_);
+    auto* pluginRow = new QHBoxLayout(pluginButtons_);
+    pluginRow->setContentsMargins(0, 0, 0, 0);
+    pluginRow->setSpacing(0);
+    pluginRow->addWidget(separator(pluginButtons_));
+    pluginButtons_->setVisible(false);
+    toolbar_->addWidget(pluginButtons_);
+    // The toolbar leaves the buttons off while its widget is hidden.
+    pluginButtons_->setEnabled(true);
+    toolbar_->addSeparator();
+    addButton(IconId::Settings, tr("Settings (F12)"), setupAction_);
+    addButton(IconId::FullScreen, tr("Toggle Full Screen (F10)"), fullScreenAction_);
+    QToolButton* theme = addButton(IconId::Theme, tr("Dark Theme"), darkThemeAction_);
+    theme->setObjectName("bTheme");
+    theme->setCheckable(true);
+    theme->setChecked(darkThemeAction_->isChecked());
+    connect(darkThemeAction_, &QAction::toggled, theme, &QToolButton::setChecked);
+    addButton(IconId::Help, tr("Help (F1)"), helpAction_);
+
+    // The drives and the timing read-out live in the native status bar.
+    auto* bar = statusBar();
+    bar->setSizeGripEnabled(false);
+    QFont small = font();
+    small.setPointSizeF(small.pointSizeF() * 0.85);
+
+    gotekBox_ = new QWidget(this);
+    gotekBox_->setObjectName("gotekFront");
+    auto* gotekColumn = new QVBoxLayout(gotekBox_);
+    gotekColumn->setContentsMargins(4, 0, 4, 0);
+    gotekColumn->setSpacing(0);
+    gotekLabel_ = new QLabel(gotekBox_);
+    gotekLabel_->setFont(small);
+    gotekLabel_->setAlignment(Qt::AlignHCenter);
+    gotekPanel_ = new GotekPanel(gotekBox_);
+    connect(gotekPanel_, &GotekPanel::pressed, this, [this](int buttons) {
+        discs_->pressGotek(buttons);
+        updateGotek();
+        screen_->setFocus();
+    });
+    gotekColumn->addWidget(gotekLabel_);
+    gotekColumn->addWidget(gotekPanel_, 0, Qt::AlignHCenter);
+    gotekBox_->setVisible(false);
+    bar->addWidget(gotekBox_);
+    for (int drive = 0; drive < DiscManager::kDrives; ++drive) {
+        driveLedBox_[drive] = new QWidget(this);
+        driveLedBox_[drive]->setVisible(drive < 2);
+        auto* column = new QVBoxLayout(driveLedBox_[drive]);
+        column->setContentsMargins(4, 0, 4, 0);
+        column->setSpacing(0);
+        auto* label = new QLabel(QString(driveLetter(drive)) + ':', driveLedBox_[drive]);
+        label->setFont(small);
+        label->setAlignment(Qt::AlignHCenter);
+        driveLed_[drive] = new QFrame(driveLedBox_[drive]);
+        driveLed_[drive]->setFixedSize(10, 10);
+        driveLed_[drive]->setAutoFillBackground(true);
+        driveLed_[drive]->setStyleSheet(QLatin1String(kLedOff));
+        column->addWidget(label);
+        column->addWidget(driveLed_[drive], 0, Qt::AlignHCenter);
+        bar->addPermanentWidget(driveLedBox_[drive]);
+    }
+    statusLabel_ = new QLabel(bar);
+    statusLabel_->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
+    statusLabel_->setMinimumWidth(120);
+    bar->addPermanentWidget(statusLabel_);
+}
+#endif
 
 void MainWindow::showContextMenu(const QPoint& pos)
 {
@@ -1220,7 +1332,7 @@ void MainWindow::showGraphics()
 // whom the emulator owes what.
 QString MainWindow::helpText() const
 {
-    QString html = QString("<h2>TuxAPE %1</h2>").arg(QString::fromLatin1(tuxape::versionString()));
+    QString html = QString("<h2>MacAPE %1</h2>").arg(QString::fromLatin1(tuxape::versionString()));
     html += tr("<p>An emulator of the Amstrad CPC 464, 664 and 6128 and of the 464 Plus and 6128 Plus, made after "
                "WinAPE 2.0 Beta 2.</p>"
                "<h3>Getting started</h3>"
@@ -1296,7 +1408,7 @@ void MainWindow::showHelp()
     if (QWidget* modal = QApplication::activeModalWidget()) {
         QDialog box(modal);
         box.setObjectName("Help");
-        box.setWindowTitle(tr("TuxAPE Help"));
+        box.setWindowTitle(tr("MacAPE Help"));
         auto* layout = new QVBoxLayout(&box);
         auto* text = new QTextBrowser;
         text->setObjectName("HelpText");
@@ -1309,7 +1421,7 @@ void MainWindow::showHelp()
     if (!help_) {
         help_ = new QDialog(this);
         help_->setObjectName("Help");
-        help_->setWindowTitle(tr("TuxAPE Help"));
+        help_->setWindowTitle(tr("MacAPE Help"));
         auto* layout = new QVBoxLayout(help_);
         auto* text = new QTextBrowser;
         text->setObjectName("HelpText");
@@ -1545,6 +1657,9 @@ void MainWindow::applyWindowOptions()
     // menu, which is the main menu again, brings everything back.
     menuBar()->setVisible(!options.hideMenus);
     controlPanel_->setVisible(!options.hidePanel);
+#ifdef Q_OS_MACOS
+    statusBar()->setVisible(!options.hidePanel);
+#endif
     screen_->setCursor(options.hideMouse ? Qt::BlankCursor : Qt::ArrowCursor);
     // The right button is the mouse's own while there is an AMX mouse.
     screen_->setContextMenuPolicy(options.noRightClick || settings_.amxMouse ? Qt::NoContextMenu : Qt::CustomContextMenu);
@@ -2522,7 +2637,7 @@ void MainWindow::changeLanguage(const QString& code)
     if (!settings_.save())
         report(tr("Cannot save the settings to %1.").arg(QDir::toNativeSeparators(Settings::file())));
     QMessageBox box(QMessageBox::Question, tr("Language"),
-                    tr("TuxAPE starts again to change its language. The machine keeps its state, its discs and its "
+                    tr("MacAPE starts again to change its language. The machine keeps its state, its discs and its "
                        "tape, and the windows open again where they are."),
                     QMessageBox::NoButton, this);
     QPushButton* now = box.addButton(tr("Start Again Now"), QMessageBox::AcceptRole);

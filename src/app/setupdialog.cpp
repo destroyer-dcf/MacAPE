@@ -33,7 +33,9 @@
 #include <QSpinBox>
 #include <QStyle>
 #include <QStyledItemDelegate>
-#include <QTabWidget>
+#include <QListWidget>
+#include <QScrollArea>
+#include <QStackedWidget>
 #include <QTableWidget>
 #include <QTextBrowser>
 #include <QToolButton>
@@ -94,12 +96,13 @@ protected:
 QString versionInformation()
 {
     return SetupDialog::tr(
-               "<h3>TuxAPE - What's New</h3>"
+               "<h3>MacAPE - What's New</h3>"
                "<p><b>Version %1</b></p>"
-               "<p>TuxAPE is a free replica of the WinAPE 2.0 Beta 2 Amstrad CPC emulator. It is unfinished: "
+               "<p>MacAPE is a native macOS fork of TuxAPE, a free replica of the WinAPE 2.0 Beta 2 Amstrad CPC emulator. It is unfinished: "
                "the menu entries and settings shown greyed out are still to come.</p>"
                "<p><b><u>Credits</u></b></p>"
                "<p>WinAPE, whose look and behaviour TuxAPE reproduces, is the work of Richard Wilson.</p>"
+               "<p>TuxAPE, which MacAPE is built on, is the work of Thomas Bressel, under CC BY-NC 4.0.</p>"
                "<p>Technical information from the \"Amstrad CPC CRTC Compendium\" by Longshot / Logon System "
                "(CC BY-NC-ND).</p>"
                "<p>The emulation is checked with the test programs Kevin Thacker wrote for the Arnold emulator "
@@ -205,34 +208,90 @@ SetupDialog::SetupDialog(const Settings& settings, QWidget* parent)
     : QDialog(parent)
     , opened_(settings)
 {
-    setWindowTitle(tr("TuxAPE - Setup"));
+    setWindowTitle(tr("MacAPE Settings"));
+    resize(1080, 740);
 
-    auto* profileRow = new QHBoxLayout;
-    auto* profileLabel = new QLabel(tr("&Profile:"));
-    profile_ = new QComboBox;
+    const QStringList pageNames = {tr("General"), tr("Display"), tr("Sound"), tr("Memory"),
+                                   tr("Input"), tr("Other"), tr("Plugins"), tr("Expansions")};
+
+    auto* sidebar = new QFrame(this);
+    sidebar_ = sidebar;
+    sidebar->setObjectName("SettingsSidebar");
+    sidebar->setAutoFillBackground(true);
+    updateSidebarPalette();
+    auto* sideLayout = new QVBoxLayout(sidebar);
+    sideLayout->setContentsMargins(10, 16, 10, 12);
+    sideLayout->setSpacing(0);
+    pageList_ = new QListWidget(sidebar);
+    pageList_->setObjectName("PageControl");
+    pageList_->setFrameShape(QFrame::NoFrame);
+    pageList_->setSpacing(2);
+    pageList_->setUniformItemSizes(true);
+    pageList_->setSelectionMode(QAbstractItemView::SingleSelection);
+    pageList_->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    pageList_->setFixedWidth(176);
+    for (const QString& name : pageNames) {
+        auto* item = new QListWidgetItem(name, pageList_);
+        item->setSizeHint(QSize(0, 34));
+    }
+    sideLayout->addWidget(pageList_, 1);
+
+    auto* divider = new QFrame(this);
+    divider->setFrameShape(QFrame::VLine);
+    divider->setFrameShadow(QFrame::Plain);
+
+    auto* content = new QWidget(this);
+    auto* contentLayout = new QVBoxLayout(content);
+    contentLayout->setContentsMargins(0, 0, 0, 0);
+    contentLayout->setSpacing(0);
+
+    auto* header = new QHBoxLayout;
+    header->setContentsMargins(22, 16, 22, 10);
+    header->setSpacing(8);
+    pageTitle_ = new QLabel(pageNames.value(General), content);
+    pageTitle_->setObjectName("lPageTitle");
+    QFont heading = pageTitle_->font();
+    heading.setPointSizeF(heading.pointSizeF() * 1.35);
+    heading.setWeight(QFont::DemiBold);
+    pageTitle_->setFont(heading);
+    header->addWidget(pageTitle_);
+    header->addStretch(1);
+
+    auto* profileLabel = new QLabel(tr("Profile:"), content);
+    profile_ = new QComboBox(content);
     profile_->setObjectName("cbProfile");
+    profile_->setMinimumWidth(240);
+    profile_->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
     fillProfiles();
     profileLabel->setBuddy(profile_);
     connect(profile_, &QComboBox::activated, this, &SetupDialog::profileChosen);
-    auto* saveProfile = new QPushButton(style()->standardIcon(QStyle::SP_DialogSaveButton), tr("Save"));
+    auto* saveProfile = new QPushButton(style()->standardIcon(QStyle::SP_DialogSaveButton), tr("Save"), content);
     saveProfile->setObjectName("bSaveProfile");
     connect(saveProfile, &QPushButton::clicked, this, &SetupDialog::saveProfileAs);
-    profileRow->addWidget(profileLabel);
-    profileRow->addWidget(profile_, 1);
-    profileRow->addSpacing(40);
-    profileRow->addWidget(saveProfile);
+    header->addWidget(profileLabel);
+    header->addWidget(profile_);
+    header->addWidget(saveProfile);
+    contentLayout->addLayout(header);
 
-    tabs_ = new QTabWidget;
-    tabs_->setObjectName("PageControl");
-    tabs_->addTab(createGeneralPage(), tr("General"));
-    tabs_->addTab(createDisplayPage(), tr("Display"));
-    tabs_->addTab(createSoundPage(), tr("Sound"));
-    tabs_->addTab(createMemoryPage(), tr("Memory"));
-    tabs_->addTab(createInputPage(), tr("Input"));
-    tabs_->addTab(createOtherPage(), tr("Other"));
-    tabs_->addTab(createPluginsPage(), tr("Plugins"));
+    pages_ = new QStackedWidget(content);
+    pages_->setObjectName("PageStack");
+    const auto addPage = [&](QWidget* page) {
+        auto* scroll = new QScrollArea(pages_);
+        scroll->setFrameShape(QFrame::NoFrame);
+        scroll->setWidgetResizable(true);
+        scroll->setWidget(page);
+        pages_->addWidget(scroll);
+    };
+    addPage(createGeneralPage());
+    addPage(createDisplayPage());
+    addPage(createSoundPage());
+    addPage(createMemoryPage());
+    addPage(createInputPage());
+    addPage(createOtherPage());
+    addPage(createPluginsPage());
     setAcceptDrops(true);
-    tabs_->addTab(createExpansionsPage(), tr("Expansions"));
+    addPage(createExpansionsPage());
+    contentLayout->addWidget(pages_, 1);
 
     auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel | QDialogButtonBox::Help);
     wireHelp(buttons->button(QDialogButtonBox::Help));
@@ -264,11 +323,15 @@ SetupDialog::SetupDialog(const Settings& settings, QWidget* parent)
         if (!saveKeyboard(path))
             QMessageBox::warning(this, windowTitle(), tr("Cannot write %1.").arg(QDir::toNativeSeparators(path)));
     });
+
     auto* bottomRow = new QHBoxLayout;
+    bottomRow->setContentsMargins(22, 8, 22, 14);
     bottomRow->addWidget(loadKeys_);
     bottomRow->addWidget(saveKeys_);
     bottomRow->addStretch(1);
     bottomRow->addWidget(buttons);
+    contentLayout->addLayout(bottomRow);
+
     auto showKeyButtons = [this](int page) {
         loadKeys_->setVisible(page == Input);
         saveKeys_->setVisible(page == Input);
@@ -276,16 +339,44 @@ SetupDialog::SetupDialog(const Settings& settings, QWidget* parent)
         if (page == Input)
             updateKeyboard();
     };
-    connect(tabs_, &QTabWidget::currentChanged, this, showKeyButtons);
-    showKeyButtons(tabs_->currentIndex());
+    connect(pageList_, &QListWidget::currentRowChanged, this, [this, showKeyButtons](int row) {
+        if (row < 0)
+            return;
+        pages_->setCurrentIndex(row);
+        pageTitle_->setText(pageList_->item(row)->text());
+        showKeyButtons(row);
+    });
+    connect(pages_, &QStackedWidget::currentChanged, this, [this](int row) {
+        if (pageList_->currentRow() != row)
+            pageList_->setCurrentRow(row);
+    });
 
-    auto* layout = new QVBoxLayout(this);
-    layout->addLayout(profileRow);
-    layout->addWidget(tabs_, 1);
-    layout->addLayout(bottomRow);
-    resize(640, 400);
+    auto* layout = new QHBoxLayout(this);
+    layout->setContentsMargins(0, 0, 0, 0);
+    layout->setSpacing(0);
+    layout->addWidget(sidebar);
+    layout->addWidget(divider);
+    layout->addWidget(content, 1);
 
+    pageList_->setCurrentRow(General);
+    showKeyButtons(General);
     setSettings(settings);
+}
+
+void SetupDialog::updateSidebarPalette()
+{
+    if (!sidebar_)
+        return;
+    QPalette sidePalette = palette();
+    sidePalette.setColor(QPalette::Window, palette().color(QPalette::AlternateBase));
+    sidebar_->setPalette(sidePalette);
+}
+
+void SetupDialog::changeEvent(QEvent* event)
+{
+    QDialog::changeEvent(event);
+    if (event->type() == QEvent::PaletteChange || event->type() == QEvent::ApplicationPaletteChange)
+        updateSidebarPalette();
 }
 
 QWidget* SetupDialog::createGeneralPage()
@@ -340,7 +431,7 @@ QWidget* SetupDialog::createGeneralPage()
     // TuxAPE's own, under Wayland only: windows back where they were.
     throughX11_ = new QCheckBox(tr("Put the windows back where they were (through XWayland, from the next start)"));
     throughX11_->setObjectName("ckThroughX11");
-    throughX11_->setToolTip(tr("Under Wayland, the system chooses where windows go. Started through XWayland, TuxAPE "
+    throughX11_->setToolTip(tr("Under Wayland, the system chooses where windows go. Started through XWayland, MacAPE "
                                "opens its windows again on the screens and at the places they had"));
 
     auto* optionsLayout = new QVBoxLayout(optionsBox);
@@ -551,7 +642,7 @@ QWidget* SetupDialog::createDisplayPage()
     auto* defaults = new QPushButton(tr("Defaults"));
     defaults->setObjectName("bCrtDefaults");
     defaults->setAutoDefault(false);
-    defaults->setToolTip(tr("Puts the six sliders back to TuxAPE's own setting"));
+    defaults->setToolTip(tr("Puts the six sliders back to MacAPE's own setting"));
     shaderGrid->addWidget(crtShader_, 0, 0, 1, 3);
     shaderGrid->addWidget(defaults, 0, 4, 1, 2, Qt::AlignRight);
     const struct {
@@ -2067,7 +2158,7 @@ void SetupDialog::saveProfileAs()
     // program's own may not be the user's to write in.
     QDir().mkpath(Settings::userProfileFolder());
     QString path = QFileDialog::getSaveFileName(this, tr("Save Profile"), Settings::userProfileFolder(),
-                                                tr("TuxAPE profiles (*.tpf);;All files (*)"));
+                                                tr("MacAPE profiles (*.tpf);;All files (*)"));
     if (path.isEmpty())
         return;
     if (QFileInfo(path).suffix().isEmpty())
@@ -2086,8 +2177,8 @@ void SetupDialog::saveProfileAs()
 
 void SetupDialog::showPage(Page page)
 {
-    if (tabs_->isTabEnabled(page))
-        tabs_->setCurrentIndex(page);
+    if (page >= General && page < pageList_->count())
+        pageList_->setCurrentRow(page);
 }
 
 Settings SetupDialog::settings() const
@@ -2833,7 +2924,7 @@ QWidget* SetupDialog::createPluginsPage()
     // trusted, waits for the user's word.
     letInPlugin_ = new QPushButton(tr("Let In..."));
     letInPlugin_->setObjectName("bLetInPlugin");
-    letInPlugin_->setToolTip(tr("Lets in the plugin chosen, which is not signed by an author TuxAPE trusts"));
+    letInPlugin_->setToolTip(tr("Lets in the plugin chosen, which is not signed by an author MacAPE trusts"));
     connect(letInPlugin_, &QPushButton::clicked, this, [this] {
         const PluginInfo* info = plugins_ ? plugins_->plugin(selectedPlugin()) : nullptr;
         if (info && info->waitsForConsent && askConsent(*info, QString(), false))
@@ -2947,7 +3038,7 @@ void SetupDialog::showPluginInfo()
     else if (info->loaded)
         status = tr("Loaded. It is in the Plugins menu.");
     else
-        status = plugins_->started() ? tr("Loaded at OK.") : tr("Loaded when TuxAPE starts.");
+        status = plugins_->started() ? tr("Loaded at OK.") : tr("Loaded when MacAPE starts.");
     const auto row = [](const QString& label, const QString& value) {
         return value.isEmpty() ? QString()
                                : QString("<tr><td>%1&nbsp;&nbsp;</td><td>%2</td></tr>").arg(label, value.toHtmlEscaped());
@@ -2956,7 +3047,7 @@ void SetupDialog::showPluginInfo()
     pluginInfo_->setText(
         (info->description.isEmpty() ? QString() : "<p>" + info->description.toHtmlEscaped() + "</p>") + "<table>"
         + row(tr("Status"), status) + row(tr("Signed"), signatureText(*info)) + row(tr("Licence"), info->licence)
-        + row(tr("Needs"), tr("TuxAPE plugin API %1").arg(info->api))
+        + row(tr("Needs"), tr("MacAPE plugin API %1").arg(info->api))
         + row(tr("Installed in"), QDir::toNativeSeparators(info->folder)) + "</table>");
 }
 
@@ -2984,7 +3075,7 @@ QString SetupDialog::signatureText(const PluginInfo& info) const
     const QString key = info.signerKey.isEmpty() ? QString() : pluginsign::fingerprint(info.signerKey);
     switch (info.seal) {
     case PluginInfo::Seal::Trusted:
-        return tr("by %1, an author TuxAPE trusts (key %2)").arg(info.signer, key);
+        return tr("by %1, an author MacAPE trusts (key %2)").arg(info.signer, key);
     case PluginInfo::Seal::Unknown:
         return info.allowed ? tr("by %1 (key %2), an author you have not said to trust; you let this version in")
                                   .arg(info.signer, key)
@@ -3011,12 +3102,12 @@ bool SetupDialog::askConsent(const PluginInfo& info, const QString& file, bool i
                                 .arg(info.licence.isEmpty() ? tr("not said") : info.licence, info.platforms.join(", "), where);
     const QString warning =
         signedByUnknown
-            ? tr("It is signed by %1, with the key %2. TuxAPE has not been told to trust this author. A plugin is a "
-                 "program: it can do on this computer all that TuxAPE can. Trust them only if you know them, and the "
+            ? tr("It is signed by %1, with the key %2. MacAPE has not been told to trust this author. A plugin is a "
+                 "program: it can do on this computer all that MacAPE can. Trust them only if you know them, and the "
                  "key is theirs: they can tell you its fingerprint. Their plugins are let in from then on.")
                   .arg(info.signer, pluginsign::fingerprint(info.signerKey))
             : tr("It is not signed: nothing tells who made it, nor that it is still as they made it. A plugin is a "
-                 "program: it can do on this computer all that TuxAPE can. Let it in only if you trust where it "
+                 "program: it can do on this computer all that MacAPE can. Let it in only if you trust where it "
                  "comes from. A later version will be asked about again.");
     box.setInformativeText(about + "\n\n" + warning);
     QPushButton* agree = box.addButton(signedByUnknown ? (installing ? tr("Trust %1 and Install").arg(info.signer)
@@ -3083,7 +3174,7 @@ void SetupDialog::askInstallPlugin(const QString& archive)
 
 void SetupDialog::dragEnterEvent(QDragEnterEvent* event)
 {
-    if (plugins_ && tabs_->currentIndex() == Plugins && event->mimeData()->hasUrls())
+    if (plugins_ && pageList_->currentRow() == Plugins && event->mimeData()->hasUrls())
         event->acceptProposedAction();
 }
 

@@ -55,9 +55,12 @@ int main(int argc, char* argv[])
     CHECK(languages.size() >= 2);
     CHECK(languages.value(0).code == "en" && languages.value(0).name == "English");
     bool french = false;
-    for (const Language& language : languages)
+    bool spanish = false;
+    for (const Language& language : languages) {
         french |= language.code == "fr" && language.name == QString::fromUtf8("Français");
-    CHECK(french);
+        spanish |= language.code == "es" && language.name == QString::fromUtf8("Español");
+    }
+    CHECK(french && spanish);
 
     // English by default, in the settings as in the texts.
     CHECK(Settings().language == "en");
@@ -105,6 +108,16 @@ int main(int argc, char* argv[])
             CHECK(names.contains("English") && names.contains(QString::fromUtf8("Français")));
         }
     }
+
+    // In Spanish too: the texts are the catalogue's, the names its own.
+    CHECK(useLanguage("es"));
+    CHECK(currentLanguage() == "es");
+    CHECK(QCoreApplication::translate("MainWindow", "&File") == QString::fromUtf8("&Archivo"));
+    CHECK(QCoreApplication::translate("MainWindow", "&Settings") == QString::fromUtf8("&Ajustes"));
+    CHECK(QCoreApplication::translate("MainWindow", "&Pause") == QString::fromUtf8("&Pausar"));
+    CHECK(QCoreApplication::translate("DiscEditorDialog", "Delete %n file(s)?", nullptr, 2)
+          == QString::fromUtf8("¿Eliminar 2 archivos?"));
+    CHECK(QCoreApplication::translate("SetupDialog", "MacAPE Settings") == QString::fromUtf8("Ajustes de MacAPE"));
 
     // A language there is no translation for: the texts stay English.
     CHECK(!useLanguage("xx"));

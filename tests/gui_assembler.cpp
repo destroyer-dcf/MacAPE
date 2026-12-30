@@ -218,7 +218,7 @@ int main(int argc, char* argv[])
         CHECK_EQ(modals.seen(), 1);
         CHECK(titleText == "Assembling");
         CHECK(errorsText == "Errors : 1");
-        CHECK(outputText.startsWith("TuxAPE Z80 Assembler\n\n000001  0000  (8000)        org #8000\n"));
+        CHECK(outputText.startsWith("MacAPE Z80 Assembler\n\n000001  0000  (8000)        org #8000\n"));
         CHECK(outputText.contains("Untitled: Line 2 - Bad Expression"));
     }
     CHECK(assembler->errorTexts() == QStringList{"Untitled: Line 2 - Bad Expression"});

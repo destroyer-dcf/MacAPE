@@ -22,13 +22,15 @@ class QGroupBox;
 class QToolButton;
 class QLineEdit;
 class QComboBox;
+class QFrame;
 class QPushButton;
 class QLabel;
 class QRadioButton;
 class QSlider;
 class QSpinBox;
 class QTableWidget;
-class QTabWidget;
+class QListWidget;
+class QStackedWidget;
 class QTreeWidget;
 
 // WinAPE's Setup window: a profile selector above six pages of settings
@@ -153,11 +155,13 @@ public:
     void letIn(const PluginInfo& info);
 
 protected:
+    void changeEvent(QEvent* event) override;
     // An archive dropped on the Plugins page is installed.
     void dragEnterEvent(QDragEnterEvent* event) override;
     void dropEvent(QDropEvent* event) override;
 
 private:
+    void updateSidebarPalette();
     PluginManager* plugins_ = nullptr;
     QStringList disabledPlugins_;  // those whose box is not ticked
     QTreeWidget* pluginList_ = nullptr;
@@ -177,7 +181,10 @@ private:
     bool askConsent(const PluginInfo& info, const QString& file, bool installing);
 
     QComboBox* profile_ = nullptr;
-    QTabWidget* tabs_ = nullptr;
+    QListWidget* pageList_ = nullptr;
+    QStackedWidget* pages_ = nullptr;
+    QLabel* pageTitle_ = nullptr;
+    QFrame* sidebar_ = nullptr;
     QComboBox* crtcType_ = nullptr;
     QCheckBox* fastDisc_ = nullptr;
     QCheckBox* enablePlus_ = nullptr;

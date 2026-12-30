@@ -137,7 +137,7 @@ std::optional<PluginInfo> PluginManager::parse(const QByteArray& json, QString* 
     // A plugin made for an earlier version still finds all it was built
     // against; one made for a later version would ask for what is not here.
     if (info.api < tuxape::kOldestPluginApi || info.api > tuxape::kPluginApi)
-        info.problem = tr("it is made for version %1 of TuxAPE's plugins, and this is version %2")
+        info.problem = tr("it is made for version %1 of MacAPE's plugins, and this is version %2")
                            .arg(info.api)
                            .arg(tuxape::kPluginApi);
     else if (info.library.isEmpty())
@@ -398,7 +398,7 @@ void PluginManager::load(PluginInfo& info)
     auto* plugin = qobject_cast<tuxape::Plugin*>(instance);
     if (!plugin) {
         loader->unload();
-        info.problem = tr("its library is not a plugin for TuxAPE");
+        info.problem = tr("its library is not a plugin for MacAPE");
         return;
     }
     std::unique_ptr<PluginSession> session = maker_(info.id);

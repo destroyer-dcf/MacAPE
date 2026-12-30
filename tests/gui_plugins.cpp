@@ -24,7 +24,7 @@
 #include <QMenu>
 #include <QMenuBar>
 #include <QPushButton>
-#include <QTabWidget>
+#include <QListWidget>
 #include <QTemporaryDir>
 #include <QTest>
 #include <QTimer>
@@ -302,10 +302,10 @@ int main(int argc, char* argv[])
     {
         Settings settings;
         SetupDialog setup(settings);
-        auto* tabs = setup.findChild<QTabWidget*>("PageControl");
-        CHECK(tabs && tabs->count() == 8 && tabs->tabText(SetupDialog::Plugins) == "Plugins");
+        auto* pages = setup.findChild<QListWidget*>("PageControl");
+        CHECK(pages && pages->count() == 8 && pages->item(SetupDialog::Plugins)->text() == "Plugins");
         setup.showPage(SetupDialog::Plugins);
-        CHECK(tabs && tabs->currentIndex() == SetupDialog::Plugins);
+        CHECK(pages && pages->currentRow() == SetupDialog::Plugins);
         auto* list = setup.findChild<QTreeWidget*>("lvPlugins");
         auto* install = setup.findChild<QPushButton*>("bInstallPlugin");
         auto* remove = setup.findChild<QPushButton*>("bRemovePlugin");
@@ -338,9 +338,9 @@ int main(int argc, char* argv[])
         CHECK(item && item->checkState(0) == Qt::Checked && remove && remove->isEnabled());
         CHECK(box && box->title() == "Sample Plugin");
         CHECK(text && text->text().contains("Counts how often it is chosen.") && text->text().contains("GPL-2.0"));
-        CHECK(text && text->text().contains("Loaded when TuxAPE starts")
+        CHECK(text && text->text().contains("Loaded when MacAPE starts")
               && text->text().contains(QDir::toNativeSeparators(plugins + "/sample")));
-        CHECK(text && text->text().contains("an author TuxAPE trusts"));
+        CHECK(text && text->text().contains("an author MacAPE trusts"));
         auto* letIn = setup.findChild<QPushButton*>("bLetInPlugin");
         CHECK(letIn && !letIn->isEnabled());
 

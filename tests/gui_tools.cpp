@@ -460,7 +460,7 @@ int main(int argc, char* argv[])
         auto* text = window.findChild<QTextBrowser*>("HelpText");
         CHECK(text && text->isVisible());
         const QString shown = text ? text->toPlainText() : QString();
-        CHECK(shown.contains("TuxAPE") && shown.contains("Getting started"));
+        CHECK(shown.contains("MacAPE") && shown.contains("Getting started"));
         CHECK(shown.contains("File > Library") && shown.contains("F4"));
         // Function keys for TuxAPE's own entries too: the letters are the
         // CPC's, with CONTROL as without.

@@ -32,7 +32,7 @@ RegistersDialog::RegistersDialog(Emulator* emulator, QWidget* parent)
     : QDialog(parent)
     , emulator_(emulator)
 {
-    setWindowTitle(tr("TuxAPE - CRTC Registers"));
+    setWindowTitle(tr("MacAPE - CRTC Registers"));
     auto* layout = new QVBoxLayout(this);
     layout->setSizeConstraint(QLayout::SetFixedSize);
 

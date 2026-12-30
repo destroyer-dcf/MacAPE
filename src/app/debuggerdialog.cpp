@@ -680,7 +680,7 @@ DebuggerDialog::DebuggerDialog(Emulator* emulator, QWidget* parent)
     : QDialog(parent)
     , emulator_(emulator)
 {
-    setWindowTitle(tr("TuxAPE Debugger"));
+    setWindowTitle(tr("MacAPE Debugger"));
 
     disassembly_ = new DisassemblyView;
     disassembly_->setObjectName("Disassembler");

@@ -32,6 +32,7 @@ int main(int argc, char* argv[])
     useOwnFileDialogs();
     QApplication::setApplicationName("TuxAPE");
     QApplication::setApplicationVersion(tuxape::versionString());
+    QApplication::setApplicationDisplayName("MacAPE");
     QApplication::setOrganizationName("TuxAPE");
     // Its icon, Tux with his CPC, in the window and the task bar; the menu
     // entry (tools/linux-desktop/tuxape.desktop) is found by its name.
@@ -104,7 +105,7 @@ int main(int argc, char* argv[])
             const QString message = error.left(1).toUpper() + error.mid(1) + ".";
             if (settings.machine == tuxape::stockMachine(tuxape::CpcModel::Cpc6128)) {
                 QMessageBox::critical(nullptr, QApplication::applicationName(),
-                                      QObject::tr("%1\n\nPut the ROM images in the roms folder beside TuxAPE, the "
+                                      QObject::tr("%1\n\nPut the ROM images in the roms folder beside MacAPE, the "
                                                   "machines' own in roms/system, or set the TUXAPE_ROM_DIR "
                                                   "environment variable to the folder holding them.")
                                           .arg(message));

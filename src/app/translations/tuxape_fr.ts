@@ -16,8 +16,8 @@
         <translation>La place des sprites sur l&apos;image, avec la bordure autour : un clic sur l&apos;un d&apos;eux montre ses registres</translation>
     </message>
     <message>
-        <source>TuxAPE - ASIC Registers</source>
-        <translation>TuxAPE - Registres de l&apos;ASIC</translation>
+        <source>MacAPE - ASIC Registers</source>
+        <translation>MacAPE - Registres de l&apos;ASIC</translation>
     </message>
     <message>
         <source>This machine is not a Plus: it has no ASIC.</source>
@@ -159,8 +159,8 @@
         <translation>Fichiers assembleur (*.asm *.mxm *.src);;Tous les fichiers (*)</translation>
     </message>
     <message>
-        <source>TuxAPE Z80 Assembler</source>
-        <translation>TuxAPE - Assembleur Z80</translation>
+        <source>MacAPE Z80 Assembler</source>
+        <translation>MacAPE - Assembleur Z80</translation>
     </message>
     <message>
         <source>&amp;File</source>
@@ -566,8 +566,8 @@
 <context>
     <name>AutoTypeDialog</name>
     <message>
-        <source>TuxAPE Auto-Type</source>
-        <translation>TuxAPE - Saisie automatique</translation>
+        <source>MacAPE Auto-Type</source>
+        <translation>MacAPE - Saisie automatique</translation>
     </message>
     <message>
         <source>Load</source>
@@ -836,8 +836,8 @@
 <context>
     <name>C4cpcDialog</name>
     <message>
-        <source>TuxAPE - C4CPC</source>
-        <translation>TuxAPE - C4CPC</translation>
+        <source>MacAPE - C4CPC</source>
+        <translation>MacAPE - C4CPC</translation>
     </message>
     <message>
         <source>C4CPC in the &amp;cartridge port</source>
@@ -915,8 +915,8 @@
 <context>
     <name>DebuggerDialog</name>
     <message>
-        <source>TuxAPE Debugger</source>
-        <translation>TuxAPE - Débogueur</translation>
+        <source>MacAPE Debugger</source>
+        <translation>MacAPE - Débogueur</translation>
     </message>
     <message>
         <source>Flags</source>
@@ -1568,8 +1568,8 @@
         <translation>Impossible d&apos;ouvrir %1 : %2</translation>
     </message>
     <message>
-        <source>%1 is not a disc image TuxAPE can read.</source>
-        <translation>%1 n&apos;est pas une image de disquette que TuxAPE sait lire.</translation>
+        <source>%1 is not a disc image MacAPE can read.</source>
+        <translation>%1 n&apos;est pas une image de disquette que MacAPE sait lire.</translation>
     </message>
     <message>
         <source>Cannot write %1: %2</source>
@@ -1710,8 +1710,8 @@
 <context>
     <name>DriveSetupDialog</name>
     <message>
-        <source>TuxAPE - Drive Setup</source>
-        <translation>TuxAPE - Réglage des lecteurs</translation>
+        <source>MacAPE - Drive Setup</source>
+        <translation>MacAPE - Réglage des lecteurs</translation>
     </message>
     <message>
         <source>&amp;A:</source>
@@ -1917,8 +1917,8 @@
         <translation>(lecteur %1, tête %2)</translation>
     </message>
     <message>
-        <source>TuxAPE - Disc Controller</source>
-        <translation>TuxAPE - Contrôleur de disquette</translation>
+        <source>MacAPE - Disc Controller</source>
+        <translation>MacAPE - Contrôleur de disquette</translation>
     </message>
     <message>
         <source>Main Status Register (&amp;&amp;FB7E)</source>
@@ -2980,6 +2980,18 @@
         <translation>&amp;Sommaire</translation>
     </message>
     <message>
+        <source>&amp;About MacAPE</source>
+        <translation>&amp;À propos de MacAPE</translation>
+    </message>
+    <message>
+        <source>About MacAPE</source>
+        <translation>À propos de MacAPE</translation>
+    </message>
+    <message>
+        <source>&lt;h3&gt;MacAPE %1&lt;/h3&gt;&lt;p&gt;Native macOS fork of TuxAPE, an emulator of the Amstrad CPC 464, 664 and 6128 and of the 464 Plus and 6128 Plus, made after WinAPE 2.0 Beta 2.&lt;/p&gt;&lt;p&gt;Changes: macOS application bundle, native look and keyboard, SDL audio and peripherals, signed and notarized packaging.&lt;/p&gt;&lt;p&gt;Contains TuxAPE, by Thomas Bressel (https://github.com/thomas-bressel/tux-ape), under CC BY-NC 4.0.&lt;/p&gt;</source>
+        <translation>&lt;h3&gt;MacAPE %1&lt;/h3&gt;&lt;p&gt;Fork macOS natif de TuxAPE, un émulateur des Amstrad CPC 464, 664 et 6128 et des 464 Plus et 6128 Plus, fait d&apos;après WinAPE 2.0 Beta 2.&lt;/p&gt;&lt;p&gt;Changements : paquet d&apos;application macOS, apparence et clavier natifs, audio et périphériques SDL, paquet signé et notarié.&lt;/p&gt;&lt;p&gt;Contient TuxAPE, de Thomas Bressel (https://github.com/thomas-bressel/tux-ape), sous licence CC BY-NC 4.0.&lt;/p&gt;</translation>
+    </message>
+    <message>
         <source>Run (F9, Pause)</source>
         <translation>Lancer (F9, Pause)</translation>
     </message>
@@ -3012,24 +3024,12 @@
         <translation>Changer de disquette (F2)</translation>
     </message>
     <message>
-        <source>Change Cartridge (CTRL+F3)</source>
-        <translation>Changer de cartouche (Ctrl+F3)</translation>
+        <source>MacAPE starts again to change its language. The machine keeps its state, its discs and its tape, and the windows open again where they are.</source>
+        <translation>MacAPE redémarre pour changer de langue. La machine garde son état, ses disquettes et sa cassette, et les fenêtres se rouvrent là où elles sont.</translation>
     </message>
     <message>
         <source>Tape Control</source>
         <translation>Contrôle de la cassette</translation>
-    </message>
-    <message>
-        <source>Load Snapshot (Ctrl+F5)</source>
-        <translation>Charger un snapshot (Ctrl+F5)</translation>
-    </message>
-    <message>
-        <source>Save Snapshot (Ctrl+F6)</source>
-        <translation>Enregistrer un snapshot (Ctrl+F6)</translation>
-    </message>
-    <message>
-        <source>Screen to Thumbnail (CTRL+F8)</source>
-        <translation>Écran en vignette (Ctrl+F8)</translation>
     </message>
     <message>
         <source>Settings (F12)</source>
@@ -3068,10 +3068,6 @@
         <translation>&lt;h3&gt;Dans le débogueur&lt;/h3&gt;&lt;table&gt;&lt;tr&gt;&lt;td&gt;Pas à pas, en entrant ou sans entrer&lt;/td&gt;&lt;td&gt;&amp;nbsp;&amp;nbsp;&lt;b&gt;F7&lt;/b&gt;, &lt;b&gt;F8&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;Exécuter jusqu&apos;à la ligne choisie&lt;/td&gt;&lt;td&gt;&amp;nbsp;&amp;nbsp;&lt;b&gt;F4&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;Poser ou retirer un point d&apos;arrêt&lt;/td&gt;&lt;td&gt;&amp;nbsp;&amp;nbsp;&lt;b&gt;F5&lt;/b&gt;, ou un clic dans la marge&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;Lancer&lt;/td&gt;&lt;td&gt;&amp;nbsp;&amp;nbsp;&lt;b&gt;F9&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;Aller à une adresse, rechercher, rechercher la suite&lt;/td&gt;&lt;td&gt;&amp;nbsp;&amp;nbsp;&lt;b&gt;Ctrl+G&lt;/b&gt;, &lt;b&gt;Ctrl+F&lt;/b&gt;, &lt;b&gt;F3&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;Aller à une adresse dans le dump mémoire&lt;/td&gt;&lt;td&gt;&amp;nbsp;&amp;nbsp;&lt;b&gt;Ctrl+Maj+G&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;p&gt;Ctrl+G vaut pour le volet où se trouve le curseur. Dans le dump mémoire, ce qui est tapé change l&apos;octet sous le curseur : des chiffres hexadécimaux dans la première colonne, des caractères dans la seconde. Un clic choisit la colonne, tout comme &lt;b&gt;Ctrl+Tab&lt;/b&gt;.&lt;/p&gt;&lt;p&gt;Un clic droit dans le dump mémoire ouvre ses outils : charger, enregistrer, remplir, comparer, points d&apos;arrêt sur les lectures et les écritures, désassemblage.&lt;/p&gt;&lt;h3&gt;Dans l&apos;assembleur&lt;/h3&gt;&lt;table&gt;&lt;tr&gt;&lt;td&gt;Assembler dans la machine&lt;/td&gt;&lt;td&gt;&amp;nbsp;&amp;nbsp;&lt;b&gt;Ctrl+F9&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;Assembler et lancer (le source doit avoir une directive &lt;tt&gt;run&lt;/tt&gt;)&lt;/td&gt;&lt;td&gt;&amp;nbsp;&amp;nbsp;&lt;b&gt;F9&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;Rechercher, rechercher la suite, remplacer, aller à une ligne&lt;/td&gt;&lt;td&gt;&amp;nbsp;&amp;nbsp;&lt;b&gt;Ctrl+F&lt;/b&gt;, &lt;b&gt;F3&lt;/b&gt;, &lt;b&gt;Ctrl+R&lt;/b&gt;, &lt;b&gt;Ctrl+G&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;p&gt;La syntaxe est celle de Maxam, avec les extensions de WinAPE : un clic dans la marge pose un point d&apos;arrêt sur une ligne.&lt;/p&gt;&lt;h3&gt;Remerciements&lt;/h3&gt;&lt;p&gt;WinAPE, le modèle de cet émulateur, est l&apos;œuvre de Richard Wilson.&lt;br&gt;Informations techniques tirées du « Amstrad CPC CRTC Compendium » de Longshot / Logon System (CC BY-NC-ND).&lt;br&gt;Tests du matériel par Kevin Thacker (les « acid tests ») et par Longshot (le Shaker).&lt;br&gt;Construit avec Qt, SDL et zlib.&lt;/p&gt;</translation>
     </message>
     <message>
-        <source>TuxAPE Help</source>
-        <translation>Aide de TuxAPE</translation>
-    </message>
-    <message>
         <source>%1.</source>
         <translation>%1.</translation>
     </message>
@@ -3102,6 +3098,18 @@
     <message>
         <source>Screen to Thumbnail</source>
         <translation>Écran en vignette</translation>
+    </message>
+    <message>
+        <source>%1 (%2)</source>
+        <translation>%1 (%2)</translation>
+    </message>
+    <message>
+        <source>Change Cartridge</source>
+        <translation>Changer de cartouche</translation>
+    </message>
+    <message>
+        <source>MacAPE Help</source>
+        <translation>Aide de MacAPE</translation>
     </message>
     <message>
         <source>%1 has a thumbnail already.</source>
@@ -3340,10 +3348,6 @@ Enregistrer les modifications dans %2 ?</translation>
         <translation>Langue</translation>
     </message>
     <message>
-        <source>TuxAPE starts again to change its language. The machine keeps its state, its discs and its tape, and the windows open again where they are.</source>
-        <translation>TuxAPE redémarre pour changer de langue. La machine garde son état, ses disquettes et sa cassette, et les fenêtres se rouvrent là où elles sont.</translation>
-    </message>
-    <message>
         <source>Start Again Now</source>
         <translation>Redémarrer maintenant</translation>
     </message>
@@ -3423,8 +3427,8 @@ Enregistrer les modifications dans %2 ?</translation>
         <translation>son plugin.json ne décrit pas un plug-in</translation>
     </message>
     <message>
-        <source>it is made for version %1 of TuxAPE&apos;s plugins, and this is version %2</source>
-        <translation>il est fait pour la version %1 des plug-ins de TuxAPE, et celle-ci est la version %2</translation>
+        <source>it is made for version %1 of MacAPE&apos;s plugins, and this is version %2</source>
+        <translation>il est fait pour la version %1 des plug-ins de MacAPE, et celle-ci est la version %2</translation>
     </message>
     <message>
         <source>it has no library for this computer (%1)</source>
@@ -3467,8 +3471,8 @@ Enregistrer les modifications dans %2 ?</translation>
         <translation>sa bibliothèque ne peut pas être chargée : %1</translation>
     </message>
     <message>
-        <source>its library is not a plugin for TuxAPE</source>
-        <translation>sa bibliothèque n&apos;est pas un plug-in pour TuxAPE</translation>
+        <source>its library is not a plugin for MacAPE</source>
+        <translation>sa bibliothèque n&apos;est pas un plug-in pour MacAPE</translation>
     </message>
     <message>
         <source>it could not start</source>
@@ -3694,10 +3698,10 @@ Enregistrer les modifications dans %2 ?</translation>
     <message>
         <source>%1
 
-Put the ROM images in the roms folder beside TuxAPE, the machines&apos; own in roms/system, or set the TUXAPE_ROM_DIR environment variable to the folder holding them.</source>
+Put the ROM images in the roms folder beside MacAPE, the machines&apos; own in roms/system, or set the TUXAPE_ROM_DIR environment variable to the folder holding them.</source>
         <translation>%1
 
-Mettez les images de ROM dans le dossier roms à côté de TuxAPE, celles des machines dans roms/system, ou donnez à la variable d&apos;environnement TUXAPE_ROM_DIR le dossier qui les contient.</translation>
+Mettez les images de ROM dans le dossier roms à côté de MacAPE, celles des machines dans roms/system, ou donnez à la variable d&apos;environnement TUXAPE_ROM_DIR le dossier qui les contient.</translation>
     </message>
     <message>
         <source>%1
@@ -3715,8 +3719,8 @@ Choisissez d&apos;autres images de ROM dans Réglages &gt; Mémoire.</translatio
 <context>
     <name>RegistersDialog</name>
     <message>
-        <source>TuxAPE - CRTC Registers</source>
-        <translation>TuxAPE - Registres du CRTC</translation>
+        <source>MacAPE - CRTC Registers</source>
+        <translation>MacAPE - Registres du CRTC</translation>
     </message>
     <message>
         <source>Palette:</source>
@@ -3832,20 +3836,8 @@ Choisissez d&apos;autres images de ROM dans Réglages &gt; Mémoire.</translatio
         <translation>Pas encore disponible</translation>
     </message>
     <message>
-        <source>&lt;h3&gt;TuxAPE - What&apos;s New&lt;/h3&gt;&lt;p&gt;&lt;b&gt;Version %1&lt;/b&gt;&lt;/p&gt;&lt;p&gt;TuxAPE is a free replica of the WinAPE 2.0 Beta 2 Amstrad CPC emulator. It is unfinished: the menu entries and settings shown greyed out are still to come.&lt;/p&gt;&lt;p&gt;&lt;b&gt;&lt;u&gt;Credits&lt;/u&gt;&lt;/b&gt;&lt;/p&gt;&lt;p&gt;WinAPE, whose look and behaviour TuxAPE reproduces, is the work of Richard Wilson.&lt;/p&gt;&lt;p&gt;Technical information from the &quot;Amstrad CPC CRTC Compendium&quot; by Longshot / Logon System (CC BY-NC-ND).&lt;/p&gt;&lt;p&gt;The emulation is checked with the test programs Kevin Thacker wrote for the Arnold emulator and with the &quot;Shaker&quot; by Longshot / Logon System, whose results on real machines are published at shaker.logonsystem.eu.&lt;/p&gt;</source>
-        <translation>&lt;h3&gt;TuxAPE - Nouveautés&lt;/h3&gt;&lt;p&gt;&lt;b&gt;Version %1&lt;/b&gt;&lt;/p&gt;&lt;p&gt;TuxAPE est une réplique libre et gratuite de l&apos;émulateur Amstrad CPC WinAPE 2.0 Beta 2. Il n&apos;est pas terminé : les entrées de menu et les réglages grisés sont encore à venir.&lt;/p&gt;&lt;p&gt;&lt;b&gt;&lt;u&gt;Remerciements&lt;/u&gt;&lt;/b&gt;&lt;/p&gt;&lt;p&gt;WinAPE, dont TuxAPE reprend l&apos;aspect et le fonctionnement, est l&apos;œuvre de Richard Wilson.&lt;/p&gt;&lt;p&gt;Informations techniques tirées du « Amstrad CPC CRTC Compendium » de Longshot / Logon System (CC BY-NC-ND).&lt;/p&gt;&lt;p&gt;L&apos;émulation est vérifiée avec les programmes de test que Kevin Thacker a écrits pour l&apos;émulateur Arnold, et avec le « Shaker » de Longshot / Logon System, dont les résultats sur de vraies machines sont publiés sur shaker.logonsystem.eu.&lt;/p&gt;</translation>
-    </message>
-    <message>
         <source>Select File...</source>
         <translation>Choisir un fichier...</translation>
-    </message>
-    <message>
-        <source>TuxAPE - Setup</source>
-        <translation>TuxAPE - Réglages</translation>
-    </message>
-    <message>
-        <source>&amp;Profile:</source>
-        <translation>&amp;Profil :</translation>
     </message>
     <message>
         <source>Save</source>
@@ -3978,10 +3970,6 @@ Choisissez d&apos;autres images de ROM dans Réglages &gt; Mémoire.</translatio
     <message>
         <source>Put the windows back where they were (through XWayland, from the next start)</source>
         <translation>Remettre les fenêtres où elles étaient (par XWayland, au prochain démarrage)</translation>
-    </message>
-    <message>
-        <source>Under Wayland, the system chooses where windows go. Started through XWayland, TuxAPE opens its windows again on the screens and at the places they had</source>
-        <translation>Sous Wayland, c&apos;est le système qui place les fenêtres. Lancé par XWayland, TuxAPE rouvre ses fenêtres sur les écrans et aux places qu&apos;elles avaient</translation>
     </message>
     <message>
         <source>Timing</source>
@@ -4130,10 +4118,6 @@ Choisissez d&apos;autres images de ROM dans Réglages &gt; Mémoire.</translatio
     <message>
         <source>Defaults</source>
         <translation>Par défaut</translation>
-    </message>
-    <message>
-        <source>Puts the six sliders back to TuxAPE&apos;s own setting</source>
-        <translation>Remet les six glissières au réglage de TuxAPE</translation>
     </message>
     <message>
         <source>Curvature:</source>
@@ -4364,6 +4348,18 @@ Choisissez d&apos;autres images de ROM dans Réglages &gt; Mémoire.</translatio
         <translation>Charger une disposition...</translation>
     </message>
     <message>
+        <source>&lt;h3&gt;MacAPE - What&apos;s New&lt;/h3&gt;&lt;p&gt;&lt;b&gt;Version %1&lt;/b&gt;&lt;/p&gt;&lt;p&gt;MacAPE is a native macOS fork of TuxAPE, a free replica of the WinAPE 2.0 Beta 2 Amstrad CPC emulator. It is unfinished: the menu entries and settings shown greyed out are still to come.&lt;/p&gt;&lt;p&gt;&lt;b&gt;&lt;u&gt;Credits&lt;/u&gt;&lt;/b&gt;&lt;/p&gt;&lt;p&gt;WinAPE, whose look and behaviour TuxAPE reproduces, is the work of Richard Wilson.&lt;/p&gt;&lt;p&gt;TuxAPE, which MacAPE is built on, is the work of Thomas Bressel, under CC BY-NC 4.0.&lt;/p&gt;&lt;p&gt;Technical information from the &quot;Amstrad CPC CRTC Compendium&quot; by Longshot / Logon System (CC BY-NC-ND).&lt;/p&gt;&lt;p&gt;The emulation is checked with the test programs Kevin Thacker wrote for the Arnold emulator and with the &quot;Shaker&quot; by Longshot / Logon System, whose results on real machines are published at shaker.logonsystem.eu.&lt;/p&gt;</source>
+        <translation>&lt;h3&gt;MacAPE - Nouveautés&lt;/h3&gt;&lt;p&gt;&lt;b&gt;Version %1&lt;/b&gt;&lt;/p&gt;&lt;p&gt;MacAPE est un fork macOS natif de TuxAPE, une réplique libre et gratuite de l&apos;émulateur Amstrad CPC WinAPE 2.0 Beta 2. Il n&apos;est pas terminé : les entrées de menu et les réglages grisés sont encore à venir.&lt;/p&gt;&lt;p&gt;TuxAPE, dont MacAPE est issu, est l&apos;œuvre de Thomas Bressel, sous licence CC BY-NC 4.0.&lt;/p&gt;&lt;p&gt;&lt;b&gt;&lt;u&gt;Remerciements&lt;/u&gt;&lt;/b&gt;&lt;/p&gt;&lt;p&gt;WinAPE, dont TuxAPE reprend l&apos;aspect et le fonctionnement, est l&apos;œuvre de Richard Wilson.&lt;/p&gt;&lt;p&gt;Informations techniques tirées du « Amstrad CPC CRTC Compendium » de Longshot / Logon System (CC BY-NC-ND).&lt;/p&gt;&lt;p&gt;L&apos;émulation est vérifiée avec les programmes de test que Kevin Thacker a écrits pour l&apos;émulateur Arnold, et avec le « Shaker » de Longshot / Logon System, dont les résultats sur de vraies machines sont publiés sur shaker.logonsystem.eu.&lt;/p&gt;</translation>
+    </message>
+    <message>
+        <source>MacAPE Settings</source>
+        <translation>Réglages de MacAPE</translation>
+    </message>
+    <message>
+        <source>Profile:</source>
+        <translation>Profil :</translation>
+    </message>
+    <message>
         <source>Which keys of this computer press which keys of the CPC: a layout saved before, or one of WinAPE&apos;s (.kbd)</source>
         <translation>Quelles touches de cet ordinateur appuient sur quelles touches du CPC : une disposition enregistrée avant, ou une de WinAPE (.kbd)</translation>
     </message>
@@ -4374,6 +4370,14 @@ Choisissez d&apos;autres images de ROM dans Réglages &gt; Mémoire.</translatio
     <message>
         <source>Keeps which keys of this computer press which keys of the CPC, in a file (.kbd)</source>
         <translation>Garde dans un fichier (.kbd) quelles touches de cet ordinateur appuient sur quelles touches du CPC</translation>
+    </message>
+    <message>
+        <source>Under Wayland, the system chooses where windows go. Started through XWayland, MacAPE opens its windows again on the screens and at the places they had</source>
+        <translation>Sous Wayland, c&apos;est le système qui place les fenêtres. Lancé par XWayland, MacAPE rouvre ses fenêtres sur les écrans et aux places qu&apos;elles avaient</translation>
+    </message>
+    <message>
+        <source>Puts the six sliders back to MacAPE&apos;s own setting</source>
+        <translation>Remet les six glissières au réglage de MacAPE</translation>
     </message>
     <message>
         <source>A CPC&apos;s keyboard is in the language of its firmware: choosing a language here puts its firmware on the Memory page. Those of the ROM folders are offered.</source>
@@ -4700,8 +4704,28 @@ Choisissez d&apos;autres images de ROM dans Réglages &gt; Mémoire.</translatio
         <translation>Enregistrer le profil</translation>
     </message>
     <message>
-        <source>TuxAPE profiles (*.tpf);;All files (*)</source>
-        <translation>Profils de TuxAPE (*.tpf);;Tous les fichiers (*)</translation>
+        <source>Lets in the plugin chosen, which is not signed by an author MacAPE trusts</source>
+        <translation>Laisse entrer le plug-in choisi, qui n&apos;est pas signé par un auteur à qui MacAPE fait confiance</translation>
+    </message>
+    <message>
+        <source>Loaded when MacAPE starts.</source>
+        <translation>Chargé au démarrage de MacAPE.</translation>
+    </message>
+    <message>
+        <source>MacAPE plugin API %1</source>
+        <translation>API %1 des plug-ins de MacAPE</translation>
+    </message>
+    <message>
+        <source>by %1, an author MacAPE trusts (key %2)</source>
+        <translation>par %1, un auteur à qui MacAPE fait confiance (clé %2)</translation>
+    </message>
+    <message>
+        <source>It is signed by %1, with the key %2. MacAPE has not been told to trust this author. A plugin is a program: it can do on this computer all that MacAPE can. Trust them only if you know them, and the key is theirs: they can tell you its fingerprint. Their plugins are let in from then on.</source>
+        <translation>Il est signé par %1, avec la clé %2. On n&apos;a pas dit à MacAPE de faire confiance à cet auteur. Un plug-in est un programme : il peut faire sur cet ordinateur tout ce que MacAPE peut faire. Ne lui faites confiance que si vous le connaissez et que la clé est bien la sienne : il peut vous donner son empreinte. Ses plug-ins entrent ensuite sans question.</translation>
+    </message>
+    <message>
+        <source>It is not signed: nothing tells who made it, nor that it is still as they made it. A plugin is a program: it can do on this computer all that MacAPE can. Let it in only if you trust where it comes from. A later version will be asked about again.</source>
+        <translation>Il n&apos;est pas signé : rien ne dit qui l&apos;a fait, ni qu&apos;il est encore tel qu&apos;on l&apos;a fait. Un plug-in est un programme : il peut faire sur cet ordinateur tout ce que MacAPE peut faire. Ne le laissez entrer que si vous avez confiance en sa provenance. Une version suivante sera demandée de nouveau.</translation>
     </message>
     <message>
         <source>Expansion Port (MotherX4: four cards)</source>
@@ -4758,6 +4782,10 @@ Choisissez d&apos;autres images de ROM dans Réglages &gt; Mémoire.</translatio
     <message>
         <source>The picture as an Amstrad GT65 green monitor shows it: fine scan lines, the glow of bright areas, the green of its phosphor and the little it keeps of each picture, and the curve of the glass. Needs a graphics card; best in full screen.</source>
         <translation>L&apos;image telle qu&apos;un moniteur vert Amstrad GT65 la montre : lignes de balayage fines, halo des zones claires, vert de son phosphore et le peu qu&apos;il garde de chaque image, courbure du verre. Il faut une carte graphique ; c&apos;est en plein écran que c&apos;est le mieux.</translation>
+    </message>
+    <message>
+        <source>MacAPE profiles (*.tpf);;All files (*)</source>
+        <translation>Profils de MacAPE (*.tpf);;Tous les fichiers (*)</translation>
     </message>
     <message>
         <source>ROM</source>
@@ -5030,10 +5058,6 @@ Son dossier est supprimé :
         <translation>Laisser entrer...</translation>
     </message>
     <message>
-        <source>Lets in the plugin chosen, which is not signed by an author TuxAPE trusts</source>
-        <translation>Laisse entrer le plug-in choisi, qui n&apos;est pas signé par un auteur à qui TuxAPE fait confiance</translation>
-    </message>
-    <message>
         <source>Open Plugins Folder</source>
         <translation>Ouvrir le dossier des plug-ins</translation>
     </message>
@@ -5070,10 +5094,6 @@ Son dossier est supprimé :
         <translation>Chargé à OK.</translation>
     </message>
     <message>
-        <source>Loaded when TuxAPE starts.</source>
-        <translation>Chargé au démarrage de TuxAPE.</translation>
-    </message>
-    <message>
         <source>Status</source>
         <translation>État</translation>
     </message>
@@ -5090,16 +5110,8 @@ Son dossier est supprimé :
         <translation>Demande</translation>
     </message>
     <message>
-        <source>TuxAPE plugin API %1</source>
-        <translation>API %1 des plug-ins de TuxAPE</translation>
-    </message>
-    <message>
         <source>Installed in</source>
         <translation>Installé dans</translation>
-    </message>
-    <message>
-        <source>by %1, an author TuxAPE trusts (key %2)</source>
-        <translation>par %1, un auteur à qui TuxAPE fait confiance (clé %2)</translation>
     </message>
     <message>
         <source>by %1 (key %2), an author you have not said to trust; you let this version in</source>
@@ -5144,14 +5156,6 @@ Dans : %3</translation>
     <message>
         <source>not said</source>
         <translation>non indiquée</translation>
-    </message>
-    <message>
-        <source>It is signed by %1, with the key %2. TuxAPE has not been told to trust this author. A plugin is a program: it can do on this computer all that TuxAPE can. Trust them only if you know them, and the key is theirs: they can tell you its fingerprint. Their plugins are let in from then on.</source>
-        <translation>Il est signé par %1, avec la clé %2. On n&apos;a pas dit à TuxAPE de faire confiance à cet auteur. Un plug-in est un programme : il peut faire sur cet ordinateur tout ce que TuxAPE peut faire. Ne lui faites confiance que si vous le connaissez et que la clé est bien la sienne : il peut vous donner son empreinte. Ses plug-ins entrent ensuite sans question.</translation>
-    </message>
-    <message>
-        <source>It is not signed: nothing tells who made it, nor that it is still as they made it. A plugin is a program: it can do on this computer all that TuxAPE can. Let it in only if you trust where it comes from. A later version will be asked about again.</source>
-        <translation>Il n&apos;est pas signé : rien ne dit qui l&apos;a fait, ni qu&apos;il est encore tel qu&apos;on l&apos;a fait. Un plug-in est un programme : il peut faire sur cet ordinateur tout ce que TuxAPE peut faire. Ne le laissez entrer que si vous avez confiance en sa provenance. Une version suivante sera demandée de nouveau.</translation>
     </message>
     <message>
         <source>Trust %1 and Install</source>

@@ -23,6 +23,7 @@ class QFrame;
 class QLabel;
 class QMenu;
 class QToolButton;
+class QToolBar;
 class AssemblerDialog;
 class PrinterWindow;
 class QDialog;
@@ -170,6 +171,7 @@ private:
     void updatePluginsMenu();
     ScreenWidget* screen_ = nullptr;
     QWidget* controlPanel_ = nullptr;
+    QToolBar* toolbar_ = nullptr;  // macOS: the window's native toolbar
     QLabel* statusLabel_ = nullptr;
     // A Gotek's front, with the drive lights when there is one.
     QWidget* gotekBox_ = nullptr;
@@ -265,6 +267,7 @@ private:
 
     void createMenus();
     void createControlPanel();
+    void createNativeToolbar();
     void showContextMenu(const QPoint& pos);
 
     void setPaused(bool paused);

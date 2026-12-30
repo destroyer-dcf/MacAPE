@@ -34,7 +34,6 @@
 #include <QSpinBox>
 #include <QStandardItemModel>
 #include <QStyledItemDelegate>
-#include <QTabWidget>
 #include <QTableWidget>
 #include <QTemporaryDir>
 #include <QTest>
@@ -249,7 +248,7 @@ void testMemoryPage(const QString& picture)
     dialog.showPage(SetupDialog::Memory);
     dialog.show();
 
-    auto* tabs = dialog.findChild<QTabWidget*>("PageControl");
+    auto* pages = dialog.findChild<QListWidget*>("PageControl");
     QRadioButton* ram[4] = {dialog.findChild<QRadioButton*>("rb64K"), dialog.findChild<QRadioButton*>("rb128K"),
                             dialog.findChild<QRadioButton*>("rb256K"), dialog.findChild<QRadioButton*>("rb4M")};
     auto* siliconDisc = dialog.findChild<QCheckBox*>("ckSiliDisc");
@@ -258,13 +257,13 @@ void testMemoryPage(const QString& picture)
     auto* rom32 = dialog.findChild<QCheckBox*>("ckEnable32");
     auto* disableRoms = dialog.findChild<QCheckBox*>("ckDisableROMs");
     auto* onlyL07 = dialog.findChild<QCheckBox*>("ckEnableL07");
-    const bool found = tabs && ram[0] && ram[1] && ram[2] && ram[3] && siliconDisc && total && roms && rom32
+    const bool found = pages && ram[0] && ram[1] && ram[2] && ram[3] && siliconDisc && total && roms && rom32
                        && disableRoms && onlyL07;
     CHECK(found);
     if (!found)
         return;
-    CHECK(tabs->isTabEnabled(SetupDialog::Memory));
-    CHECK_EQ(tabs->currentIndex(), SetupDialog::Memory);
+    CHECK(pages->item(SetupDialog::Memory) && pages->item(SetupDialog::Memory)->flags().testFlag(Qt::ItemIsEnabled));
+    CHECK_EQ(pages->currentRow(), SetupDialog::Memory);
 
     // RAM: the four choices, the Silicon Disc, and what they come to.
     CHECK(ram[1]->isChecked());
@@ -645,8 +644,8 @@ void testDisplayPage(const QImage& frame, const QString& picture)
     dialog.setPreview(frame);
     dialog.showPage(SetupDialog::Display);
     dialog.show();
-    auto* tabs = dialog.findChild<QTabWidget*>("PageControl");
-    CHECK(tabs && tabs->currentIndex() == SetupDialog::Display);
+    auto* pages = dialog.findChild<QListWidget*>("PageControl");
+    CHECK(pages && pages->currentRow() == SetupDialog::Display);
 
     auto* colour = dialog.findChild<QRadioButton*>("rbColour");
     auto* green = dialog.findChild<QRadioButton*>("rbGreen");
@@ -1117,9 +1116,9 @@ void testExpansionsPage(const QString& folder, const QString& picture)
     SetupDialog dialog(settings);
     dialog.showPage(SetupDialog::Expansions);
     dialog.show();
-    auto* tabs = dialog.findChild<QTabWidget*>("PageControl");
-    CHECK(tabs && tabs->tabText(SetupDialog::Expansions) == "Expansions");
-    CHECK(tabs && tabs->currentIndex() == SetupDialog::Expansions);
+    auto* pages = dialog.findChild<QListWidget*>("PageControl");
+    CHECK(pages && pages->item(SetupDialog::Expansions)->text() == "Expansions");
+    CHECK(pages && pages->currentRow() == SetupDialog::Expansions);
     QComboBox* places[4] = {};
     for (int place = 0; place < 4; ++place)
         places[place] = dialog.findChild<QComboBox*>(QString("cbCard%1").arg(place + 1));
@@ -1548,7 +1547,7 @@ void testInputPage(const QString& folder, const QString& picture)
     SetupDialog dialog(settings);
     dialog.showPage(SetupDialog::Input);
     dialog.show();
-    auto* tabs = dialog.findChild<QTabWidget*>("PageControl");
+    auto* pages = dialog.findChild<QListWidget*>("PageControl");
     auto* load = dialog.findChild<QPushButton*>("bLoadKeys");
     auto* save = dialog.findChild<QPushButton*>("bSaveKeys");
     auto* joystick = dialog.findChild<QCheckBox*>("ckJoystick");
@@ -1562,12 +1561,12 @@ void testInputPage(const QString& folder, const QString& picture)
     auto* shift2 = dialog.findChild<QAbstractButton*>("j21");
     auto* letterA = dialog.findChild<QAbstractButton*>("k69");
     auto* joyUp = dialog.findChild<QAbstractButton*>("k72");
-    const bool found = tabs && load && save && joystick && mouse && off[0] && off[1] && off[2] && on[0] && on[1]
+    const bool found = pages && load && save && joystick && mouse && off[0] && off[1] && off[2] && on[0] && on[1]
                        && on[2] && escape && shift && shift2 && letterA && joyUp;
     CHECK(found);
     if (!found)
         return;
-    CHECK_EQ(tabs->currentIndex(), SetupDialog::Input);
+    CHECK_EQ(pages->currentRow(), SetupDialog::Input);
     CHECK(joystick->isChecked());
     // The AMX mouse is there to tick, and kept with the settings.
     CHECK(mouse->isEnabled() && !mouse->isChecked());
@@ -1690,9 +1689,9 @@ void testDialog(const QString& picture)
     auto* speedLabel = dialog.findChild<QLabel*>("lbSpeed");
     auto* every = dialog.findChild<QCheckBox*>("ckUseRate");
     auto* frames = dialog.findChild<QSpinBox*>("edRate");
-    auto* tabs = dialog.findChild<QTabWidget*>("PageControl");
-    CHECK(crtc && fastDisc && speed && speedLabel && every && frames && tabs);
-    if (!(crtc && fastDisc && speed && speedLabel && every && frames && tabs))
+    auto* pages = dialog.findChild<QListWidget*>("PageControl");
+    CHECK(crtc && fastDisc && speed && speedLabel && every && frames && pages);
+    if (!(crtc && fastDisc && speed && speedLabel && every && frames && pages))
         return;
 
     // It shows what it was given, under WinAPE's names.
@@ -1732,21 +1731,18 @@ void testDialog(const QString& picture)
 
     // Six pages as in WinAPE; only the first is there yet. And a seventh,
     // TuxAPE's own, for its plugins (see gui_plugins).
-    CHECK_EQ(tabs->count(), 8);
-    CHECK(tabs->tabText(0) == "General");
-    CHECK(tabs->tabText(3) == "Memory");
-    CHECK(tabs->tabText(6) == "Plugins");
-    CHECK(tabs->tabText(7) == "Expansions");
-    CHECK(tabs->isTabEnabled(0));
-    CHECK(tabs->isTabEnabled(1));
-    CHECK(tabs->isTabEnabled(2));
-    CHECK(tabs->isTabEnabled(3));
-    CHECK(tabs->isTabEnabled(4));
-    CHECK(tabs->isTabEnabled(5) && tabs->tabText(5) == "Other");
+    CHECK_EQ(pages->count(), 8);
+    CHECK(pages->item(0)->text() == "General");
+    CHECK(pages->item(3)->text() == "Memory");
+    CHECK(pages->item(6)->text() == "Plugins");
+    CHECK(pages->item(7)->text() == "Expansions");
+    for (int row = 0; row < 6; ++row)
+        CHECK(pages->item(row)->flags().testFlag(Qt::ItemIsEnabled));
+    CHECK(pages->item(5)->text() == "Other");
     dialog.showPage(SetupDialog::Other);
-    CHECK_EQ(tabs->currentIndex(), 5);
+    CHECK_EQ(pages->currentRow(), 5);
     dialog.showPage(SetupDialog::General);
-    CHECK_EQ(tabs->currentIndex(), 0);
+    CHECK_EQ(pages->currentRow(), 0);
 
     // The Other page: what is on the printer's port. A file's name is
     // only asked for when printing goes to one; the DMP2000 is there to

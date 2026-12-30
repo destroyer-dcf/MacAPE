@@ -56,7 +56,7 @@ QString DiscManager::insert(int drive, const QString& path)
     const QByteArray bytes = file.readAll();
     auto disc = Disc::fromImage({reinterpret_cast<const uint8_t*>(bytes.constData()), static_cast<size_t>(bytes.size())});
     if (!disc)
-        return tr("%1 is not a disc image TuxAPE can read.").arg(QFileInfo(path).fileName());
+        return tr("%1 is not a disc image MacAPE can read.").arg(QFileInfo(path).fileName());
     place(drive, std::make_unique<Disc>(std::move(*disc)), path, !QFileInfo(path).isWritable());
     return {};
 }
@@ -65,7 +65,7 @@ QString DiscManager::insertImage(int drive, std::span<const uint8_t> image, cons
 {
     auto disc = Disc::fromImage(image);
     if (!disc)
-        return tr("%1 is not a disc image TuxAPE can read.").arg(name);
+        return tr("%1 is not a disc image MacAPE can read.").arg(name);
     place(drive, std::make_unique<Disc>(std::move(*disc)), name, true);
     return {};
 }

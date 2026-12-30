@@ -451,7 +451,7 @@ AssemblerDialog::AssemblerDialog(Emulator* emulator, QWidget* parent)
     : QDialog(parent)
     , emulator_(emulator)
 {
-    setWindowTitle(tr("TuxAPE Z80 Assembler"));
+    setWindowTitle(tr("MacAPE Z80 Assembler"));
     setWindowFlag(Qt::WindowMaximizeButtonHint);
     auto* layout = new QVBoxLayout(this);
     layout->setContentsMargins(0, 0, 0, 0);
@@ -1125,7 +1125,7 @@ void AssemblerDialog::showOutput(const QString& name)
     output->setReadOnly(true);
     output->setLineWrapMode(QPlainTextEdit::NoWrap);
     output->setFont(QFontDatabase::systemFont(QFontDatabase::FixedFont));
-    QString text = tr("TuxAPE Z80 Assembler") + "\n\n";
+    QString text = tr("MacAPE Z80 Assembler") + "\n\n";
     for (const std::string& line : result_.output)
         text += QString::fromLatin1(line.c_str()) + '\n';
     for (int row = 0; row < errors_->count(); ++row)

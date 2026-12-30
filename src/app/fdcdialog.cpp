@@ -136,7 +136,7 @@ FdcDialog::FdcDialog(Emulator* emulator, QWidget* parent)
     , emulator_(emulator)
 {
     setObjectName("FdcDialog");
-    setWindowTitle(tr("TuxAPE - Disc Controller"));
+    setWindowTitle(tr("MacAPE - Disc Controller"));
     const QFont fixed = QFontDatabase::systemFont(QFontDatabase::FixedFont);
     const auto value = [&](const char* name) {
         auto* label = new QLabel;
