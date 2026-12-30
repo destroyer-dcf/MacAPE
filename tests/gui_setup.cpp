@@ -30,8 +30,11 @@
 #include <QPointer>
 #include <QPushButton>
 #include <QRadioButton>
+#include <QScrollArea>
+#include <QScrollBar>
 #include <QSlider>
 #include <QSpinBox>
+#include <QStackedWidget>
 #include <QStandardItemModel>
 #include <QStyledItemDelegate>
 #include <QTableWidget>
@@ -358,6 +361,24 @@ void testMemoryPage(const QString& picture)
         fresh.show();
         QApplication::processEvents();
         CHECK(fresh.grab().save(picture));
+    }
+}
+
+// The window is wide enough for every page at its default size: nothing is
+// cut off at the right, with a horizontal scroll bar to reach it.
+void testSettingsLayout()
+{
+    SetupDialog dialog((Settings()));
+    dialog.show();
+    QApplication::processEvents();
+    CHECK(dialog.width() >= 1300);
+    auto* stack = dialog.findChild<QStackedWidget*>("PageStack");
+    CHECK(stack);
+    for (int page = SetupDialog::General; page <= SetupDialog::Expansions; ++page) {
+        dialog.showPage(static_cast<SetupDialog::Page>(page));
+        QApplication::processEvents();
+        auto* scroll = qobject_cast<QScrollArea*>(stack->currentWidget());
+        CHECK(scroll && scroll->horizontalScrollBar()->maximum() == 0);
     }
 }
 
@@ -1914,6 +1935,7 @@ int main(int argc, char* argv[])
     testMachineInSettingsFile(path);
     testThroughX11();
     testDialog(prefix.isEmpty() ? QString() : prefix + "general.png");
+    testSettingsLayout();
     testSoundPage(prefix.isEmpty() ? QString() : prefix + "sound.png");
     testMemoryPage(prefix.isEmpty() ? QString() : prefix + "memory.png");
     testRomFile(folder.path());

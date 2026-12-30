@@ -19,13 +19,18 @@
 #include <QFrame>
 #include <QGridLayout>
 #include <QGroupBox>
+#include <QGuiApplication>
 #include <QHBoxLayout>
 #include <QHeaderView>
 #include <QLabel>
 #include <QListWidget>
 #include <QMessageBox>
 #include <QMimeData>
+#include <QPainter>
+#include <QPainterPath>
+#include <QPixmap>
 #include <QPushButton>
+#include <QScreen>
 #include <QRadioButton>
 #include <QScrollArea>
 #include <QSignalBlocker>
@@ -202,6 +207,180 @@ private:
     SetupDialog* dialog_;
 };
 
+// A rounded-square section icon in the style of macOS System Settings.
+QIcon settingsPageIcon(SetupDialog::Page page)
+{
+    QColor tile;
+    switch (page) {
+    case SetupDialog::General: tile = QColor(0x8E, 0x8E, 0x93); break;
+    case SetupDialog::Display: tile = QColor(0x0A, 0x84, 0xFF); break;
+    case SetupDialog::Sound: tile = QColor(0xFF, 0x45, 0x3A); break;
+    case SetupDialog::Memory: tile = QColor(0x30, 0xD1, 0x58); break;
+    case SetupDialog::Input: tile = QColor(0x5E, 0x5C, 0xE6); break;
+    case SetupDialog::Other: tile = QColor(0xFF, 0x9F, 0x0A); break;
+    case SetupDialog::Plugins: tile = QColor(0xBF, 0x5A, 0xF2); break;
+    case SetupDialog::Expansions: tile = QColor(0x00, 0xC7, 0xBE); break;
+    }
+    const auto render = [page, tile](int pixels) {
+        QPixmap pixmap(pixels, pixels);
+        pixmap.fill(Qt::transparent);
+        QPainter p(&pixmap);
+        p.setRenderHint(QPainter::Antialiasing);
+        p.scale(pixels / 22.0, pixels / 22.0);
+        p.setPen(Qt::NoPen);
+        p.setBrush(tile);
+        p.drawRoundedRect(QRectF(1, 1, 20, 20), 5.2, 5.2);
+        const QPen pen(Qt::white, 1.6, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin);
+        const auto line = [&](qreal x1, qreal y1, qreal x2, qreal y2) {
+            p.setPen(pen);
+            p.drawLine(QPointF(x1, y1), QPointF(x2, y2));
+        };
+        p.setPen(pen);
+        p.setBrush(Qt::NoBrush);
+        switch (page) {
+        case SetupDialog::General:  // gear
+            p.drawEllipse(QPointF(11, 11), 3.0, 3.0);
+            line(4.6, 11, 6.6, 11);
+            line(15.4, 11, 17.4, 11);
+            line(11, 4.6, 11, 6.6);
+            line(11, 15.4, 11, 17.4);
+            line(6.5, 6.5, 7.9, 7.9);
+            line(14.1, 14.1, 15.5, 15.5);
+            line(15.5, 6.5, 14.1, 7.9);
+            line(7.9, 14.1, 6.5, 15.5);
+            break;
+        case SetupDialog::Display:  // monitor
+            p.drawRoundedRect(QRectF(4, 5, 14, 9), 1.6, 1.6);
+            line(11, 14, 11, 17);
+            line(8, 17, 14, 17);
+            break;
+        case SetupDialog::Sound:  // speaker
+            p.drawPolygon(QPolygonF({QPointF(4.8, 9), QPointF(7.8, 9), QPointF(11.5, 6),
+                                     QPointF(11.5, 16), QPointF(7.8, 13), QPointF(4.8, 13)}));
+            p.drawArc(QRectF(10.5, 8.2, 4.5, 5.6), -55 * 16, 110 * 16);
+            p.drawArc(QRectF(10.5, 5.8, 7.2, 10.4), -55 * 16, 110 * 16);
+            break;
+        case SetupDialog::Memory:  // chip
+            p.drawRoundedRect(QRectF(6, 6, 10, 10), 1.5, 1.5);
+            p.drawRoundedRect(QRectF(8.4, 8.4, 5.2, 5.2), 0.8, 0.8);
+            for (qreal y : {8.2, 11.0, 13.8}) {
+                line(3.8, y, 6.0, y);
+                line(16.0, y, 18.2, y);
+            }
+            for (qreal x : {8.2, 11.0, 13.8}) {
+                line(x, 3.8, x, 6.0);
+                line(x, 16.0, x, 18.2);
+            }
+            break;
+        case SetupDialog::Input:  // keyboard
+            p.drawRoundedRect(QRectF(3.2, 6, 15.6, 10), 2.0, 2.0);
+            p.setPen(Qt::NoPen);
+            p.setBrush(Qt::white);
+            for (qreal y : {9.0, 11.5})
+                for (qreal x : {6.2, 9.2, 12.2, 15.2})
+                    p.drawEllipse(QPointF(x, y), 0.7, 0.7);
+            line(6.8, 13.8, 15.2, 13.8);
+            break;
+        case SetupDialog::Other:  // sliders
+            line(4.4, 7.4, 17.6, 7.4);
+            line(4.4, 11.0, 17.6, 11.0);
+            line(4.4, 14.6, 17.6, 14.6);
+            p.setPen(Qt::NoPen);
+            p.setBrush(Qt::white);
+            p.drawEllipse(QPointF(8.0, 7.4), 1.7, 1.7);
+            p.drawEllipse(QPointF(14.0, 11.0), 1.7, 1.7);
+            p.drawEllipse(QPointF(10.0, 14.6), 1.7, 1.7);
+            break;
+        case SetupDialog::Plugins: {  // extensions sparkle
+            QPainterPath star;
+            star.moveTo(11, 4.2);
+            star.lineTo(12.6, 9.4);
+            star.lineTo(17.8, 11);
+            star.lineTo(12.6, 12.6);
+            star.lineTo(11, 17.8);
+            star.lineTo(9.4, 12.6);
+            star.lineTo(4.2, 11);
+            star.lineTo(9.4, 9.4);
+            star.closeSubpath();
+            p.setPen(Qt::NoPen);
+            p.setBrush(Qt::white);
+            p.drawPath(star);
+            break;
+        }
+        case SetupDialog::Expansions:  // expansion card
+            p.drawRoundedRect(QRectF(4, 5, 14, 10), 1.6, 1.6);
+            line(6.5, 8.1, 15.5, 8.1);
+            for (qreal x : {7.2, 10.0, 12.8, 15.6})
+                line(x, 15, x, 17.4);
+            break;
+        }
+        return pixmap;
+    };
+    QIcon icon;
+    icon.addPixmap(render(22));
+    icon.addPixmap(render(44));
+    return icon;
+}
+
+class SettingsSidebarDelegate : public QStyledItemDelegate {
+public:
+    using QStyledItemDelegate::QStyledItemDelegate;
+
+    QSize sizeHint(const QStyleOptionViewItem& option, const QModelIndex& index) const override
+    {
+        QSize size = QStyledItemDelegate::sizeHint(option, index);
+        size.setHeight(36);
+        return size;
+    }
+
+    void paint(QPainter* painter, const QStyleOptionViewItem& option, const QModelIndex& index) const override
+    {
+        painter->save();
+        painter->setRenderHint(QPainter::Antialiasing);
+        const QRect row = option.rect.adjusted(6, 1, -6, -1);
+        const bool selected = option.state & QStyle::State_Selected;
+        const bool hovered = option.state & QStyle::State_MouseOver;
+        if (selected) {
+            painter->setPen(Qt::NoPen);
+            painter->setBrush(option.palette.color(QPalette::Highlight));
+            painter->drawRoundedRect(row, 7, 7);
+        } else if (hovered) {
+            QColor wash = option.palette.color(QPalette::Text);
+            wash.setAlpha(22);
+            painter->setPen(Qt::NoPen);
+            painter->setBrush(wash);
+            painter->drawRoundedRect(row, 7, 7);
+        }
+        const QRect iconArea(row.left() + 10, row.top(), 22, row.height());
+        const QIcon icon = qvariant_cast<QIcon>(index.data(Qt::DecorationRole));
+        icon.paint(painter, iconArea, Qt::AlignCenter, QIcon::Normal, QIcon::Off);
+        QFont font = option.font;
+        if (selected)
+            font.setWeight(QFont::DemiBold);
+        painter->setFont(font);
+        painter->setPen(option.palette.color(selected ? QPalette::HighlightedText : QPalette::Text));
+        const QRect textArea(iconArea.right() + 8, row.top(), row.right() - iconArea.right() - 8 - 10, row.height());
+        const QString text = QFontMetrics(font).elidedText(index.data(Qt::DisplayRole).toString(), Qt::ElideRight,
+                                                          textArea.width());
+        painter->drawText(textArea, Qt::AlignVCenter | Qt::AlignLeft, text);
+        painter->restore();
+    }
+};
+
+QString settingsCardStyle(const QPalette& look)
+{
+    const bool dark = look.color(QPalette::Window).lightness() < 128;
+    const QString card = dark ? QStringLiteral("#2A2A2C") : QStringLiteral("#FFFFFF");
+    const QString edge = dark ? QStringLiteral("#3A3A3C") : QStringLiteral("#DADAE0");
+    const QString heading = dark ? QStringLiteral("#A1A1A6") : QStringLiteral("#6E6E73");
+    return QStringLiteral(
+               "QGroupBox { background-color: %1; border: 1px solid %2; border-radius: 10px;"
+               " margin-top: 24px; padding: 14px 12px 12px 12px; }"
+               "QGroupBox::title { subcontrol-origin: margin; subcontrol-position: top left;"
+               " left: 4px; top: 1px; color: %3; }")
+        .arg(card, edge, heading);
+}
+
 }  // namespace
 
 SetupDialog::SetupDialog(const Settings& settings, QWidget* parent)
@@ -209,7 +388,16 @@ SetupDialog::SetupDialog(const Settings& settings, QWidget* parent)
     , opened_(settings)
 {
     setWindowTitle(tr("MacAPE Settings"));
-    resize(1080, 740);
+    QSize wanted(1400, 860);
+    if (const QScreen* screen = QGuiApplication::primaryScreen()) {
+        const QRect available = screen->availableGeometry();
+        // Offscreen test screens are tiny: leave the preferred size alone there.
+        if (available.width() > 900 && available.height() > 650)
+            wanted = QSize(qMin(wanted.width(), available.width() - 48),
+                           qMin(wanted.height(), available.height() - 48));
+    }
+    setMinimumSize(qMin(1060, wanted.width()), qMin(680, wanted.height()));
+    resize(wanted);
 
     const QStringList pageNames = {tr("General"), tr("Display"), tr("Sound"), tr("Memory"),
                                    tr("Input"), tr("Other"), tr("Plugins"), tr("Expansions")};
@@ -217,28 +405,41 @@ SetupDialog::SetupDialog(const Settings& settings, QWidget* parent)
     auto* sidebar = new QFrame(this);
     sidebar_ = sidebar;
     sidebar->setObjectName("SettingsSidebar");
+    sidebar->setFixedWidth(232);
     sidebar->setAutoFillBackground(true);
     updateSidebarPalette();
     auto* sideLayout = new QVBoxLayout(sidebar);
-    sideLayout->setContentsMargins(10, 16, 10, 12);
+    sideLayout->setContentsMargins(12, 16, 12, 14);
     sideLayout->setSpacing(0);
+    auto* sidebarTitle = new QLabel(tr("MacAPE Settings"), sidebar);
+    sidebarTitle->setObjectName("lSidebarTitle");
+    sidebarTitle->setContentsMargins(8, 0, 8, 12);
+    QFont sidebarFont = sidebarTitle->font();
+    sidebarFont.setPointSizeF(sidebarFont.pointSizeF() * 1.22);
+    sidebarFont.setWeight(QFont::DemiBold);
+    sidebarTitle->setFont(sidebarFont);
+    sideLayout->addWidget(sidebarTitle);
     pageList_ = new QListWidget(sidebar);
     pageList_->setObjectName("PageControl");
     pageList_->setFrameShape(QFrame::NoFrame);
-    pageList_->setSpacing(2);
+    pageList_->setSpacing(0);
     pageList_->setUniformItemSizes(true);
     pageList_->setSelectionMode(QAbstractItemView::SingleSelection);
     pageList_->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-    pageList_->setFixedWidth(176);
-    for (const QString& name : pageNames) {
-        auto* item = new QListWidgetItem(name, pageList_);
-        item->setSizeHint(QSize(0, 34));
+    pageList_->setVerticalScrollMode(QAbstractItemView::ScrollPerPixel);
+    pageList_->setMouseTracking(true);
+    pageList_->viewport()->setAttribute(Qt::WA_Hover, true);
+    pageList_->setItemDelegate(new SettingsSidebarDelegate(pageList_));
+    for (int i = 0; i < pageNames.size(); ++i) {
+        auto* item = new QListWidgetItem(settingsPageIcon(static_cast<Page>(i)), pageNames.at(i), pageList_);
+        item->setSizeHint(QSize(0, 36));
     }
     sideLayout->addWidget(pageList_, 1);
 
     auto* divider = new QFrame(this);
-    divider->setFrameShape(QFrame::VLine);
-    divider->setFrameShadow(QFrame::Plain);
+    divider->setObjectName("SettingsDivider");
+    divider->setFixedWidth(1);
+    divider->setFrameShape(QFrame::NoFrame);
 
     auto* content = new QWidget(this);
     auto* contentLayout = new QVBoxLayout(content);
@@ -246,12 +447,12 @@ SetupDialog::SetupDialog(const Settings& settings, QWidget* parent)
     contentLayout->setSpacing(0);
 
     auto* header = new QHBoxLayout;
-    header->setContentsMargins(22, 16, 22, 10);
-    header->setSpacing(8);
+    header->setContentsMargins(28, 22, 28, 12);
+    header->setSpacing(10);
     pageTitle_ = new QLabel(pageNames.value(General), content);
     pageTitle_->setObjectName("lPageTitle");
     QFont heading = pageTitle_->font();
-    heading.setPointSizeF(heading.pointSizeF() * 1.35);
+    heading.setPointSizeF(heading.pointSizeF() * 1.5);
     heading.setWeight(QFont::DemiBold);
     pageTitle_->setFont(heading);
     header->addWidget(pageTitle_);
@@ -275,10 +476,19 @@ SetupDialog::SetupDialog(const Settings& settings, QWidget* parent)
 
     pages_ = new QStackedWidget(content);
     pages_->setObjectName("PageStack");
+    content->setAutoFillBackground(true);
     const auto addPage = [&](QWidget* page) {
+        if (QLayout* pageLayout = page->layout()) {
+            pageLayout->setContentsMargins(22, 12, 22, 18);
+            pageLayout->setSpacing(12);
+        }
         auto* scroll = new QScrollArea(pages_);
         scroll->setFrameShape(QFrame::NoFrame);
         scroll->setWidgetResizable(true);
+        scroll->setStyleSheet(QStringLiteral(
+            "QScrollArea { background: transparent; border: none; }"
+            "QScrollArea > QWidget > QWidget { background: transparent; }"));
+        scroll->viewport()->setAutoFillBackground(false);
         scroll->setWidget(page);
         pages_->addWidget(scroll);
     };
@@ -325,7 +535,7 @@ SetupDialog::SetupDialog(const Settings& settings, QWidget* parent)
     });
 
     auto* bottomRow = new QHBoxLayout;
-    bottomRow->setContentsMargins(22, 8, 22, 14);
+    bottomRow->setContentsMargins(28, 10, 28, 20);
     bottomRow->addWidget(loadKeys_);
     bottomRow->addWidget(saveKeys_);
     bottomRow->addStretch(1);
@@ -361,15 +571,29 @@ SetupDialog::SetupDialog(const Settings& settings, QWidget* parent)
     pageList_->setCurrentRow(General);
     showKeyButtons(General);
     setSettings(settings);
+    updateSidebarPalette();
 }
 
 void SetupDialog::updateSidebarPalette()
 {
     if (!sidebar_)
         return;
+    const bool dark = palette().color(QPalette::Window).lightness() < 128;
+    const QColor side = dark ? QColor(0x24, 0x24, 0x26) : QColor(0xE8, 0xE8, 0xED);
     QPalette sidePalette = palette();
-    sidePalette.setColor(QPalette::Window, palette().color(QPalette::AlternateBase));
+    sidePalette.setColor(QPalette::Window, side);
+    sidePalette.setColor(QPalette::Base, side);
     sidebar_->setPalette(sidePalette);
+    if (pageList_) {
+        pageList_->setPalette(sidePalette);
+        pageList_->viewport()->setPalette(sidePalette);
+    }
+    if (auto* divider = findChild<QFrame*>("SettingsDivider"))
+        divider->setStyleSheet(QStringLiteral("background: %1; border: none;")
+                                   .arg(dark ? QStringLiteral("#3A3A3C") : QStringLiteral("#D5D5DA")));
+    const QString cardStyle = settingsCardStyle(palette());
+    for (QGroupBox* box : findChildren<QGroupBox*>())
+        box->setStyleSheet(cardStyle);
 }
 
 void SetupDialog::changeEvent(QEvent* event)
