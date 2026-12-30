@@ -464,7 +464,7 @@
     </message>
     <message>
         <source>Replace this occurrence of &apos;%1&apos;?</source>
-        <translation>¿Reemplazar esta aparición de '%1'?</translation>
+        <translation>¿Reemplazar esta aparición de &apos;%1&apos;?</translation>
     </message>
     <message>
         <source>Replace Text</source>
@@ -540,7 +540,7 @@
     </message>
     <message>
         <source>Search string &apos;%1&apos; not found.</source>
-        <translation>No se encontró la cadena '%1'.</translation>
+        <translation>No se encontró la cadena &apos;%1&apos;.</translation>
     </message>
     <message>
         <source>Assembler Options</source>
@@ -1272,7 +1272,7 @@
     </message>
     <message>
         <source>&apos;%1&apos; was not found.</source>
-        <translation>No se encontró '%1'.</translation>
+        <translation>No se encontró &apos;%1&apos;.</translation>
     </message>
     <message>
         <source>Start:</source>
@@ -2570,7 +2570,7 @@
     </message>
     <message>
         <source>&quot;(AI)&quot; is in the file&apos;s name</source>
-        <translation>"(AI)" está en el nombre del archivo</translation>
+        <translation>&quot;(AI)&quot; está en el nombre del archivo</translation>
     </message>
     <message>
         <source>&amp;Remove Thumbnail</source>
@@ -2738,6 +2738,10 @@
     <message>
         <source>Load &amp;Cartridge...</source>
         <translation>Cargar &amp;cartucho...</translation>
+    </message>
+    <message>
+        <source>&amp;Eject Cartridge</source>
+        <translation>&amp;Expulsar cartucho</translation>
     </message>
     <message>
         <source>C4C&amp;PC Cartridge...</source>
@@ -3008,6 +3012,10 @@
         <translation>Saltar instrucción (F8)</translation>
     </message>
     <message>
+        <source>Reset</source>
+        <translation>Reiniciar</translation>
+    </message>
+    <message>
         <source>CRTC Registers</source>
         <translation>Registros CRTC</translation>
     </message>
@@ -3077,7 +3085,7 @@
     </message>
     <message>
         <source>&lt;p&gt;An emulator of the Amstrad CPC 464, 664 and 6128 and of the 464 Plus and 6128 Plus, made after WinAPE 2.0 Beta 2.&lt;/p&gt;&lt;h3&gt;Getting started&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;&lt;b&gt;A disc:&lt;/b&gt; drop its file on the window, or use File &amp;gt; Drive A: &amp;gt; Insert Disc Image. Type &lt;tt&gt;cat&lt;/tt&gt; to see what is on it, then &lt;tt&gt;run&quot;name&lt;/tt&gt;.&lt;/li&gt;&lt;li&gt;&lt;b&gt;A tape:&lt;/b&gt; File &amp;gt; Tape &amp;gt; Insert Tape Image (CDT, TZX, WAV or VOC). On a machine with a disc drive type &lt;tt&gt;|tape&lt;/tt&gt; first, then &lt;tt&gt;run&quot;&lt;/tt&gt; and press a key: the tape plays by itself.&lt;/li&gt;&lt;li&gt;&lt;b&gt;A cartridge&lt;/b&gt; (Plus): File &amp;gt; Load Cartridge. The machine restarts on it.&lt;/li&gt;&lt;li&gt;&lt;b&gt;A snapshot:&lt;/b&gt; File &amp;gt; Load Snapshot brings a machine back as it was saved.&lt;/li&gt;&lt;li&gt;&lt;b&gt;The Library&lt;/b&gt; lists the programs of the folders you name; a double click puts one in the machine.&lt;/li&gt;&lt;li&gt;The machine, its ROMs, the display, the sound and the keyboard are set in Settings.&lt;/li&gt;&lt;/ul&gt;</source>
-        <translation>&lt;p&gt;Un emulador del Amstrad CPC 464, 664 y 6128 y del 464 Plus y 6128 Plus, hecho a partir de WinAPE 2.0 Beta 2.&lt;/p&gt;&lt;h3&gt;Primeros pasos&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;&lt;b&gt;Un disco:&lt;/b&gt; suelta su archivo en la ventana o usa Archivo &amp;gt; Unidad A: &amp;gt; Insertar imagen de disco. Escribe &lt;tt&gt;cat&lt;/tt&gt; para ver su contenido y luego &lt;tt&gt;run"name&lt;/tt&gt;.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Una cinta:&lt;/b&gt; Archivo &amp;gt; Cinta &amp;gt; Insertar imagen de cinta (CDT, TZX, WAV o VOC). En una máquina con disquetera, escribe primero &lt;tt&gt;|tape&lt;/tt&gt;, luego &lt;tt&gt;run"&lt;/tt&gt; y pulsa una tecla: la cinta se reproduce sola.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Un cartucho&lt;/b&gt; (Plus): Archivo &amp;gt; Cargar cartucho. La máquina se reinicia con él.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Una instantánea:&lt;/b&gt; Archivo &amp;gt; Cargar instantánea devuelve una máquina al estado en que se guardó.&lt;/li&gt;&lt;li&gt;&lt;b&gt;La biblioteca&lt;/b&gt; lista los programas de las carpetas que indiques; un doble clic mete uno en la máquina.&lt;/li&gt;&lt;li&gt;La máquina, sus ROM, la pantalla, el sonido y el teclado se configuran en Ajustes.&lt;/li&gt;&lt;/ul&gt;</translation>
+        <translation>&lt;p&gt;Un emulador del Amstrad CPC 464, 664 y 6128 y del 464 Plus y 6128 Plus, hecho a partir de WinAPE 2.0 Beta 2.&lt;/p&gt;&lt;h3&gt;Primeros pasos&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;&lt;b&gt;Un disco:&lt;/b&gt; suelta su archivo en la ventana o usa Archivo &amp;gt; Unidad A: &amp;gt; Insertar imagen de disco. Escribe &lt;tt&gt;cat&lt;/tt&gt; para ver su contenido y luego &lt;tt&gt;run&quot;name&lt;/tt&gt;.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Una cinta:&lt;/b&gt; Archivo &amp;gt; Cinta &amp;gt; Insertar imagen de cinta (CDT, TZX, WAV o VOC). En una máquina con disquetera, escribe primero &lt;tt&gt;|tape&lt;/tt&gt;, luego &lt;tt&gt;run&quot;&lt;/tt&gt; y pulsa una tecla: la cinta se reproduce sola.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Un cartucho&lt;/b&gt; (Plus): Archivo &amp;gt; Cargar cartucho. La máquina se reinicia con él.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Una instantánea:&lt;/b&gt; Archivo &amp;gt; Cargar instantánea devuelve una máquina al estado en que se guardó.&lt;/li&gt;&lt;li&gt;&lt;b&gt;La biblioteca&lt;/b&gt; lista los programas de las carpetas que indiques; un doble clic mete uno en la máquina.&lt;/li&gt;&lt;li&gt;La máquina, sus ROM, la pantalla, el sonido y el teclado se configuran en Ajustes.&lt;/li&gt;&lt;/ul&gt;</translation>
     </message>
     <message>
         <source>&lt;h3&gt;Menus and keys&lt;/h3&gt;</source>
@@ -3085,7 +3093,7 @@
     </message>
     <message>
         <source>&lt;h3&gt;In the debugger&lt;/h3&gt;&lt;table&gt;&lt;tr&gt;&lt;td&gt;Step into, step over&lt;/td&gt;&lt;td&gt;&amp;nbsp;&amp;nbsp;&lt;b&gt;F7&lt;/b&gt;, &lt;b&gt;F8&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;Run to the line chosen&lt;/td&gt;&lt;td&gt;&amp;nbsp;&amp;nbsp;&lt;b&gt;F4&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;Set or clear a breakpoint&lt;/td&gt;&lt;td&gt;&amp;nbsp;&amp;nbsp;&lt;b&gt;F5&lt;/b&gt;, or a click in the margin&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;Run&lt;/td&gt;&lt;td&gt;&amp;nbsp;&amp;nbsp;&lt;b&gt;F9&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;Go to an address, find, find again&lt;/td&gt;&lt;td&gt;&amp;nbsp;&amp;nbsp;&lt;b&gt;Ctrl+G&lt;/b&gt;, &lt;b&gt;Ctrl+F&lt;/b&gt;, &lt;b&gt;F3&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;Go to an address in the memory dump&lt;/td&gt;&lt;td&gt;&amp;nbsp;&amp;nbsp;&lt;b&gt;Ctrl+Shift+G&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;p&gt;Ctrl+G is for the pane the cursor is in. In the memory dump, what is typed changes the byte under the cursor: hexadecimal digits in the first column, characters in the second. A click chooses the column, and so does &lt;b&gt;Ctrl+Tab&lt;/b&gt;.&lt;/p&gt;&lt;p&gt;A right click in the memory dump opens its tools: load, save, fill, compare, breakpoints on reads and writes, disassembly.&lt;/p&gt;&lt;h3&gt;In the assembler&lt;/h3&gt;&lt;table&gt;&lt;tr&gt;&lt;td&gt;Assemble into the machine&lt;/td&gt;&lt;td&gt;&amp;nbsp;&amp;nbsp;&lt;b&gt;Ctrl+F9&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;Assemble and run (the source needs a &lt;tt&gt;run&lt;/tt&gt; directive)&lt;/td&gt;&lt;td&gt;&amp;nbsp;&amp;nbsp;&lt;b&gt;F9&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;Find, find again, replace, go to a line&lt;/td&gt;&lt;td&gt;&amp;nbsp;&amp;nbsp;&lt;b&gt;Ctrl+F&lt;/b&gt;, &lt;b&gt;F3&lt;/b&gt;, &lt;b&gt;Ctrl+R&lt;/b&gt;, &lt;b&gt;Ctrl+G&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;p&gt;The syntax is Maxam&apos;s, with WinAPE&apos;s extensions: a click in the margin sets a breakpoint on a line.&lt;/p&gt;&lt;h3&gt;Thanks&lt;/h3&gt;&lt;p&gt;WinAPE, the model for this emulator, is by Richard Wilson.&lt;br&gt;Technical information from the &quot;Amstrad CPC CRTC Compendium&quot; by Longshot / Logon System (CC BY-NC-ND).&lt;br&gt;Hardware tests by Kevin Thacker (the &quot;acid tests&quot;) and by Longshot (the Shaker).&lt;br&gt;Built with Qt, SDL and zlib.&lt;/p&gt;</source>
-        <translation>&lt;h3&gt;En el depurador&lt;/h3&gt;&lt;table&gt;&lt;tr&gt;&lt;td&gt;Entrar en, saltar instrucción&lt;/td&gt;&lt;td&gt;&amp;nbsp;&amp;nbsp;&lt;b&gt;F7&lt;/b&gt;, &lt;b&gt;F8&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;Ejecutar hasta la línea elegida&lt;/td&gt;&lt;td&gt;&amp;nbsp;&amp;nbsp;&lt;b&gt;F4&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;Poner o quitar un punto de interrupción&lt;/td&gt;&lt;td&gt;&amp;nbsp;&amp;nbsp;&lt;b&gt;F5&lt;/b&gt;, o un clic en el margen&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;Ejecutar&lt;/td&gt;&lt;td&gt;&amp;nbsp;&amp;nbsp;&lt;b&gt;F9&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;Ir a una dirección, buscar, buscar de nuevo&lt;/td&gt;&lt;td&gt;&amp;nbsp;&amp;nbsp;&lt;b&gt;Ctrl+G&lt;/b&gt;, &lt;b&gt;Ctrl+F&lt;/b&gt;, &lt;b&gt;F3&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;Ir a una dirección en el volcado de memoria&lt;/td&gt;&lt;td&gt;&amp;nbsp;&amp;nbsp;&lt;b&gt;Ctrl+Shift+G&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;p&gt;Ctrl+G actúa sobre el panel en el que está el cursor. En el volcado de memoria, lo que se escribe modifica el byte bajo el cursor: dígitos hexadecimales en la primera columna, caracteres en la segunda. Un clic elige la columna, y &lt;b&gt;Ctrl+Tab&lt;/b&gt; también.&lt;/p&gt;&lt;p&gt;Un clic derecho en el volcado de memoria abre sus herramientas: cargar, guardar, rellenar, comparar, puntos de interrupción en lecturas y escrituras, desensamblado.&lt;/p&gt;&lt;h3&gt;En el ensamblador&lt;/h3&gt;&lt;table&gt;&lt;tr&gt;&lt;td&gt;Ensamblar en la máquina&lt;/td&gt;&lt;td&gt;&amp;nbsp;&amp;nbsp;&lt;b&gt;Ctrl+F9&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;Ensamblar y ejecutar (la fuente necesita una directiva &lt;tt&gt;run&lt;/tt&gt;)&lt;/td&gt;&lt;td&gt;&amp;nbsp;&amp;nbsp;&lt;b&gt;F9&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;Buscar, buscar de nuevo, reemplazar, ir a una línea&lt;/td&gt;&lt;td&gt;&amp;nbsp;&amp;nbsp;&lt;b&gt;Ctrl+F&lt;/b&gt;, &lt;b&gt;F3&lt;/b&gt;, &lt;b&gt;Ctrl+R&lt;/b&gt;, &lt;b&gt;Ctrl+G&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;p&gt;La sintaxis es la de Maxam, con las extensiones de WinAPE: un clic en el margen pone un punto de interrupción en una línea.&lt;/p&gt;&lt;h3&gt;Gracias&lt;/h3&gt;&lt;p&gt;WinAPE, modelo de este emulador, es obra de Richard Wilson.&lt;br&gt;Información técnica del "Amstrad CPC CRTC Compendium" de Longshot / Logon System (CC BY-NC-ND).&lt;br&gt;Pruebas de hardware de Kevin Thacker (los "acid tests") y de Longshot (el Shaker).&lt;br&gt;Compilado con Qt, SDL y zlib.&lt;/p&gt;</translation>
+        <translation>&lt;h3&gt;En el depurador&lt;/h3&gt;&lt;table&gt;&lt;tr&gt;&lt;td&gt;Entrar en, saltar instrucción&lt;/td&gt;&lt;td&gt;&amp;nbsp;&amp;nbsp;&lt;b&gt;F7&lt;/b&gt;, &lt;b&gt;F8&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;Ejecutar hasta la línea elegida&lt;/td&gt;&lt;td&gt;&amp;nbsp;&amp;nbsp;&lt;b&gt;F4&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;Poner o quitar un punto de interrupción&lt;/td&gt;&lt;td&gt;&amp;nbsp;&amp;nbsp;&lt;b&gt;F5&lt;/b&gt;, o un clic en el margen&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;Ejecutar&lt;/td&gt;&lt;td&gt;&amp;nbsp;&amp;nbsp;&lt;b&gt;F9&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;Ir a una dirección, buscar, buscar de nuevo&lt;/td&gt;&lt;td&gt;&amp;nbsp;&amp;nbsp;&lt;b&gt;Ctrl+G&lt;/b&gt;, &lt;b&gt;Ctrl+F&lt;/b&gt;, &lt;b&gt;F3&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;Ir a una dirección en el volcado de memoria&lt;/td&gt;&lt;td&gt;&amp;nbsp;&amp;nbsp;&lt;b&gt;Ctrl+Shift+G&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;p&gt;Ctrl+G actúa sobre el panel en el que está el cursor. En el volcado de memoria, lo que se escribe modifica el byte bajo el cursor: dígitos hexadecimales en la primera columna, caracteres en la segunda. Un clic elige la columna, y &lt;b&gt;Ctrl+Tab&lt;/b&gt; también.&lt;/p&gt;&lt;p&gt;Un clic derecho en el volcado de memoria abre sus herramientas: cargar, guardar, rellenar, comparar, puntos de interrupción en lecturas y escrituras, desensamblado.&lt;/p&gt;&lt;h3&gt;En el ensamblador&lt;/h3&gt;&lt;table&gt;&lt;tr&gt;&lt;td&gt;Ensamblar en la máquina&lt;/td&gt;&lt;td&gt;&amp;nbsp;&amp;nbsp;&lt;b&gt;Ctrl+F9&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;Ensamblar y ejecutar (la fuente necesita una directiva &lt;tt&gt;run&lt;/tt&gt;)&lt;/td&gt;&lt;td&gt;&amp;nbsp;&amp;nbsp;&lt;b&gt;F9&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;Buscar, buscar de nuevo, reemplazar, ir a una línea&lt;/td&gt;&lt;td&gt;&amp;nbsp;&amp;nbsp;&lt;b&gt;Ctrl+F&lt;/b&gt;, &lt;b&gt;F3&lt;/b&gt;, &lt;b&gt;Ctrl+R&lt;/b&gt;, &lt;b&gt;Ctrl+G&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;p&gt;La sintaxis es la de Maxam, con las extensiones de WinAPE: un clic en el margen pone un punto de interrupción en una línea.&lt;/p&gt;&lt;h3&gt;Gracias&lt;/h3&gt;&lt;p&gt;WinAPE, modelo de este emulador, es obra de Richard Wilson.&lt;br&gt;Información técnica del &quot;Amstrad CPC CRTC Compendium&quot; de Longshot / Logon System (CC BY-NC-ND).&lt;br&gt;Pruebas de hardware de Kevin Thacker (los &quot;acid tests&quot;) y de Longshot (el Shaker).&lt;br&gt;Compilado con Qt, SDL y zlib.&lt;/p&gt;</translation>
     </message>
     <message>
         <source>MacAPE Help</source>
@@ -3307,7 +3315,7 @@ que no se pudo encontrar. Se reproduce sin ello y puede fallar donde sea necesar
     </message>
     <message>
         <source>Drive %1: is a 3&quot; drive again, the Gotek is out</source>
-        <translation>La unidad %1: vuelve a ser de 3" y el Gotek está fuera</translation>
+        <translation>La unidad %1: vuelve a ser de 3&quot; y el Gotek está fuera</translation>
     </message>
     <message>
         <source>The disc in drive %1: has been changed.
@@ -3837,7 +3845,7 @@ Elige otras imágenes ROM en Ajustes &gt; Memoria.</translation>
     </message>
     <message>
         <source>&lt;h3&gt;MacAPE - What&apos;s New&lt;/h3&gt;&lt;p&gt;&lt;b&gt;Version %1&lt;/b&gt;&lt;/p&gt;&lt;p&gt;MacAPE is a native macOS fork of TuxAPE, a free replica of the WinAPE 2.0 Beta 2 Amstrad CPC emulator. It is unfinished: the menu entries and settings shown greyed out are still to come.&lt;/p&gt;&lt;p&gt;&lt;b&gt;&lt;u&gt;Credits&lt;/u&gt;&lt;/b&gt;&lt;/p&gt;&lt;p&gt;WinAPE, whose look and behaviour TuxAPE reproduces, is the work of Richard Wilson.&lt;/p&gt;&lt;p&gt;TuxAPE, which MacAPE is built on, is the work of Thomas Bressel, under CC BY-NC 4.0.&lt;/p&gt;&lt;p&gt;Technical information from the &quot;Amstrad CPC CRTC Compendium&quot; by Longshot / Logon System (CC BY-NC-ND).&lt;/p&gt;&lt;p&gt;The emulation is checked with the test programs Kevin Thacker wrote for the Arnold emulator and with the &quot;Shaker&quot; by Longshot / Logon System, whose results on real machines are published at shaker.logonsystem.eu.&lt;/p&gt;</source>
-        <translation>&lt;h3&gt;MacAPE - Novedades&lt;/h3&gt;&lt;p&gt;&lt;b&gt;Versión %1&lt;/b&gt;&lt;/p&gt;&lt;p&gt;MacAPE es una bifurcación nativa para macOS de TuxAPE, una réplica gratuita del emulador de Amstrad CPC WinAPE 2.0 Beta 2. Está inacabado: las entradas de menú y opciones que aparecen en gris aún están por llegar.&lt;/p&gt;&lt;p&gt;&lt;b&gt;&lt;u&gt;Créditos&lt;/u&gt;&lt;/b&gt;&lt;/p&gt;&lt;p&gt;WinAPE, cuyo aspecto y comportamiento reproduce TuxAPE, es obra de Richard Wilson.&lt;/p&gt;&lt;p&gt;TuxAPE, sobre el que se basa MacAPE, es obra de Thomas Bressel, bajo CC BY-NC 4.0.&lt;/p&gt;&lt;p&gt;Información técnica del "Amstrad CPC CRTC Compendium" de Longshot / Logon System (CC BY-NC-ND).&lt;/p&gt;&lt;p&gt;La emulación se comprueba con los programas de prueba que Kevin Thacker escribió para el emulador Arnold y con el "Shaker" de Longshot / Logon System, cuyos resultados en máquinas reales se publican en shaker.logonsystem.eu.&lt;/p&gt;</translation>
+        <translation>&lt;h3&gt;MacAPE - Novedades&lt;/h3&gt;&lt;p&gt;&lt;b&gt;Versión %1&lt;/b&gt;&lt;/p&gt;&lt;p&gt;MacAPE es una bifurcación nativa para macOS de TuxAPE, una réplica gratuita del emulador de Amstrad CPC WinAPE 2.0 Beta 2. Está inacabado: las entradas de menú y opciones que aparecen en gris aún están por llegar.&lt;/p&gt;&lt;p&gt;&lt;b&gt;&lt;u&gt;Créditos&lt;/u&gt;&lt;/b&gt;&lt;/p&gt;&lt;p&gt;WinAPE, cuyo aspecto y comportamiento reproduce TuxAPE, es obra de Richard Wilson.&lt;/p&gt;&lt;p&gt;TuxAPE, sobre el que se basa MacAPE, es obra de Thomas Bressel, bajo CC BY-NC 4.0.&lt;/p&gt;&lt;p&gt;Información técnica del &quot;Amstrad CPC CRTC Compendium&quot; de Longshot / Logon System (CC BY-NC-ND).&lt;/p&gt;&lt;p&gt;La emulación se comprueba con los programas de prueba que Kevin Thacker escribió para el emulador Arnold y con el &quot;Shaker&quot; de Longshot / Logon System, cuyos resultados en máquinas reales se publican en shaker.logonsystem.eu.&lt;/p&gt;</translation>
     </message>
     <message>
         <source>Select File...</source>
@@ -4337,7 +4345,7 @@ Elige otras imágenes ROM en Ajustes &gt; Memoria.</translation>
     </message>
     <message>
         <source>A real CPC 6128&apos;s 3&quot; drive, recorded: its motor starting, turning and stopping, the head&apos;s steps and seeks</source>
-        <translation>La disquetera de 3" de un CPC 6128 real, grabada: el arranque, giro y parada de su motor, y los pasos y búsquedas del cabezal</translation>
+        <translation>La disquetera de 3&quot; de un CPC 6128 real, grabada: el arranque, giro y parada de su motor, y los pasos y búsquedas del cabezal</translation>
     </message>
     <message>
         <source>Tape Loading Sounds</source>

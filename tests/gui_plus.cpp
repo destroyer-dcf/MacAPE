@@ -212,6 +212,8 @@ int main(int argc, char* argv[])
     QAction* load = actionNamed(window, "Load Cartridge...");
     CHECK(load && load->isEnabled());
     CHECK(load && load->shortcut() == QKeySequence(Qt::CTRL | Qt::Key_F3));
+    QAction* eject = actionNamed(window, "Eject Cartridge");
+    CHECK(eject && !eject->isEnabled());
     QToolButton* toolButton = nullptr;
     for (QToolButton* candidate : window.findChildren<QToolButton*>())
         if (candidate->toolTip()
@@ -555,6 +557,23 @@ int main(int argc, char* argv[])
             CHECK_EQ(emulator.withMachine([](tuxape::Cpc& cpc) { return cpc.memory().cartridgeSlot(); }), 0);
             debugger->setMachineView(false);
         }
+    }
+
+    // Eject Cartridge: out, and back to the CPC 6128 the cartridge was
+    // first put into, starting afresh on its own firmware.
+    CHECK(eject && eject->isEnabled());
+    if (eject) {
+        eject->trigger();
+        CHECK(!emulator.machine().isPlus());
+        CHECK(!emulator.machine().cartridgeEnabled);
+        CHECK(emulator.machine().lowerRom == "OS6128");
+        CHECK(!eject->isEnabled());
+        CHECK(emulator.withMachine([](tuxape::Cpc& cpc) { return !cpc.plus(); }));
+        Settings loaded;
+        loaded.load();
+        CHECK(!loaded.machine.isPlus());
+        CHECK(loaded.machine.lowerRom == "OS6128");
+        CHECK(shows("BASIC 1.1"));
     }
 
     emulator.stop();

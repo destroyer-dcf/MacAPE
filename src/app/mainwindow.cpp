@@ -71,6 +71,7 @@ namespace {
 
 constexpr int kPanelHeight = 30;
 constexpr int kButtonSize = 26;
+constexpr int kToolbarButtonSize = 26;
 
 // The drives' lights. Their edge is of the text's colour, to show on any
 // window; lit and unlit differ by far more than their hue.
@@ -150,8 +151,8 @@ public:
         auto* button = new QToolButton(window_->pluginButtons_);
         buttons_.insert(action, button);
         button->setIcon(icon);
-        button->setIconSize(QSize(window_->toolbar_ ? 28 : 20, window_->toolbar_ ? 28 : 20));
-        button->setFixedSize(window_->toolbar_ ? 28 : kButtonSize, window_->toolbar_ ? 28 : kButtonSize);
+        button->setIconSize(QSize(window_->toolbar_ ? kToolbarButtonSize : 20, window_->toolbar_ ? kToolbarButtonSize : 20));
+        button->setFixedSize(window_->toolbar_ ? kToolbarButtonSize : kButtonSize, window_->toolbar_ ? kToolbarButtonSize : kButtonSize);
         button->setAutoRaise(true);
         // The buttons must not take the keyboard away from the emulated machine.
         button->setFocusPolicy(Qt::NoFocus);
@@ -356,6 +357,7 @@ MainWindow::MainWindow(Emulator* emulator, QWidget* parent)
 
     createMenus();
     createControlPanel();
+    updateCartridgeActions();
     if (!toolbar_)
         layout->addWidget(controlPanel_);
     setCentralWidget(central);
@@ -693,6 +695,8 @@ void MainWindow::createMenus()
     swapAction_ = addItem(file, tr("&Swap Discs A: and B:"), SHIFT | CTRL | Qt::Key_F3, [this] { swapDiscs(); });
     driveSetupAction_ = addItem(file, tr("&Drive Setup..."), Qt::Key_F2, [this] { driveSetup(); });
     cartridgeAction_ = addItem(file, tr("Load &Cartridge..."), CTRL | Qt::Key_F3, [this] { chooseCartridge(); });
+    ejectCartridgeAction_ = addItem(file, tr("&Eject Cartridge"), {}, [this] { ejectCartridge(); });
+    ejectCartridgeAction_->setEnabled(false);
     addItem(file, tr("C4C&PC Cartridge..."), {}, [this] { showC4cpc(); });
     QMenu* tape = file->addMenu(tr("&Tape"));
     tapeControlAction_ = addItem(tape, tr("&Show Tape Control"), {}, [this] { showTapeControl(); });
@@ -789,7 +793,7 @@ void MainWindow::createMenus()
     addItem(settings, tr("&High Speed (1000%)"), SHIFT | Qt::Key_F4, [this] { setSpeed(1000); });
     settings->addSeparator();
     fullScreenAction_ = addItem(settings, tr("&Full Screen"), Qt::Key_F10, [this] { toggleFullScreen(); });
-    addItem(settings, tr("&Reset"), CTRL | Qt::Key_F9, [this] { emulator_->reset(false); });
+    resetAction_ = addItem(settings, tr("&Reset"), CTRL | Qt::Key_F9, [this] { emulator_->reset(false); });
     addItem(settings, tr("&Cold Reset"), SHIFT | CTRL | Qt::Key_F9, [this] { emulator_->reset(true); });
     amxMouseAction_ = addItem(settings, tr("&AMX Mouse"), CTRL | Qt::Key_F12, [this] {
         // On or off, at once and for the next time too.
@@ -907,8 +911,8 @@ QToolButton* MainWindow::addButton(IconId icon, const QString& hint, QAction* ac
 {
     auto* button = new QToolButton(controlPanel_);
     setThemedIcon(button, icon);
-    button->setIconSize(QSize(toolbar_ ? 28 : 20, toolbar_ ? 28 : 20));
-    const int side = toolbar_ ? 28 : kButtonSize;
+    button->setIconSize(QSize(toolbar_ ? kToolbarButtonSize : 20, toolbar_ ? kToolbarButtonSize : 20));
+    const int side = toolbar_ ? kToolbarButtonSize : kButtonSize;
     button->setFixedSize(side, side);
     button->setAutoRaise(true);
     button->setToolTip(hint);
@@ -939,20 +943,21 @@ void MainWindow::createControlPanel()
     auto* row = new QHBoxLayout(controlPanel_);
     row->setContentsMargins(3, 2, 6, 2);
     row->setSpacing(0);
+    const auto withKey = [](const QString& text, const QAction* action) {
+        return tr("%1 (%2)").arg(text, action->shortcut().toString(QKeySequence::NativeText));
+    };
 
     addButton(IconId::Run, tr("Run (F9, Pause)"), runAction_);
     addButton(IconId::Pause, tr("Pause (Pause)"), pauseAction_);
     addButton(IconId::SingleStep, tr("Single Step (F7)"), stepAction_);
     addButton(IconId::StepOver, tr("Step Over (F8)"), stepOverAction_);
+    addButton(IconId::Reset, withKey(tr("Reset"), resetAction_), resetAction_);
     row->addWidget(separator(controlPanel_));
     addButton(IconId::Registers, tr("CRTC Registers"), registersAction_);
     addButton(IconId::Assembler, tr("Assembler (F3)"), assemblerAction_);
     row->addWidget(separator(controlPanel_));
     addButton(IconId::Library, tr("Library (F4)"), libraryAction_);
     addButton(IconId::Disc, tr("Change Disc (F2)"), driveSetupAction_);
-    const auto withKey = [](const QString& text, const QAction* action) {
-        return tr("%1 (%2)").arg(text, action->shortcut().toString(QKeySequence::NativeText));
-    };
     addButton(IconId::Cartridge, withKey(tr("Change Cartridge"), cartridgeAction_), cartridgeAction_);
     addButton(IconId::Tape, tr("Tape Control"), tapeControlAction_);
     addButton(IconId::LoadSnapshot, withKey(tr("Load Snapshot"), loadSnapshotAction_), loadSnapshotAction_);
@@ -1037,21 +1042,22 @@ void MainWindow::createNativeToolbar()
     toolbar_->setMovable(false);
     toolbar_->setFloatable(false);
     toolbar_->setToolButtonStyle(Qt::ToolButtonIconOnly);
-    toolbar_->setIconSize(QSize(28, 28));
+    toolbar_->setIconSize(QSize(kToolbarButtonSize, kToolbarButtonSize));
     toolbar_->setOrientation(Qt::Vertical);
     addToolBar(Qt::LeftToolBarArea, toolbar_);
     controlPanel_ = toolbar_;
+    const auto withKey = [](const QString& text, const QAction* action) {
+        return tr("%1 (%2)").arg(text, action->shortcut().toString(QKeySequence::NativeText));
+    };
 
     addButton(IconId::Run, tr("Run (F9, Pause)"), runAction_);
     addButton(IconId::Pause, tr("Pause (Pause)"), pauseAction_);
     addButton(IconId::SingleStep, tr("Single Step (F7)"), stepAction_);
     addButton(IconId::StepOver, tr("Step Over (F8)"), stepOverAction_);
+    addButton(IconId::Reset, withKey(tr("Reset"), resetAction_), resetAction_);
     toolbar_->addSeparator();
     addButton(IconId::Library, tr("Library (F4)"), libraryAction_);
     addButton(IconId::Disc, tr("Change Disc (F2)"), driveSetupAction_);
-    const auto withKey = [](const QString& text, const QAction* action) {
-        return tr("%1 (%2)").arg(text, action->shortcut().toString(QKeySequence::NativeText));
-    };
     addButton(IconId::Cartridge, withKey(tr("Change Cartridge"), cartridgeAction_), cartridgeAction_);
     addButton(IconId::Tape, tr("Tape Control"), tapeControlAction_);
     addButton(IconId::LoadSnapshot, withKey(tr("Load Snapshot"), loadSnapshotAction_), loadSnapshotAction_);
@@ -1289,6 +1295,7 @@ void MainWindow::setC4cpc(bool fitted, QString card, int switches)
         report(tr("Cannot save the settings to %1.").arg(QDir::toNativeSeparators(Settings::file())));
     if (!error.isEmpty())
         report(tr("%1.").arg(error.left(1).toUpper() + error.mid(1)));
+    updateCartridgeActions();
     if (c4cpcDialog_)
         c4cpcDialog_->refresh();
 }
@@ -1589,6 +1596,7 @@ void MainWindow::applySettings(const Settings& settings)
     }
     // Its red button is there to press only if the Multiface is.
     multifaceAction_->setEnabled(emulator_->hasMultiface());
+    updateCartridgeActions();
     emulator_->setCrtcType(static_cast<tuxape::CrtcType>(settings.crtcType));
     emulator_->setFastDisc(settings.fastDisc);
     // Drives C: and D: come and go with their menus and their lights. A
@@ -2136,6 +2144,11 @@ bool MainWindow::insertCartridgeFile(const QString& path)
     Settings settings = settings_;
     settings.machine = emulator_->machine();
     if (!settings.machine.isPlus()) {
+        // Remember the CPC the cartridge is put into: Eject Cartridge
+        // gives it back as it was.
+        haveMachineBeforeCartridge_ = true;
+        machineBeforeCartridge_ = settings.machine;
+        crtcBeforeCartridge_ = settings.crtcType;
         // A CPC's own ROMs have no place in a Plus: its firmware, BASIC
         // and AMSDOS are in the cartridge. Other ROMs stay on their board.
         settings.machine.lowerRom.clear();
@@ -2160,7 +2173,43 @@ bool MainWindow::insertCartridgeFile(const QString& path)
                    .arg(cartridge->pages() * 16));
     if (!settings_.save())
         report(tr("Cannot save the settings to %1.").arg(QDir::toNativeSeparators(Settings::file())));
+    updateCartridgeActions();
     return error.isEmpty();
+}
+
+void MainWindow::ejectCartridge()
+{
+    const tuxape::MachineConfig now = emulator_->machine();
+    if (!now.isPlus() || now.c4cpc)
+        return;
+    tuxape::MachineConfig machine = haveMachineBeforeCartridge_ ? machineBeforeCartridge_
+                                                                : tuxape::stockMachine(tuxape::CpcModel::Cpc6128);
+    const int crtc = haveMachineBeforeCartridge_ ? crtcBeforeCartridge_ : 0;
+    machine.cartridge.clear();
+    machine.cartridgeEnabled = false;
+    machine.plus = false;
+    machine.c4cpc = false;
+    Settings settings = settings_;
+    settings.machine = machine;
+    settings.crtcType = crtc;
+    const QString error = emulator_->setupMachine(settings.machine, true);
+    emulator_->setCrtcType(static_cast<tuxape::CrtcType>(settings.crtcType));
+    settings_ = settings;
+    haveMachineBeforeCartridge_ = false;
+    if (!error.isEmpty())
+        report(tr("%1.").arg(error.left(1).toUpper() + error.mid(1)));
+    if (!settings_.save())
+        report(tr("Cannot save the settings to %1.").arg(QDir::toNativeSeparators(Settings::file())));
+    updateCartridgeActions();
+    screen_->setFocus();
+}
+
+void MainWindow::updateCartridgeActions()
+{
+    if (!ejectCartridgeAction_)
+        return;
+    const tuxape::MachineConfig machine = emulator_->machine();
+    ejectCartridgeAction_->setEnabled(machine.isPlus() && !machine.c4cpc);
 }
 
 QString MainWindow::insertDandanatorFile(const QString& path)

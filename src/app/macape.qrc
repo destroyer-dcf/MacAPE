@@ -127,5 +127,6 @@
         <file alias="cpc.svg">resources/icons/ui/cpc.svg</file>
         <file alias="disco.svg">resources/icons/ui/disco.svg</file>
         <file alias="ejecutar.svg">resources/icons/ui/ejecutar.svg</file>
+        <file alias="reiniciar.svg">resources/icons/ui/reiniciar.svg</file>
     </qresource>
 </RCC>

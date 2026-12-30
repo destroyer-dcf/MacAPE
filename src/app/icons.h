@@ -32,6 +32,8 @@ enum class IconId {
     Graphics,
     // The switch between the light look and the dark one.
     Theme,
+    // The reset button of the toolbar, in the line style of iconos-ui.
+    Reset,
     // The line pictograms of iconos-ui, for the Library window.
     UiDisc,
     UiTape,

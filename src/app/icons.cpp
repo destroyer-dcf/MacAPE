@@ -61,6 +61,7 @@ const char* bitmapName(IconId id)
 const char* uiSvgName(IconId id)
 {
     switch (id) {
+    case IconId::Reset: return "reiniciar";
     case IconId::UiDisc: return "disco";
     case IconId::UiTape: return "cinta";
     case IconId::UiCartridge: return "cartucho";

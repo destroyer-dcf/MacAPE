@@ -114,6 +114,9 @@ public:
     // was not one, and starts afresh, as one does when its cartridge is
     // changed.
     bool insertCartridgeFile(const QString& path);
+    // Takes the cartridge out and returns to the machine it was put into
+    // (or a CPC 6128, if that is not known); it starts afresh.
+    void ejectCartridge();
     // Puts a Dandanator cartridge (a .des or .rom file) in the expansion
     // port, in a free place if it has none there, and starts the machine on
     // it. An empty string if done; else why not.
@@ -194,6 +197,7 @@ private:
     void keepWhole(QWidget* window);
 
     QAction* runAction_ = nullptr;
+    QAction* resetAction_ = nullptr;
     QAction* pauseAction_ = nullptr;
     QAction* resumeAction_ = nullptr;  // the Pause key, paused
     QAction* debuggerAction_ = nullptr;
@@ -226,6 +230,7 @@ private:
     QDialog* help_ = nullptr;
     QAction* registersAction_ = nullptr;
     QAction* cartridgeAction_ = nullptr;
+    QAction* ejectCartridgeAction_ = nullptr;
     QAction* recordWavAction_ = nullptr;
     QAction* recordYmAction_ = nullptr;
     QAction* printerAction_ = nullptr;
@@ -242,6 +247,11 @@ private:
     QAction* thumbnailAction_ = nullptr;
     QAction* multifaceAction_ = nullptr;
     QString lastProgram_;  // the disc, tape or cartridge last put in the machine
+    // The machine as it was before a cartridge turned it into a Plus, for
+    // Eject Cartridge to give back.
+    bool haveMachineBeforeCartridge_ = false;
+    tuxape::MachineConfig machineBeforeCartridge_;
+    int crtcBeforeCartridge_ = 0;
     QString tapeRecording_;
     TapeDialog* tapeDialog_ = nullptr;
     QString tapePath_;    // the file the tape in the deck came from
@@ -349,6 +359,7 @@ private:
     bool finishTapeRecording(bool intoDeck);
     void showTapeControl();
     void updateTapeActions();
+    void updateCartridgeActions();
     // A snapshot or a tape given as what its file holds; `name` is what the
     // user is told it is.
     bool loadSnapshotData(std::span<const uint8_t> data, const QString& name);

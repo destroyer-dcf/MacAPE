@@ -2740,6 +2740,10 @@
         <translation>Charger une &amp;cartouche...</translation>
     </message>
     <message>
+        <source>&amp;Eject Cartridge</source>
+        <translation>&amp;Éjecter la cartouche</translation>
+    </message>
+    <message>
         <source>C4C&amp;PC Cartridge...</source>
         <translation>Cartouche C4C&amp;PC...</translation>
     </message>
@@ -3006,6 +3010,10 @@
     <message>
         <source>Step Over (F8)</source>
         <translation>Pas à pas sans entrer (F8)</translation>
+    </message>
+    <message>
+        <source>Reset</source>
+        <translation>Redémarrer</translation>
     </message>
     <message>
         <source>CRTC Registers</source>
