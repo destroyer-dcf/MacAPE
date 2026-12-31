@@ -1180,7 +1180,7 @@ QWidget* SetupDialog::createSoundPage()
         auto* box = new QGroupBox(title);
         QBoxLayout* layout = sideBySide ? static_cast<QBoxLayout*>(new QHBoxLayout(box))
                                         : static_cast<QBoxLayout*>(new QVBoxLayout(box));
-        layout->setSpacing(3);
+        layout->setSpacing(10);
         for (const auto& [name, text] : buttons) {
             auto* button = new QRadioButton(text);
             button->setObjectName(name);
@@ -1933,7 +1933,7 @@ QWidget* SetupDialog::createMemoryPage()
     const char* const ramNames[4] = {"rb64K", "rb128K", "rb256K", "rb4M"};
     const QString ramTexts[4] = {tr("64K"), tr("128K"), tr("64K + 256K RAM Expansion"), tr("4M Expansion")};
     auto* ramLayout = new QVBoxLayout(ramBox);
-    ramLayout->setSpacing(3);
+    ramLayout->setSpacing(10);
     for (int i = 0; i < 4; ++i) {
         ram_[i] = new QRadioButton(ramTexts[i]);
         ram_[i]->setObjectName(ramNames[i]);
