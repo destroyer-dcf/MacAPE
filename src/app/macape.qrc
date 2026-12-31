@@ -32,6 +32,7 @@
         <file alias="24/15-full-screen.png">resources/icons/toolbar/24/15-full-screen.png</file>
         <file alias="24/16-dark-theme.png">resources/icons/toolbar/24/16-dark-theme.png</file>
         <file alias="24/17-help.png">resources/icons/toolbar/24/17-help.png</file>
+        <file alias="24/18-reset.png">resources/icons/toolbar/24/18-reset.png</file>
         <file alias="32/01-run.png">resources/icons/toolbar/32/01-run.png</file>
         <file alias="32/02-pause.png">resources/icons/toolbar/32/02-pause.png</file>
         <file alias="32/03-single-step.png">resources/icons/toolbar/32/03-single-step.png</file>
@@ -49,6 +50,7 @@
         <file alias="32/15-full-screen.png">resources/icons/toolbar/32/15-full-screen.png</file>
         <file alias="32/16-dark-theme.png">resources/icons/toolbar/32/16-dark-theme.png</file>
         <file alias="32/17-help.png">resources/icons/toolbar/32/17-help.png</file>
+        <file alias="32/18-reset.png">resources/icons/toolbar/32/18-reset.png</file>
         <file alias="48/01-run.png">resources/icons/toolbar/48/01-run.png</file>
         <file alias="48/02-pause.png">resources/icons/toolbar/48/02-pause.png</file>
         <file alias="48/03-single-step.png">resources/icons/toolbar/48/03-single-step.png</file>
@@ -66,6 +68,7 @@
         <file alias="48/15-full-screen.png">resources/icons/toolbar/48/15-full-screen.png</file>
         <file alias="48/16-dark-theme.png">resources/icons/toolbar/48/16-dark-theme.png</file>
         <file alias="48/17-help.png">resources/icons/toolbar/48/17-help.png</file>
+        <file alias="48/18-reset.png">resources/icons/toolbar/48/18-reset.png</file>
         <file alias="64/01-run.png">resources/icons/toolbar/64/01-run.png</file>
         <file alias="64/02-pause.png">resources/icons/toolbar/64/02-pause.png</file>
         <file alias="64/03-single-step.png">resources/icons/toolbar/64/03-single-step.png</file>
@@ -83,6 +86,7 @@
         <file alias="64/15-full-screen.png">resources/icons/toolbar/64/15-full-screen.png</file>
         <file alias="64/16-dark-theme.png">resources/icons/toolbar/64/16-dark-theme.png</file>
         <file alias="64/17-help.png">resources/icons/toolbar/64/17-help.png</file>
+        <file alias="64/18-reset.png">resources/icons/toolbar/64/18-reset.png</file>
         <file alias="128/01-run.png">resources/icons/toolbar/128/01-run.png</file>
         <file alias="128/02-pause.png">resources/icons/toolbar/128/02-pause.png</file>
         <file alias="128/03-single-step.png">resources/icons/toolbar/128/03-single-step.png</file>
@@ -100,6 +104,7 @@
         <file alias="128/15-full-screen.png">resources/icons/toolbar/128/15-full-screen.png</file>
         <file alias="128/16-dark-theme.png">resources/icons/toolbar/128/16-dark-theme.png</file>
         <file alias="128/17-help.png">resources/icons/toolbar/128/17-help.png</file>
+        <file alias="128/18-reset.png">resources/icons/toolbar/128/18-reset.png</file>
         <file alias="256/01-run.png">resources/icons/toolbar/256/01-run.png</file>
         <file alias="256/02-pause.png">resources/icons/toolbar/256/02-pause.png</file>
         <file alias="256/03-single-step.png">resources/icons/toolbar/256/03-single-step.png</file>
@@ -117,6 +122,7 @@
         <file alias="256/15-full-screen.png">resources/icons/toolbar/256/15-full-screen.png</file>
         <file alias="256/16-dark-theme.png">resources/icons/toolbar/256/16-dark-theme.png</file>
         <file alias="256/17-help.png">resources/icons/toolbar/256/17-help.png</file>
+        <file alias="256/18-reset.png">resources/icons/toolbar/256/18-reset.png</file>
     </qresource>
     <qresource prefix="/icons/ui">
         <file alias="captura.svg">resources/icons/ui/captura.svg</file>

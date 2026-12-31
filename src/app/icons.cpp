@@ -52,6 +52,7 @@ const char* bitmapName(IconId id)
     case IconId::FullScreen: return "15-full-screen";
     case IconId::Theme: return "16-dark-theme";
     case IconId::Help: return "17-help";
+    case IconId::Reset: return "18-reset";
     default: return nullptr;
     }
 }
@@ -61,7 +62,6 @@ const char* bitmapName(IconId id)
 const char* uiSvgName(IconId id)
 {
     switch (id) {
-    case IconId::Reset: return "reiniciar";
     case IconId::UiDisc: return "disco";
     case IconId::UiTape: return "cinta";
     case IconId::UiCartridge: return "cartucho";
