@@ -43,6 +43,7 @@
 #include "emulator.h"
 #include "hostkeys.h"
 #include "icons.h"
+#include "macswitch.h"
 
 #include "core/disasm.h"
 
@@ -767,7 +768,7 @@ DebuggerDialog::DebuggerDialog(Emulator* emulator, QWidget* parent)
     anyView_ = new QRadioButton(tr("Any"));
     anyView_->setObjectName("rbAny");
     auto* memoryLayout = new QVBoxLayout(memoryBox);
-    memoryLayout->setSpacing(1);
+    memoryLayout->setSpacing(8);
     memoryLayout->addWidget(readView_);
     memoryLayout->addWidget(writeViewButton_);
     memoryLayout->addWidget(anyView_);
@@ -886,6 +887,8 @@ DebuggerDialog::DebuggerDialog(Emulator* emulator, QWidget* parent)
         made->setToolTip(hint);
         made->setAutoRaise(true);
         made->setFocusPolicy(Qt::NoFocus);
+        made->setIconSize(QSize(22, 22));
+        made->setFixedSize(34, 34);
         return made;
     };
     auto* load = button(IconId::LoadData, "bLoad", tr("Load Data"));
@@ -905,13 +908,16 @@ DebuggerDialog::DebuggerDialog(Emulator* emulator, QWidget* parent)
     connect(graphics, &QToolButton::clicked, this, &DebuggerDialog::graphicsRequested);
     connect(search, &QToolButton::clicked, this, &DebuggerDialog::showFind);
 
-    followPc_ = new QCheckBox(tr("Follow PC"));
+    followPc_ = new MacSwitch(tr("Follow PC"));
+    static_cast<MacSwitch*>(followPc_)->setRow(false);
     followPc_->setObjectName("ckFollowPC");
     followPc_->setChecked(true);
-    hideOnRun_ = new QCheckBox(tr("Hide On Run"));
+    hideOnRun_ = new MacSwitch(tr("Hide On Run"));
+    static_cast<MacSwitch*>(hideOnRun_)->setRow(false);
     hideOnRun_->setObjectName("ckHideOnRun");
     hideOnRun_->setToolTip(tr("The window goes away while the machine runs, and comes back when it stops"));
-    realTime_ = new QCheckBox(tr("Real Time"));
+    realTime_ = new MacSwitch(tr("Real Time"));
+    static_cast<MacSwitch*>(realTime_)->setRow(false);
     realTime_->setObjectName("ckRealTime");
     realTime_->setToolTip(tr("Follows the machine as it runs: registers, stack and memory, twenty times a second"));
     realTimer_ = new QTimer(this);
@@ -931,41 +937,54 @@ DebuggerDialog::DebuggerDialog(Emulator* emulator, QWidget* parent)
         emit boxesChanged();
     });
     connect(hideOnRun_, &QCheckBox::toggled, this, &DebuggerDialog::boxesChanged);
-    breakpointsOn_ = new QCheckBox(tr("Breakpoints"));
+    breakpointsOn_ = new MacSwitch(tr("Breakpoints"));
+    static_cast<MacSwitch*>(breakpointsOn_)->setRow(false);
     breakpointsOn_->setObjectName("ckBreakpoints");
     breakpointsOn_->setChecked(emulator_->breakpointsEnabled());
-    breakInstructions_ = new QCheckBox(tr("Break Instructions"));
+    breakInstructions_ = new MacSwitch(tr("Break Instructions"));
+    static_cast<MacSwitch*>(breakInstructions_)->setRow(false);
     breakInstructions_->setObjectName("ckBreakInstr");
     breakInstructions_->setChecked(emulator_->breakInstructions());
     connect(breakpointsOn_, &QCheckBox::toggled, this, [this](bool on) { emulator_->setBreakpointsEnabled(on); });
     connect(breakInstructions_, &QCheckBox::toggled, this, [this](bool on) { emulator_->setBreakInstructions(on); });
 
-    // As in WinAPE: the selection of memory with the file buttons beside
-    // it, and under them the switches and the windows' buttons.
+    // The selection of memory with the file buttons beside it; under them
+    // the switches, and the windows' buttons on a line of their own.
     auto* selection = new QGridLayout;
-    selection->setSpacing(4);
+    selection->setHorizontalSpacing(10);
+    selection->setVerticalSpacing(8);
     selection->addWidget(memoryBox, 0, 0, 2, 1);
     selection->addWidget(romBox_, 0, 1);
     selection->addWidget(ramBox_, 0, 2);
     selection->addWidget(secondaryBox_, 1, 1, 1, 2);
     selection->addWidget(dandanatorBox_, 2, 0, 1, 3);
     auto* files = new QVBoxLayout;
-    files->setSpacing(0);
+    files->setSpacing(6);
     for (QToolButton* made : {load, save, goTo})
         files->addWidget(made);
     files->addStretch(1);
     selection->addLayout(files, 0, 3, 2, 1);
     selection->setColumnStretch(1, 1);
+    auto* rule = new QFrame;
+    rule->setObjectName("DebuggerRule");
+    rule->setFrameShape(QFrame::HLine);
+    rule->setFrameShadow(QFrame::Plain);
     auto* switches = new QHBoxLayout;
+    switches->setSpacing(18);
     for (QCheckBox* box : {followPc_, hideOnRun_, realTime_, breakpointsOn_, breakInstructions_})
         switches->addWidget(box);
-    for (QToolButton* made : {breakpoints, dataAreas, timers, graphics, search})
-        switches->addWidget(made);
     switches->addStretch(1);
+    auto* tools = new QHBoxLayout;
+    tools->setSpacing(6);
+    tools->addStretch(1);
+    for (QToolButton* made : {breakpoints, dataAreas, timers, graphics, search})
+        tools->addWidget(made);
     auto* options = new QVBoxLayout;
-    options->setSpacing(2);
+    options->setSpacing(10);
     options->addLayout(selection);
+    options->addWidget(rule);
     options->addLayout(switches);
+    options->addLayout(tools);
 
     auto* panes = new QVBoxLayout;
     panes->addWidget(disassembly_, 2);
@@ -974,9 +993,12 @@ DebuggerDialog::DebuggerDialog(Emulator* emulator, QWidget* parent)
     top->addLayout(panes, 1);
     top->addLayout(right);
     auto* layout = new QVBoxLayout(this);
+    layout->setContentsMargins(14, 12, 14, 12);
+    layout->setSpacing(10);
     layout->addLayout(top, 1);
     layout->addLayout(options);
-    resize(800, 620);
+    setMinimumSize(980, 720);
+    resize(1180, 860);
 
     connect(disassembly_, &DisassemblyView::breakpointToggled, this, &DebuggerDialog::toggleBreakpoint);
     // The program's symbols, as the assembler and the symbol files give

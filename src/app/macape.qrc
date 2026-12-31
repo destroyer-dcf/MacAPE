@@ -125,14 +125,22 @@
         <file alias="256/18-reset.png">resources/icons/toolbar/256/18-reset.png</file>
     </qresource>
     <qresource prefix="/icons/ui">
+        <file alias="abrir.svg">resources/icons/ui/abrir.svg</file>
+        <file alias="buscar.svg">resources/icons/ui/buscar.svg</file>
         <file alias="captura.svg">resources/icons/ui/captura.svg</file>
         <file alias="cargar-estado.svg">resources/icons/ui/cargar-estado.svg</file>
         <file alias="cartucho.svg">resources/icons/ui/cartucho.svg</file>
         <file alias="cinta.svg">resources/icons/ui/cinta.svg</file>
         <file alias="cpc-plus.svg">resources/icons/ui/cpc-plus.svg</file>
         <file alias="cpc.svg">resources/icons/ui/cpc.svg</file>
+        <file alias="depurador.svg">resources/icons/ui/depurador.svg</file>
         <file alias="disco.svg">resources/icons/ui/disco.svg</file>
         <file alias="ejecutar.svg">resources/icons/ui/ejecutar.svg</file>
+        <file alias="guardar-estado.svg">resources/icons/ui/guardar-estado.svg</file>
+        <file alias="memoria.svg">resources/icons/ui/memoria.svg</file>
+        <file alias="paleta.svg">resources/icons/ui/paleta.svg</file>
         <file alias="reiniciar.svg">resources/icons/ui/reiniciar.svg</file>
+        <file alias="terminal.svg">resources/icons/ui/terminal.svg</file>
+        <file alias="velocidad.svg">resources/icons/ui/velocidad.svg</file>
     </qresource>
 </RCC>

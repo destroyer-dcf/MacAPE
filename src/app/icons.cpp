@@ -70,6 +70,15 @@ const char* uiSvgName(IconId id)
     case IconId::UiSnapshot: return "cargar-estado";
     case IconId::UiSession: return "ejecutar";
     case IconId::UiPhoto: return "captura";
+    // The debugger's buttons, in the same line style as the Library's.
+    case IconId::LoadData: return "abrir";
+    case IconId::SaveData: return "guardar-estado";
+    case IconId::GoTo: return "terminal";
+    case IconId::Find: return "buscar";
+    case IconId::Breakpoints: return "depurador";
+    case IconId::DataAreas: return "memoria";
+    case IconId::Timers: return "velocidad";
+    case IconId::Graphics: return "paleta";
     default: return nullptr;
     }
 }
