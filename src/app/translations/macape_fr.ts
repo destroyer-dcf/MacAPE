@@ -335,6 +335,10 @@
         <translation>Propriétés du &amp;point d&apos;arrêt...</translation>
     </message>
     <message>
+        <source>Line %1, Column %2</source>
+        <translation>Ligne %1, Colonne %2</translation>
+    </message>
+    <message>
         <source>Modified</source>
         <translation>Modifié</translation>
     </message>

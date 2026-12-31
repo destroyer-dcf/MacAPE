@@ -36,6 +36,7 @@
 #include <QSet>
 #include <QSplitter>
 #include <QStackedWidget>
+#include <QStatusBar>
 #include <QSyntaxHighlighter>
 #include <QTabBar>
 #include <QTextBlock>
@@ -489,6 +490,12 @@ AssemblerDialog::AssemblerDialog(Emulator* emulator, QWidget* parent)
     auto* bar = new QMenuBar;
     layout->setMenuBar(bar);
 
+    tabs_ = new QTabBar;
+    tabs_->setObjectName("TabSet");
+    tabs_->setDocumentMode(true);
+    tabs_->setExpanding(false);
+    layout->addWidget(tabs_);
+
     stack_ = new QStackedWidget;
     errors_ = new QListWidget;
     errors_->setObjectName("lbErrors");
@@ -499,25 +506,22 @@ AssemblerDialog::AssemblerDialog(Emulator* emulator, QWidget* parent)
     splitter->setSizes({400, 48});
     layout->addWidget(splitter, 1);
 
-    tabs_ = new QTabBar;
-    tabs_->setObjectName("TabSet");
-    tabs_->setShape(QTabBar::RoundedSouth);
-    tabs_->setExpanding(false);
-    layout->addWidget(tabs_);
-
-    auto* statusRow = new QHBoxLayout;
-    statusRow->setContentsMargins(4, 2, 4, 2);
+    auto* footer = new QStatusBar(this);
+    footer->setObjectName("assemblerFooter");
+    footer->setSizeGripEnabled(false);
+    QFont footerFont = font();
+    if (footerFont.pointSizeF() > 0)
+        footerFont.setPointSizeF(footerFont.pointSizeF() * 0.9);
     position_ = new QLabel;
     position_->setObjectName("lPos");
-    position_->setMinimumWidth(90);
-    position_->setAlignment(Qt::AlignCenter);
-    position_->setFrameStyle(QFrame::Panel | QFrame::Sunken);
+    position_->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
+    position_->setFont(footerFont);
     status_ = new QLabel;
     status_->setObjectName("lStatus");
-    status_->setFrameStyle(QFrame::Panel | QFrame::Sunken);
-    statusRow->addWidget(position_);
-    statusRow->addWidget(status_, 1);
-    layout->addLayout(statusRow);
+    status_->setFont(footerFont);
+    footer->addWidget(status_, 1);
+    footer->addPermanentWidget(position_);
+    layout->addWidget(footer);
     resize(640, 520);
 
     buildMenus(bar);
@@ -722,7 +726,7 @@ void AssemblerDialog::updateTab(int index)
 void AssemblerDialog::updateStatus()
 {
     const CodeEditor* current = editor();
-    position_->setText(current ? QString("%1 : %2").arg(current->line()).arg(current->column()) : QString());
+    position_->setText(current ? tr("Line %1, Column %2").arg(current->line()).arg(current->column()) : QString());
     status_->setText(current && current->document()->isModified() ? tr("Modified") : QString());
 }
 

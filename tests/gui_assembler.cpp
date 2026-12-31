@@ -188,7 +188,7 @@ int main(int argc, char* argv[])
     CHECK_EQ(assembler->fileCount(), 1);
     CHECK(assembler->tabText(0) == "Untitled");
     auto* position = assembler->findChild<QLabel*>("lPos");
-    CHECK(position && position->text() == "1 : 1");
+    CHECK(position && position->text() == "Line 1, Column 1");
     QAction* assembleAction = actionNamed(*assembler, "Assemble", 1);  // after the menu itself
     QAction* runAction = actionNamed(*assembler, "Run");
     CHECK(assembleAction && assembleAction->shortcut() == QKeySequence(Qt::CTRL | Qt::Key_F9));
@@ -224,7 +224,7 @@ int main(int argc, char* argv[])
     CHECK(assembler->errorTexts() == QStringList{"Untitled: Line 2 - Bad Expression"});
     CHECK_EQ(editor->errorLine(), 2);
     editor->gotoLine(3);
-    CHECK(position && position->text() == "3 : 1");
+    CHECK(position && position->text() == "Line 3, Column 1");
     assembler->gotoError(0);
     CHECK_EQ(editor->line(), 2);
     CHECK_EQ(peek(0x8000), 0);  // nothing reaches the machine

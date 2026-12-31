@@ -335,6 +335,10 @@
         <translation>&amp;Propiedades del punto de interrupción...</translation>
     </message>
     <message>
+        <source>Line %1, Column %2</source>
+        <translation>Línea %1, Columna %2</translation>
+    </message>
+    <message>
         <source>Modified</source>
         <translation>Modificado</translation>
     </message>
