@@ -3704,12 +3704,36 @@ Enregistrer les modifications dans %2 ?</translation>
         <translation>Image de disquette à mettre dans le lecteur A:.</translation>
     </message>
     <message>
-        <source>%1
+        <source>MacAPE needs the Amstrad CPC ROM images to start.
 
-Put the ROM images in the roms folder beside MacAPE, the machines&apos; own in roms/system, or set the TUXAPE_ROM_DIR environment variable to the folder holding them.</source>
-        <translation>%1
+Choose the folder that holds them: roms/ or roms/system/ inside it.</source>
+        <translation>MacAPE a besoin des images ROM de l&apos;Amstrad CPC pour démarrer.
 
-Mettez les images de ROM dans le dossier roms à côté de MacAPE, celles des machines dans roms/system, ou donnez à la variable d&apos;environnement TUXAPE_ROM_DIR le dossier qui les contient.</translation>
+Choisissez le dossier qui les contient : roms/ ou roms/system/ à l&apos;intérieur.</translation>
+    </message>
+    <message>
+        <source>Choose Folder...</source>
+        <translation>Choisir un dossier...</translation>
+    </message>
+    <message>
+        <source>Quit</source>
+        <translation>Quitter</translation>
+    </message>
+    <message>
+        <source>Select the ROM folder</source>
+        <translation>Sélectionner le dossier des ROMs</translation>
+    </message>
+    <message>
+        <source>Cannot save the settings to %1.</source>
+        <translation>Impossible d&apos;enregistrer les réglages dans %1.</translation>
+    </message>
+    <message>
+        <source>%1.
+
+That folder does not have all the ROM images MacAPE needs: OS6128.ROM, BASIC1-1.ROM and AMSDOS.ROM. Choose another folder, or Quit.</source>
+        <translation>%1.
+
+Ce dossier n&apos;a pas toutes les images ROM dont MacAPE a besoin : OS6128.ROM, BASIC1-1.ROM et AMSDOS.ROM. Choisissez un autre dossier, ou Quitter.</translation>
     </message>
     <message>
         <source>%1
@@ -4790,6 +4814,18 @@ Choisissez d&apos;autres images de ROM dans Réglages &gt; Mémoire.</translatio
     <message>
         <source>The picture as an Amstrad GT65 green monitor shows it: fine scan lines, the glow of bright areas, the green of its phosphor and the little it keeps of each picture, and the curve of the glass. Needs a graphics card; best in full screen.</source>
         <translation>L&apos;image telle qu&apos;un moniteur vert Amstrad GT65 la montre : lignes de balayage fines, halo des zones claires, vert de son phosphore et le peu qu&apos;il garde de chaque image, courbure du verre. Il faut une carte graphique ; c&apos;est en plein écran que c&apos;est le mieux.</translation>
+    </message>
+    <message>
+        <source>Change...</source>
+        <translation>Changer...</translation>
+    </message>
+    <message>
+        <source>ROM folder:</source>
+        <translation>Dossier des ROMs :</translation>
+    </message>
+    <message>
+        <source>Select the ROM folder</source>
+        <translation>Sélectionner le dossier des ROMs</translation>
     </message>
     <message>
         <source>MacAPE profiles (*.tpf);;All files (*)</source>

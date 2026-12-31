@@ -3704,12 +3704,36 @@ Save the changes to %2?</source>
         <translation>Imagen de disco que poner en la unidad A:.</translation>
     </message>
     <message>
-        <source>%1
+        <source>MacAPE needs the Amstrad CPC ROM images to start.
 
-Put the ROM images in the roms folder beside MacAPE, the machines&apos; own in roms/system, or set the TUXAPE_ROM_DIR environment variable to the folder holding them.</source>
-        <translation>%1
+Choose the folder that holds them: roms/ or roms/system/ inside it.</source>
+        <translation>MacAPE necesita las imágenes ROM del Amstrad CPC para arrancar.
 
-Pon las imágenes ROM en la carpeta roms junto a MacAPE, las propias de las máquinas en roms/system, o define la variable de entorno TUXAPE_ROM_DIR como la carpeta que las contiene.</translation>
+Elige la carpeta que las contiene: roms/ o roms/system/ dentro de ella.</translation>
+    </message>
+    <message>
+        <source>Choose Folder...</source>
+        <translation>Elegir carpeta...</translation>
+    </message>
+    <message>
+        <source>Quit</source>
+        <translation>Salir</translation>
+    </message>
+    <message>
+        <source>Select the ROM folder</source>
+        <translation>Seleccionar la carpeta de ROMs</translation>
+    </message>
+    <message>
+        <source>Cannot save the settings to %1.</source>
+        <translation>No se puede guardar la configuración en %1.</translation>
+    </message>
+    <message>
+        <source>%1.
+
+That folder does not have all the ROM images MacAPE needs: OS6128.ROM, BASIC1-1.ROM and AMSDOS.ROM. Choose another folder, or Quit.</source>
+        <translation>%1.
+
+Esa carpeta no tiene todas las imágenes ROM que MacAPE necesita: OS6128.ROM, BASIC1-1.ROM y AMSDOS.ROM. Elige otra carpeta o Salir.</translation>
     </message>
     <message>
         <source>%1
@@ -4652,6 +4676,14 @@ Elige otras imágenes ROM en Ajustes &gt; Memoria.</translation>
         <translation>ROM</translation>
     </message>
     <message>
+        <source>Change...</source>
+        <translation>Cambiar...</translation>
+    </message>
+    <message>
+        <source>ROM folder:</source>
+        <translation>Carpeta de ROMs:</translation>
+    </message>
+    <message>
         <source>Enable 32 ROMs</source>
         <translation>Activar 32 ROM</translation>
     </message>
@@ -4698,6 +4730,10 @@ Elige otras imágenes ROM en Ajustes &gt; Memoria.</translation>
     <message>
         <source>(Empty - Same as Upper 0)</source>
         <translation>(Vacío - igual que Superior 0)</translation>
+    </message>
+    <message>
+        <source>Select the ROM folder</source>
+        <translation>Seleccionar la carpeta de ROMs</translation>
     </message>
     <message>
         <source>ROM files (*.rom *.ROM);;All files (*)</source>

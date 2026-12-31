@@ -951,8 +951,8 @@ void testRomFile(const QString& folder)
     // starts; then where a file was last taken.
     const QString own = folder + "/own";
     CHECK(QDir().mkpath(own + "/drawing"));
-    const QByteArray ownBefore = qgetenv("TUXAPE_USER_ROM_DIR");
-    qputenv("TUXAPE_USER_ROM_DIR", own.toLocal8Bit());
+    const QByteArray ownBefore = qgetenv("MACAPE_USER_ROM_DIR");
+    qputenv("MACAPE_USER_ROM_DIR", own.toLocal8Bit());
 
     SetupDialog dialog{Settings()};
     dialog.showPage(SetupDialog::Memory);
@@ -1023,9 +1023,9 @@ void testRomFile(const QString& folder)
     CHECK(dialog.rom(3) == file);
 
     if (ownBefore.isNull())
-        qunsetenv("TUXAPE_USER_ROM_DIR");
+        qunsetenv("MACAPE_USER_ROM_DIR");
     else
-        qputenv("TUXAPE_USER_ROM_DIR", ownBefore);
+        qputenv("MACAPE_USER_ROM_DIR", ownBefore);
 }
 
 // The Dandanator's frame on the Expansions page: its cartridge's file and
@@ -1668,11 +1668,13 @@ void testInputPage(const QString& folder, const QString& picture)
     joystick->setChecked(false);
     Settings result = dialog.settings();
     CHECK(!result.joystick);
+    result.romFolder = QDir(folder).filePath("roms");
     CHECK(result.save());
     tuxape::IniFile ini;
     CHECK(ini.load(Settings::file().toStdString()));
     CHECK(ini.get("Configuration", "Joystick Enabled") == "false");
     CHECK(QString::fromStdString(ini.get("Configuration", "Keyboard File")) == path);
+    CHECK(QString::fromStdString(ini.get("ROMS", "Folder")) == result.romFolder);
     Settings again;
     again.load();
     CHECK(again == result);

@@ -13,25 +13,25 @@ namespace tuxape {
 
 std::filesystem::path defaultRomDir()
 {
-    if (const char* dir = std::getenv("TUXAPE_ROM_DIR"); dir && *dir)
+    if (const char* dir = std::getenv("MACAPE_ROM_DIR"); dir && *dir)
         return dir;
     return TUXAPE_DEV_ROM_DIR;
 }
 
 std::filesystem::path userRomDir()
 {
-    if (const char* dir = std::getenv("TUXAPE_USER_ROM_DIR"); dir && *dir)
+    if (const char* dir = std::getenv("MACAPE_USER_ROM_DIR"); dir && *dir)
         return dir;
     return TUXAPE_DEV_USER_ROM_DIR;
 }
 
 std::filesystem::path defaultProfileDir()
 {
-    if (const char* dir = std::getenv("TUXAPE_PROFILE_DIR"); dir && *dir)
+    if (const char* dir = std::getenv("MACAPE_PROFILE_DIR"); dir && *dir)
         return dir;
     // A ROM folder given: the profiles beside it, in profile/, or in
     // WinAPE's Profile/ if that is what is there.
-    if (const char* dir = std::getenv("TUXAPE_ROM_DIR"); dir && *dir) {
+    if (const char* dir = std::getenv("MACAPE_ROM_DIR"); dir && *dir) {
         const std::filesystem::path parent = std::filesystem::path(dir).parent_path();
         std::error_code ignored;
         return std::filesystem::is_directory(parent / "profile", ignored) || !std::filesystem::is_directory(parent / "Profile", ignored)

@@ -97,8 +97,8 @@ void testOneRomFolder()
         std::filesystem::create_directories((roms / file).parent_path());
         CHECK(writeFile(roms / file, image));
     }
-    const std::string kept = std::getenv("TUXAPE_USER_ROM_DIR") ? std::getenv("TUXAPE_USER_ROM_DIR") : "";
-    setVariable("TUXAPE_USER_ROM_DIR", roms.string());
+    const std::string kept = std::getenv("MACAPE_USER_ROM_DIR") ? std::getenv("MACAPE_USER_ROM_DIR") : "";
+    setVariable("MACAPE_USER_ROM_DIR", roms.string());
 
     CHECK(findRom("OS6128", roms) == roms / "system/OS6128.ROM");
     CHECK(findRom("basic1-1", roms) == roms / "system/BASIC1-1.ROM");
@@ -113,7 +113,7 @@ void testOneRomFolder()
     const std::vector<std::string> names = romNames(roms);
     CHECK(names.size() == 4 && std::find(names.begin(), names.end(), "PARADOS_1-2+") != names.end());
 
-    setVariable("TUXAPE_USER_ROM_DIR", kept);
+    setVariable("MACAPE_USER_ROM_DIR", kept);
     std::filesystem::remove_all(roms);
 }
 

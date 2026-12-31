@@ -12,6 +12,7 @@
 #include <QDir>
 #include <QDirIterator>
 #include <QDragEnterEvent>
+#include <QFile>
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QFrame>
@@ -1581,13 +1582,20 @@ void MainWindow::showAssembler()
 
 void MainWindow::applySettings(const Settings& settings)
 {
+    const bool romFolderChanged = settings.romFolder != settings_.romFolder;
     settings_ = settings;
+    if (romFolderChanged) {
+        if (settings.romFolder.isEmpty())
+            qunsetenv("MACAPE_ROM_DIR");
+        else
+            qputenv("MACAPE_ROM_DIR", QFile::encodeName(settings.romFolder));
+    }
     // RAM and ROMs change under the running machine, as in WinAPE: it is
     // for the user to reset it (CTRL+F9) when the firmware has to notice.
     // A cartridge put in, changed or taken out starts the machine afresh:
     // nothing that was running could go on.
     const tuxape::MachineConfig before = emulator_->machine();
-    if (settings.machine != before) {
+    if (settings.machine != before || romFolderChanged) {
         const bool otherCartridge = settings.machine.isPlus() != before.isPlus()
                                     || (before.isPlus() && settings.machine.cartridge != before.cartridge);
         const QString error = emulator_->setupMachine(settings.machine, otherCartridge);
@@ -1694,6 +1702,7 @@ void MainWindow::showSetup(int page)
     SetupDialog dialog(settings_, this);
     dialog.setPreview(emulator_->frame());
     const tuxape::KeyMap keysBefore = emulator_->keyMap();
+    const QByteArray romDirBefore = qgetenv("MACAPE_ROM_DIR");
     dialog.setKeyMap(keysBefore);
     dialog.setPlugins(plugins_);
     dialog.showPage(static_cast<SetupDialog::Page>(page));
@@ -1713,6 +1722,10 @@ void MainWindow::showSetup(int page)
     if (accepted)
         applySettings(dialog.settings());
     else {
+        if (romDirBefore.isEmpty())
+            qunsetenv("MACAPE_ROM_DIR");
+        else
+            qputenv("MACAPE_ROM_DIR", romDirBefore);
         screen_->setCrtShader(settings_.crtShader, settings_.monitorType, settings_.crtLook);
         emulator_->setWholeRaster(settings_.wholeRaster && !settings_.crtShader);
     }

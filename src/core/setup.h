@@ -93,17 +93,17 @@ CpcModel modelOf(const MachineConfig& config);
 // The keyboard a model has: the Plus machines have the 6128's.
 KeyboardModel keyboardModel(CpcModel model);
 
-// Folder holding the ROM images: $TUXAPE_ROM_DIR if set, otherwise the
+// Folder holding the ROM images: $MACAPE_ROM_DIR if set, otherwise the
 // "roms" folder next to the sources, the machines' own in roms/system/.
 std::filesystem::path defaultRomDir();
 // The user's own ROM folder, with folders of its own inside it, where a
-// ROM not found in the first is looked for by its name: $TUXAPE_USER_ROM_DIR
+// ROM not found in the first is looked for by its name: $MACAPE_USER_ROM_DIR
 // if set, otherwise the "roms" folder next to the sources. The two may be
 // the same: dist/ has only roms/.
 std::filesystem::path userRomDir();
 // Folder holding the profiles (TuxAPE's .tpf, and WinAPE's .wpf it reads):
-// $TUXAPE_PROFILE_DIR if set; otherwise the "profile" folder beside the ROM
-// folder that $TUXAPE_ROM_DIR gives (WinAPE's "Profile" if that is what is
+// $MACAPE_PROFILE_DIR if set; otherwise the "profile" folder beside the ROM
+// folder that $MACAPE_ROM_DIR gives (WinAPE's "Profile" if that is what is
 // there); otherwise the "profile" folder next to the sources, TuxAPE's own.
 std::filesystem::path defaultProfileDir();
 

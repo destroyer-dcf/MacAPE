@@ -31,6 +31,7 @@ struct Settings {
     int displayEveryFrames = 50;  // ...this many (1 to 50)
     // RAM and ROMs: a CPC6128 until the user says otherwise.
     tuxape::MachineConfig machine = tuxape::stockMachine(tuxape::CpcModel::Cpc6128);
+    QString romFolder;              // where the ROM images are, chosen by the user; empty: default folders
 
     // The Display page. The defaults are WinAPE's.
     int monitorType = 0;        // 0 colour, 1 green, 2 greyscale

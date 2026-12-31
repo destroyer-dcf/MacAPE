@@ -2003,6 +2003,16 @@ QWidget* SetupDialog::createMemoryPage()
 
     // ---- ROMs ----
     auto* romsBox = new QGroupBox(tr("ROMs"));
+    romFolderEdit_ = new QLineEdit;
+    romFolderEdit_->setObjectName("edRomFolder");
+    romFolderEdit_->setReadOnly(true);
+    auto* romFolderButton = new QPushButton(tr("Change..."));
+    romFolderButton->setObjectName("bRomFolder");
+    connect(romFolderButton, &QPushButton::clicked, this, &SetupDialog::chooseRomFolder);
+    auto* romFolderRow = new QHBoxLayout;
+    romFolderRow->addWidget(new QLabel(tr("ROM folder:")));
+    romFolderRow->addWidget(romFolderEdit_, 1);
+    romFolderRow->addWidget(romFolderButton);
     roms_ = new QTableWidget(0, 2);
     roms_->setObjectName("ogROMs");
     roms_->horizontalHeader()->hide();
@@ -2034,6 +2044,7 @@ QWidget* SetupDialog::createMemoryPage()
     romsNote_->setWordWrap(true);
     romsNote_->setVisible(false);
     auto* romsLayout = new QVBoxLayout(romsBox);
+    romsLayout->addLayout(romFolderRow);
     romsLayout->addWidget(roms_, 1);
     romsLayout->addWidget(romsNote_);
     romsLayout->addLayout(romChecks);
@@ -2154,6 +2165,34 @@ void SetupDialog::setRom(int row, const QString& name)
         roms_->viewport()->update();
 }
 
+void SetupDialog::updateRomFolderText()
+{
+    if (!romFolderEdit_)
+        return;
+    const QString folder = !opened_.romFolder.isEmpty()
+                               ? opened_.romFolder
+                               : QString::fromStdString(tuxape::defaultRomDir().string());
+    const QString shown = QDir::toNativeSeparators(folder);
+    romFolderEdit_->setText(shown);
+    romFolderEdit_->setToolTip(shown);
+}
+
+void SetupDialog::chooseRomFolder()
+{
+    const QString start = !opened_.romFolder.isEmpty() && QFileInfo(opened_.romFolder).isDir()
+                              ? opened_.romFolder
+                              : QDir::cleanPath(QString::fromStdString(tuxape::defaultRomDir().string()));
+    const QString folder = QFileDialog::getExistingDirectory(this, tr("Select the ROM folder"), start,
+                                                             QFileDialog::ShowDirsOnly);
+    if (folder.isEmpty())
+        return;
+    opened_.romFolder = folder;
+    qputenv("MACAPE_ROM_DIR", QFile::encodeName(folder));
+    updateRomFolderText();
+    if (roms_)
+        roms_->viewport()->update();
+}
+
 void SetupDialog::chooseRom(int row)
 {
     // The user's own ROM folder, if there is one, is where the file is
@@ -2183,6 +2222,7 @@ void SetupDialog::updateTiming()
 
 void SetupDialog::setSettings(const Settings& settings)
 {
+    updateRomFolderText();
     monitor_[settings.monitorType]->setChecked(true);
     verticalHold_->setValue(settings.verticalHold);
     verticalHoldLabel_->setText(QString::number(settings.verticalHold));

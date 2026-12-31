@@ -28,6 +28,6 @@ inline QString useTestProfiles(const QString& folder)
                       "[Configuration]\nCRTC Type=3\nEnable Plus=true\nPlus PPI=true\nExtended RAM=0\nSilicon Disc=false\n");
     write("6128 Plus", "[ROMS]\nCartridge=CPC_PLUS.CPR\nLower=\nUpper(0)=\nUpper(7)=\nCartridge Enabled=true\n"
                        "[Configuration]\nCRTC Type=3\nEnable Plus=true\nPlus PPI=true\nExtended RAM=1\nSilicon Disc=false\n");
-    qputenv("TUXAPE_PROFILE_DIR", QFile::encodeName(profiles));
+    qputenv("MACAPE_PROFILE_DIR", QFile::encodeName(profiles));
     return profiles;
 }

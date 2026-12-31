@@ -29,7 +29,7 @@ int main(int argc, char* argv[])
     QTemporaryDir folder;
     Settings::setFile(folder.filePath("TuxAPE.ini"));
     // The user's own ROMs are no part of this.
-    qputenv("TUXAPE_USER_ROM_DIR", folder.filePath("no roms").toLocal8Bit());
+    qputenv("MACAPE_USER_ROM_DIR", folder.filePath("no roms").toLocal8Bit());
 
     // A ROM of 8K that stays in a loop at its entry.
     const QString rom = folder.filePath("stopper.rom");

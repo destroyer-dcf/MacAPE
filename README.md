@@ -56,7 +56,7 @@ dépose dans `release/` un `.zip` et un `.dmg` contenant `MacAPE.app` avec Qt,
 SDL2 et SDL3 à l'intérieur, signés ad-hoc. Le job `macos-arm64` de
 `.github/workflows/build.yml` publie les mêmes fichiers en artefact. Les ROMs
 ne sont pas incluses : les placer dans
-`~/Library/Application Support/MacAPE/roms` (ou `TUXAPE_ROM_DIR`). Le paquet
+`~/Library/Application Support/MacAPE/roms` (ou `MACAPE_ROM_DIR`). Le paquet
 est signé ad-hoc par défaut : au téléchargement, Gatekeeper le bloque ;
 ouvrir avec clic droit ▸ Ouvrir, ou
 `xattr -dr com.apple.quarantine /Applications/MacAPE.app`.
@@ -85,7 +85,7 @@ paquet ad-hoc.
 
 TuxAPE ne contient aucune ROM. Il lit celles de WinAPE : placez le dossier
 `WinAPE20B2` de la distribution d'origine à la racine du dépôt, ou indiquez un
-autre dossier avec la variable d'environnement `TUXAPE_ROM_DIR`.
+autre dossier avec la variable d'environnement `MACAPE_ROM_DIR`.
 
 ## Langues
 

@@ -129,6 +129,8 @@ void Settings::read(const tuxape::IniFile& ini)
     machine.siliconDisc = ini.getBool(kConfiguration, "Silicon Disc", machine.siliconDisc);
     // A file that names the firmware ROM, even to say there is none, names
     // them all: a slot it leaves out is empty.
+    if (ini.has(kRoms, "Folder"))
+        romFolder = QString::fromStdString(ini.get(kRoms, "Folder"));
     if (ini.has(kRoms, "Lower")) {
         machine.lowerRom = ini.get(kRoms, "Lower");
         for (int slot = 0; slot < tuxape::Memory::kRomSlots; ++slot)
@@ -417,6 +419,7 @@ void Settings::write(tuxape::IniFile& ini, unsigned parts) const
     }
     // Not part of any profile: only the settings file itself has these.
     if (parts == AllParts) {
+        ini.set(kRoms, "Folder", romFolder.toStdString());
         ini.setInt(kDrives, "Gotek Drive", gotekDrive);
         ini.set(kDrives, "Gotek Key", gotekKey.toStdString());
         ini.setBool("Screenshots", "Half Size", screenshotHalfSize);

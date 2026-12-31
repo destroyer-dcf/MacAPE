@@ -2,9 +2,12 @@
 #include <QCommandLineParser>
 #include <QDir>
 #include <QFile>
+#include <QFileDialog>
+#include <QFileInfo>
 #include <QIcon>
 #include <QMessageBox>
 #include <QProcess>
+#include <QPushButton>
 #include <QTimer>
 
 #include <tuple>
@@ -75,10 +78,11 @@ int main(int argc, char* argv[])
     // Installed by the package, the ROMs and profiles it comes with are
     // read where it put them, the user's own ROMs in their TuxAPE folder.
     const QDir beside(programFolder()), own(userFolder());
+    const bool romFolderGiven = !qEnvironmentVariableIsEmpty("MACAPE_ROM_DIR");
     for (const auto& [variable, where, folders] :
-         {std::tuple{"TUXAPE_ROM_DIR", &beside, QStringList{"ROM", "roms"}},
-          std::tuple{"TUXAPE_USER_ROM_DIR", &own, QStringList{"roms"}},
-          std::tuple{"TUXAPE_PROFILE_DIR", &beside, QStringList{"profile", "Profile"}}})
+         {std::tuple{"MACAPE_ROM_DIR", &beside, QStringList{"ROM", "roms"}},
+          std::tuple{"MACAPE_USER_ROM_DIR", &own, QStringList{"roms"}},
+          std::tuple{"MACAPE_PROFILE_DIR", &beside, QStringList{"profile", "Profile"}}})
         for (const QString& folder : folders)
             if (qEnvironmentVariableIsEmpty(variable) && where->exists(folder))
                 qputenv(variable, QFile::encodeName(where->filePath(folder)));
@@ -93,6 +97,10 @@ int main(int argc, char* argv[])
         Emulator emulator;
         Settings settings;
         settings.load();
+        // A folder chosen in an earlier run is used, unless the environment
+        // says where the ROMs are.
+        if (!romFolderGiven && !settings.romFolder.isEmpty() && QFileInfo(settings.romFolder).isDir())
+            qputenv("MACAPE_ROM_DIR", QFile::encodeName(settings.romFolder));
         // The language of the windows, before any is made.
         if (!useLanguage(settings.language))
             settings.language = kSourceLanguage;
@@ -101,19 +109,44 @@ int main(int argc, char* argv[])
             applySystemTheme();
         else
             applyTheme(settings.darkTheme ? Theme::Dark : Theme::Light);
-        const QString error = emulator.setupMachine(settings.machine, true);
-        if (!error.isEmpty()) {
-            const QString message = error.left(1).toUpper() + error.mid(1) + ".";
-            if (settings.machine == tuxape::stockMachine(tuxape::CpcModel::Cpc6128)) {
-                QMessageBox::critical(nullptr, QApplication::applicationName(),
-                                      QObject::tr("%1\n\nPut the ROM images in the roms folder beside MacAPE, the "
-                                                  "machines' own in roms/system, or set the TUXAPE_ROM_DIR "
-                                                  "environment variable to the folder holding them.")
-                                          .arg(message));
-                return 1;
+        QString error = emulator.setupMachine(settings.machine, true);
+        if (!error.isEmpty() && settings.machine == tuxape::stockMachine(tuxape::CpcModel::Cpc6128)) {
+            // First start without ROMs: ask for the folder that holds them,
+            // and keep it in the settings for the next runs.
+            const QString title = QApplication::applicationDisplayName();
+            QString why = QObject::tr("MacAPE needs the Amstrad CPC ROM images to start.\n\n"
+                                       "Choose the folder that holds them: roms/ or roms/system/ inside it.");
+            for (;;) {
+                QMessageBox ask(QMessageBox::Information, title, why, QMessageBox::NoButton);
+                QAbstractButton* choose = ask.addButton(QObject::tr("Choose Folder..."), QMessageBox::AcceptRole);
+                ask.addButton(QObject::tr("Quit"), QMessageBox::RejectRole);
+                ask.exec();
+                if (ask.clickedButton() != choose)
+                    return 0;
+                QString start = settings.romFolder;
+                if (start.isEmpty() || !QFileInfo(start).isDir())
+                    start = own.filePath("roms");
+                const QString folder = QFileDialog::getExistingDirectory(nullptr, QObject::tr("Select the ROM folder"),
+                                                                        start, QFileDialog::ShowDirsOnly);
+                if (folder.isEmpty())
+                    continue;
+                qputenv("MACAPE_ROM_DIR", QFile::encodeName(folder));
+                error = emulator.setupMachine(settings.machine, true);
+                if (error.isEmpty()) {
+                    settings.romFolder = folder;
+                    if (!settings.save())
+                        QMessageBox::warning(nullptr, title, QObject::tr("Cannot save the settings to %1.")
+                                                                 .arg(QDir::toNativeSeparators(Settings::file())));
+                    break;
+                }
+                why = QObject::tr("%1.\n\nThat folder does not have all the ROM images MacAPE needs: OS6128.ROM, "
+                                  "BASIC1-1.ROM and AMSDOS.ROM. Choose another folder, or Quit.")
+                          .arg(error.left(1).toUpper() + error.mid(1));
             }
+        } else if (!error.isEmpty()) {
             // The machine may not start, but the Setup window is there to put
             // that right.
+            const QString message = error.left(1).toUpper() + error.mid(1) + ".";
             QMessageBox::warning(nullptr, QApplication::applicationName(),
                                  QObject::tr("%1\n\nChoose other ROM images in Settings > Memory.").arg(message));
         }

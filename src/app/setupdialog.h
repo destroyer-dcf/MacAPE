@@ -288,6 +288,9 @@ private:
     // The names of all 33 ROMs, shown or not.
     QString romNames_[1 + tuxape::Memory::kRomSlots];
     QString romFolder_;  // where a ROM's file was last taken
+    QLineEdit* romFolderEdit_ = nullptr;
+    void chooseRomFolder();
+    void updateRomFolderText();
 
     QWidget* createGeneralPage();
     QWidget* createDisplayPage();
