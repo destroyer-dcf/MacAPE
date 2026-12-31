@@ -47,7 +47,7 @@ open build-mac/src/app/MacAPE.app
 
 Qt 6.12 ou plus récent est nécessaire sur macOS 26 : les versions antérieures
 demandent le cadre AGL, retiré du SDK. Sur macOS, les données de l'utilisateur
-sont dans `~/Library/Application Support/MacAPE` et le minimum système est
+sont dans `~/MacAPE` (l'ancien dossier `~/Library/Application Support/MacAPE` y est déplacé au premier démarrage) et le minimum système est
 macOS 14.4 (celui du Qt de Homebrew). L'icône se refait avec
 `tools/make-icns.sh`.
 
@@ -56,7 +56,7 @@ dépose dans `release/` un `.zip` et un `.dmg` contenant `MacAPE.app` avec Qt,
 SDL2 et SDL3 à l'intérieur, signés ad-hoc. Le job `macos-arm64` de
 `.github/workflows/build.yml` publie les mêmes fichiers en artefact. Les ROMs
 ne sont pas incluses : les placer dans
-`~/Library/Application Support/MacAPE/roms` (ou `MACAPE_ROM_DIR`). Le paquet
+`~/MacAPE/roms` (ou `MACAPE_ROM_DIR`). Le paquet
 est signé ad-hoc par défaut : au téléchargement, Gatekeeper le bloque ;
 ouvrir avec clic droit ▸ Ouvrir, ou
 `xattr -dr com.apple.quarantine /Applications/MacAPE.app`.

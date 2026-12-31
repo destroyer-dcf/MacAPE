@@ -70,8 +70,13 @@ QString Settings::file()
         return g_file;
 #ifdef Q_OS_MACOS
     if (QCoreApplication::applicationDirPath().endsWith("/Contents/MacOS")) {
-        const QString folder = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + "/MacAPE";
-        return migratedFile(folder + "/MacAPE.ini", folder + "/TuxAPE.ini");
+        const QString folder = macUserFolder();
+        const QString legacy = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + "/MacAPE";
+        const QString path = folder + "/MacAPE.ini";
+        // New name in the old Application Support folder first, then TuxAPE's.
+        migratedFile(path, legacy + "/MacAPE.ini");
+        migratedFile(path, legacy + "/TuxAPE.ini");
+        return path;
     }
 #endif
     const QString folder = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + "/MacAPE";

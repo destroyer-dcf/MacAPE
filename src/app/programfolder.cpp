@@ -52,11 +52,12 @@ void addMissing(const QString& from, const QString& to, bool folders)
 QString makeUserFolder()
 {
 #ifdef Q_OS_MACOS
-    // A real .app bundle uses the standard macOS location, independent of
-    // where the bundle lives: /Applications stays clean. Test programs and
-    // other loose binaries keep the portable behaviour below.
+    // A real .app bundle uses the home's MacAPE folder, independent of where
+    // the bundle lives: /Applications stays clean, everything is visible and
+    // easy to back up. Test programs and other loose binaries keep the
+    // portable behaviour below.
     if (QCoreApplication::applicationDirPath().endsWith("/Contents/MacOS")) {
-        const QString home = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + "/MacAPE";
+        const QString home = macUserFolder();
         fillUserFolder(programFolder(), home, QString::fromLatin1(tuxape::versionString()));
         return home;
     }
@@ -102,4 +103,28 @@ QString userFolder()
 {
     static const QString folder = makeUserFolder();
     return folder;
+}
+
+QString macUserFolder()
+{
+#ifdef Q_OS_MACOS
+    const QString home = QDir::homePath() + "/MacAPE";
+    const QString legacy = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + "/MacAPE";
+    if (!QFileInfo::exists(home) && QFileInfo::exists(legacy)) {
+        if (!QDir().rename(legacy, home)) {
+            // Never leave the old files behind: copy the tree if the move fails.
+            QDir().mkpath(home);
+            QDirIterator files(legacy, QDir::Files | QDir::Hidden, QDirIterator::Subdirectories);
+            while (files.hasNext()) {
+                const QString file = files.next();
+                const QString target = home + '/' + QDir(legacy).relativeFilePath(file);
+                QDir().mkpath(QFileInfo(target).absolutePath());
+                QFile::copy(file, target);
+            }
+        }
+    }
+    return home;
+#else
+    return QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + "/MacAPE";
+#endif
 }

@@ -17,6 +17,10 @@ QString programFolder();
 // folder: what the user makes is to be found, and backed up.
 QString userFolder();
 
+// On macOS, ~/MacAPE, where the user's files live too; an older install's
+// folder under ~/Library/Application Support/MacAPE is moved there once.
+QString macUserFolder();
+
 // What userFolder() does to `home` from `program`'s folders: the first time
 // (no `home` yet), its folders and the files TuxAPE comes with; at the first
 // start of another `version`, the files it does not have yet, no folder
