@@ -166,6 +166,27 @@ void ScreenWidget::fetchFrame()
 {
     const QSize before = image_.size();
     image_ = emulator_->frame();
+    // In the whole raster the vertical sync begins part way through the
+    // last line of the border: colour up to there, the sync's black after.
+    // That stub of colour at the picture's bottom edge reads as a fault;
+    // the line is made black, as the sync has it.
+    if (image_.width() == tuxape::Monitor::kFullWidth && image_.height() == tuxape::Monitor::kFullHeight) {
+        const auto counts = [this](int y, int& dark) {
+            const auto* line = reinterpret_cast<const quint32*>(image_.constScanLine(y));
+            dark = 0;
+            for (int x = 0; x < image_.width(); ++x)
+                dark += (line[x] & 0xFFFFFFu) == 0;
+        };
+        int y = image_.height() - 1, dark = 0;
+        while (y >= 0) {
+            counts(y, dark);
+            if (dark != image_.width())
+                break;
+            --y;
+        }
+        if (y >= 0 && y < image_.height() - 1 && dark > 0)
+            std::fill_n(reinterpret_cast<quint32*>(image_.scanLine(y)), image_.width(), 0xFF000000u);
+    }
     // The whole raster, or the part WinAPE shows: another size.
     if (image_.size() != before) {
         striped_ = QImage();
