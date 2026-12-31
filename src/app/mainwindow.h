@@ -25,6 +25,7 @@ class QMenu;
 class QToolButton;
 class QToolBar;
 class AssemblerDialog;
+class McpServer;
 class PrinterWindow;
 class QDialog;
 class BreakpointsDialog;
@@ -158,9 +159,12 @@ protected:
     void dropEvent(QDropEvent* event) override;
 
 private:
+    friend class McpServer;
     // What a plugin is given of the window (PluginHost), for as long as it
     // is loaded.
     class PluginLink;
+    AssemblerDialog* assemblerInstance();
+    McpServer* mcp_ = nullptr;
 
     Emulator* emulator_;
     DiscManager* discs_;

@@ -653,6 +653,9 @@ QWidget* SetupDialog::createGeneralPage()
     // TuxAPE's own: its picture as it starts, for those who want it.
     welcome_ = new MacSwitch(tr("Show the welcome picture at start-up"));
     welcome_->setObjectName("ckWelcome");
+    mcp_ = new MacSwitch(tr("Allow local automation (MCP)"));
+    mcp_->setObjectName("ckMcp");
+    mcp_->setToolTip(tr("Lets an agent work with MacAPE through a socket only this user can reach. Off unless asked"));
     // TuxAPE's own, under Wayland only: windows back where they were.
     throughX11_ = new MacSwitch(tr("Put the windows back where they were (through XWayland, from the next start)"));
     throughX11_->setObjectName("ckThroughX11");
@@ -666,7 +669,8 @@ QWidget* SetupDialog::createGeneralPage()
     for (QWidget* widget : {static_cast<QWidget*>(enablePlus_), static_cast<QWidget*>(plusPpi),
                             static_cast<QWidget*>(fourDrives), static_cast<QWidget*>(fastDisc_),
                             static_cast<QWidget*>(flyback), static_cast<QWidget*>(disableUpdate),
-                            static_cast<QWidget*>(welcome_), static_cast<QWidget*>(throughX11_)})
+                            static_cast<QWidget*>(welcome_), static_cast<QWidget*>(throughX11_),
+                            static_cast<QWidget*>(mcp_)})
         optionsLayout->addWidget(widget);
     throughX11_->setHidden(!Settings::kWindowsThroughX11Offered || !Settings::windowsThroughX11Possible());
     optionsLayout->addWidget(update, 0, Qt::AlignLeft);
@@ -2128,6 +2132,7 @@ void SetupDialog::setSettings(const Settings& settings)
     displaySync_->setChecked(settings.displaySync);
     welcome_->setChecked(settings.welcomePicture);
     throughX11_->setChecked(settings.windowsThroughX11);
+    mcp_->setChecked(settings.mcpEnabled);
     driveLed_->setChecked(settings.driveLed);
     showTrack_->setChecked(settings.showDriveCylinders);
     keysOnScreen_->setChecked(settings.keysOnScreen);
@@ -2504,6 +2509,7 @@ Settings SetupDialog::settings() const
     settings.displaySync = displaySync_->isChecked();
     settings.welcomePicture = welcome_->isChecked();
     settings.windowsThroughX11 = throughX11_->isChecked();
+    settings.mcpEnabled = mcp_->isChecked();
     settings.driveLed = driveLed_->isChecked();
     settings.showDriveCylinders = showTrack_->isChecked();
     settings.keysOnScreen = keysOnScreen_->isChecked();

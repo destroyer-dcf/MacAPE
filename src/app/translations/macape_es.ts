@@ -3112,6 +3112,10 @@
         <translation>No se puede escribir lo impreso en %1.</translation>
     </message>
     <message>
+        <source>Cannot start local automation (MCP): %1</source>
+        <translation>No se puede iniciar la automatización local (MCP): %1</translation>
+    </message>
+    <message>
         <source>Cannot write the X-MEM&apos;s flash memory to %1.</source>
         <translation>No se puede escribir la memoria flash de la X-MEM en %1.</translation>
     </message>
@@ -4030,6 +4034,14 @@ Elige otras imágenes ROM en Ajustes &gt; Memoria.</translation>
     <message>
         <source>Show the welcome picture at start-up</source>
         <translation>Mostrar la imagen de bienvenida al iniciar</translation>
+    </message>
+    <message>
+        <source>Allow local automation (MCP)</source>
+        <translation>Permitir automatización local (MCP)</translation>
+    </message>
+    <message>
+        <source>Lets an agent work with MacAPE through a socket only this user can reach. Off unless asked</source>
+        <translation>Permite que un agente trabaje con MacAPE mediante un socket solo accesible a este usuario. Desactivado salvo que se pida</translation>
     </message>
     <message>
         <source>Put the windows back where they were (through XWayland, from the next start)</source>

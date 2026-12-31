@@ -649,6 +649,27 @@ CodeEditor* AssemblerDialog::editor(int index) const
     return index >= 0 && index < fileCount() ? files_[index].editor : nullptr;
 }
 
+QString AssemblerDialog::text(int index) const
+{
+    const CodeEditor* edit = editor(index);
+    return edit ? edit->toPlainText() : QString();
+}
+
+void AssemblerDialog::setText(const QString& text, int index)
+{
+    if (index < 0)
+        index = currentFile();
+    if (index < 0 || index >= fileCount())
+        return;
+    CodeEditor* edit = files_[index].editor;
+    if (edit->toPlainText() == text)
+        return;
+    edit->setPlainText(text);
+    edit->document()->setModified(true);
+    updateTab(index);
+    updateStatus();
+}
+
 QString AssemblerDialog::filePath(int index) const
 {
     return index >= 0 && index < fileCount() ? files_[index].path : QString();
@@ -845,6 +866,13 @@ bool AssemblerDialog::closeFile(int index)
         if (answer == QMessageBox::Cancel || (answer == QMessageBox::Yes && !saveFile(index)))
             return false;
     }
+    return closeFileWithoutPrompt(index);
+}
+
+bool AssemblerDialog::closeFileWithoutPrompt(int index)
+{
+    if (index < 0 || index >= fileCount())
+        return false;
     CodeEditor* gone = files_[index].editor;
     files_.removeAt(index);
     tabs_->removeTab(index);
@@ -884,7 +912,7 @@ QString AssemblerDialog::locate(const QString& name, const QString& from) const
     return {};
 }
 
-bool AssemblerDialog::assemble()
+bool AssemblerDialog::assemble(bool showPanel)
 {
     const int index = currentFile();
     if (index < 0)
@@ -945,7 +973,7 @@ bool AssemblerDialog::assemble()
         emulator_->setAssembledSymbols(result_.symbols);
         applyBreakpoints();
     }
-    if (!ok || !hideOutput_)
+    if (showPanel && (!ok || !hideOutput_))
         showOutput(name);
     return ok;
 }
@@ -1177,9 +1205,9 @@ void AssemblerDialog::showOutput(const QString& name)
     box.exec();
 }
 
-bool AssemblerDialog::run()
+bool AssemblerDialog::run(bool showPanel)
 {
-    if (!assemble())
+    if (!assemble(showPanel))
         return false;
     if (!result_.run) {
         errors_->addItem(tr("Nothing to run: the program has no run directive"));

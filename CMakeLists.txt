@@ -44,6 +44,7 @@ if(TUXAPE_BUILD_APP)
     # The plugins' signatures, and the tool their authors sign them with.
     add_subdirectory(src/sign)
     add_subdirectory(src/app)
+    add_subdirectory(src/mcp)
 endif()
 
 if(TUXAPE_BUILD_TESTS)

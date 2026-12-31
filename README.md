@@ -61,6 +61,38 @@ est signé ad-hoc par défaut : au téléchargement, Gatekeeper le bloque ;
 ouvrir avec clic droit ▸ Ouvrir, ou
 `xattr -dr com.apple.quarantine /Applications/MacAPE.app`.
 
+## Automatisation MCP
+
+MacAPE peut exposer ses fonctions à un agent via le protocole MCP
+(JSON-RPC 2.0), sans réseau : l'application ouvre un socket Unix réservé à
+l'utilisateur et le binaire `macape-mcp`, livré dans
+`MacAPE.app/Contents/MacOS/macape-mcp`, fait le pont stdio.
+
+L'option est désactivée par défaut. L'activer dans
+**Settings ▸ General ▸ Allow local automation (MCP)** (section `[MCP]` de
+`MacAPE.ini`, clé `Enabled`). Le socket est `MACAPE_MCP_SOCKET` s'il est
+défini, sinon `macape-<uid>.sock` dans le dossier temporaire de
+l'utilisateur, avec des permissions `0600`.
+
+Exemple pour un client MCP :
+
+```json
+{
+  "mcpServers": {
+    "macape": {
+      "command": "/Applications/MacAPE.app/Contents/MacOS/macape-mcp"
+    }
+  }
+}
+```
+
+Les outils couvrent l'état de la machine, la capture d'écran PNG et le texte
+de l'écran, la saisie (Auto-Type, touches CPC, joystick, souris AMX), les
+disquettes et fichiers CP/M, la cassette, les snapshots et sessions, le
+débogueur (registres, mémoire, désassemblage, symboles, points d'arrêt) et
+l'assembleur. Les opérations longues ont un délai maximal et les erreurs
+reviennent en texte structuré, sans boîte de dialogue modale.
+
 Avec un compte Apple Developer, la signature Developer ID et la notarisation
 sont automatisées. Mettre le certificat `Developer ID Application` dans le
 trousseau et créer un profil `notarytool` :

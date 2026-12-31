@@ -3036,6 +3036,10 @@
         <translation>Changer de disquette (F2)</translation>
     </message>
     <message>
+        <source>Cannot start local automation (MCP): %1</source>
+        <translation>Impossible de démarrer l'automatisation locale (MCP) : %1</translation>
+    </message>
+    <message>
         <source>MacAPE starts again to change its language. The machine keeps its state, its discs and its tape, and the windows open again where they are.</source>
         <translation>MacAPE redémarre pour changer de langue. La machine garde son état, ses disquettes et sa cassette, et les fenêtres se rouvrent là où elles sont.</translation>
     </message>
@@ -4810,6 +4814,14 @@ Choisissez d&apos;autres images de ROM dans Réglages &gt; Mémoire.</translatio
     <message>
         <source>CPC</source>
         <translation>CPC</translation>
+    </message>
+    <message>
+        <source>Allow local automation (MCP)</source>
+        <translation>Autoriser l'automatisation locale (MCP)</translation>
+    </message>
+    <message>
+        <source>Lets an agent work with MacAPE through a socket only this user can reach. Off unless asked</source>
+        <translation>Permet à un agent de travailler avec MacAPE via un socket réservé à cet utilisateur. Désactivé sauf demande</translation>
     </message>
     <message>
         <source>GT65 Monitor Shader</source>

@@ -211,6 +211,7 @@ private:
     QCheckBox* displaySync_ = nullptr;
     QCheckBox* welcome_ = nullptr;
     QCheckBox* throughX11_ = nullptr;
+    QCheckBox* mcp_ = nullptr;
     CrtLook chosenLook() const;
     void setLook(const CrtLook& look);
     QCheckBox* turbo_ = nullptr;

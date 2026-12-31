@@ -34,6 +34,16 @@ Registro de las mejoras hechas sobre TuxAPE para adaptarlo a macOS.
 
 - Eliminada la pequeña muesca negra en la última fila del borde azul del modo Whole Raster: la línea parcial de VSYNC se pinta negra en la vista, sin tocar el core.
 
+## Soporte MCP (fase 1)
+
+- Ajuste **Permitir automatización local (MCP)** en Ajustes ▸ General, desactivado por defecto; se guarda en `[MCP] Enabled` de `MacAPE.ini` y arranca o para el servidor sin reiniciar.
+- Servidor local en la app con `QLocalServer` sobre socket Unix solo del usuario (`MACAPE_MCP_SOCKET` o `macape-<uid>.sock` en temporal), permisos `0600`; sin HTTP ni puertos de red.
+- Protocolo JSON-RPC 2.0 MCP por líneas: `initialize`, `notifications/initialized`, `ping`, `tools/list` y `tools/call`, con errores estándar y anotaciones `readOnlyHint`/`destructiveHint`/`idempotentHint`.
+- 76 herramientas de fase 1: estado de máquina, reset/pausa/paso/paso sobre/run-to/velocidad/turbo/Multiface, captura PNG y texto de pantalla, Auto-Type, teclas CPC, joystick, ratón AMX, discos y ficheros CP/M (crear, insertar, expulsar, guardar, formatear, flip, swap, listar/leer/escribir/borrar/renombrar/atributos), cinta (insertar, expulsar, control, bloques, grabar CDT), snapshots y sesiones, depurador (registros, memoria, desensamblado, símbolos, breakpoints de código/memoria/IO, espera hasta parada y paso) y ensamblador (abrir, editar, ensamblar, ejecutar, resultado, cerrar, opciones).
+- Puente stdio `macape-mcp` en `MacAPE.app/Contents/MacOS/macape-mcp`, con `QtNetwork` empaquetado, rpath en todos los ejecutables y errores claros si la app no está escuchando.
+- Traducciones es/fr de los textos nuevos y prueba `tests/mcp.cpp` que cubre servidor (incluida captura, entrada, snapshots, breakpoints, ensamblador y discos) y puente stdio.
+- Empaquetado macOS verificado con `macape-mcp` dentro de `Contents/MacOS` y `QtNetwork` resuelto por `@loader_path`/`@rpath`.
+
 ## Pruebas
 
-- Suite de pruebas ampliada y actualizada para configuración, ROMs y variables nuevas; 79/79 tests en verde.
+- Suite de pruebas ampliada y actualizada para configuración, ROMs, variables nuevas y MCP; 80/80 tests en verde (con los omitidos habituales por falta de ROMs de test).

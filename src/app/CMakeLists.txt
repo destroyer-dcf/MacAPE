@@ -1,4 +1,4 @@
-find_package(Qt6 6.4 REQUIRED COMPONENTS Widgets OpenGLWidgets Svg)
+find_package(Qt6 6.4 REQUIRED COMPONENTS Widgets OpenGLWidgets Svg Network)
 find_package(SDL2 REQUIRED)
 # vcpkg's SDL2 built to be linked in (Windows, Mac) has a name of its own.
 if(NOT TARGET SDL2::SDL2 AND TARGET SDL2::SDL2-static)
@@ -60,6 +60,13 @@ add_library(tuxape_app STATIC
     librarydialog.h
     mainwindow.cpp
     mainwindow.h
+    mcpserver.cpp
+    mcpserver.h
+    mcptools.cpp
+    mcptools_asm.cpp
+    mcptools_debug.cpp
+    mcptools_media.cpp
+    mcputil.h
     ${PROJECT_SOURCE_DIR}/sdk/plugin.h
     pluginmanager.cpp
     pluginmanager.h
@@ -91,7 +98,7 @@ add_library(tuxape_app STATIC
     welcome.h
 )
 # The plugins' contract is the SDK's: what plugins are built against.
-target_include_directories(tuxape_app PUBLIC ${CMAKE_CURRENT_SOURCE_DIR} ${PROJECT_SOURCE_DIR}/sdk)
+target_include_directories(tuxape_app PUBLIC ${CMAKE_CURRENT_SOURCE_DIR} ${PROJECT_SOURCE_DIR}/sdk ${PROJECT_SOURCE_DIR}/src/mcp)
 target_compile_definitions(tuxape_app PRIVATE
     # The Library's own folder, when TUXAPE_LIBRARY_DIR is not set and there
     # is none beside the program.
@@ -100,7 +107,7 @@ target_compile_definitions(tuxape_app PRIVATE
     # none beside the program.
     TUXAPE_DEV_PLUGIN_DIR="${PROJECT_SOURCE_DIR}/plugins"
 )
-target_link_libraries(tuxape_app PUBLIC tuxape_core tuxape_sign Qt6::Widgets Qt6::OpenGLWidgets Qt6::Svg)
+target_link_libraries(tuxape_app PUBLIC tuxape_core tuxape_sign Qt6::Widgets Qt6::OpenGLWidgets Qt6::Svg Qt6::Network)
 target_link_libraries(tuxape_app PRIVATE SDL2::SDL2)
 
 # The languages of the interface: English, the language of the sources, and

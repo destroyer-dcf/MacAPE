@@ -41,8 +41,13 @@ cp -R "$app" "$work/MacAPE.app"
 staged="$work/MacAPE.app"
 chmod -R u+w "$staged"
 
-# Qt frameworks, plugins and their own rpaths.
-if ! "$deployqt" "$staged" -always-overwrite >"$work/macdeployqt.log" 2>&1; then
+# Qt frameworks, plugins and their own rpaths. The MCP bridge is another
+# executable in the bundle and links QtNetwork; deploy it as well.
+deploy_args=("$staged" -always-overwrite)
+for helper in "$staged/Contents/MacOS/macape-mcp"; do
+    [ -x "$helper" ] && deploy_args+=("-executable=$helper")
+done
+if ! "$deployqt" "${deploy_args[@]}" >"$work/macdeployqt.log" 2>&1; then
     cat "$work/macdeployqt.log" >&2
     exit 1
 fi
@@ -130,11 +135,13 @@ for plugin in "$staged/Contents/PlugIns"/*/*.dylib; do
     [ "$missing" -eq 1 ] && rm -f "$plugin"
 done
 
-main_exe=$(find "$staged/Contents/MacOS" -type f -perm -111 | head -1)
+main_exe=$(find "$staged/Contents/MacOS" -type f -perm -111 ! -name 'macape-mcp' | head -1)
 [ -n "$main_exe" ] || { echo "macos-package.sh: no executable in $staged/Contents/MacOS" >&2; exit 1; }
-if ! otool -l "$main_exe" | grep -q '@executable_path/../Frameworks'; then
-    install_name_tool -add_rpath '@executable_path/../Frameworks' "$main_exe"
-fi
+while IFS= read -r exe; do
+    if ! otool -l "$exe" | grep -q '@executable_path/../Frameworks'; then
+        install_name_tool -add_rpath '@executable_path/../Frameworks' "$exe"
+    fi
+done < <(find "$staged/Contents/MacOS" -type f -perm -111)
 
 # The licence and attribution, inside the bundle as well as in the repro.
 for doc in LICENSE NOTICE; do

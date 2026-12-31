@@ -34,6 +34,7 @@ constexpr const char* kDrives = "Drives";
 constexpr const char* kRoms = "ROMS";
 constexpr const char* kExpansions = "Expansions";
 constexpr const char* kDmp2000 = "DMP2000";
+constexpr const char* kMcp = "MCP";
 
 std::string upperKey(int slot)
 {
@@ -134,6 +135,7 @@ void Settings::read(const tuxape::IniFile& ini)
     machine.siliconDisc = ini.getBool(kConfiguration, "Silicon Disc", machine.siliconDisc);
     // A file that names the firmware ROM, even to say there is none, names
     // them all: a slot it leaves out is empty.
+    mcpEnabled = ini.getBool(kMcp, "Enabled", mcpEnabled);
     if (ini.has(kRoms, "Folder"))
         romFolder = QString::fromStdString(ini.get(kRoms, "Folder"));
     if (ini.has(kRoms, "Lower")) {
@@ -450,6 +452,7 @@ void Settings::write(tuxape::IniFile& ini, unsigned parts) const
         }
         ini.setBool("Debugger", "Hide On Run", debuggerHideOnRun);
         ini.setBool("Debugger", "Real Time", debuggerRealTime);
+        ini.setBool(kMcp, "Enabled", mcpEnabled);
         for (const std::string& key : ini.keys("Library"))
             ini.remove("Library", key);
         ini.setInt("Library", "Folders", static_cast<int>(libraryFolders.size()));

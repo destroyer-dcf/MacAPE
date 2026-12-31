@@ -177,6 +177,8 @@ struct Settings {
     // runs, and whether it follows the machine as it runs.
     bool debuggerHideOnRun = false;
     bool debuggerRealTime = false;
+    // Local automation for agents: MacAPE listens on a socket of the user's.
+    bool mcpEnabled = false;
 
     // Values out of range are brought back into it; a missing file or key
     // leaves the default.

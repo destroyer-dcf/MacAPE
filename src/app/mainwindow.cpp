@@ -52,6 +52,7 @@
 #include "icons.h"
 #include "language.h"
 #include "librarydialog.h"
+#include "mcpserver.h"
 #include "pluginmanager.h"
 #include "screenwidget.h"
 #include "setupdialog.h"
@@ -1549,7 +1550,7 @@ void MainWindow::printToAssembler()
     assembler_->appendPrinterOutput(QString::fromLatin1(text));
 }
 
-void MainWindow::showAssembler()
+AssemblerDialog* MainWindow::assemblerInstance()
 {
     if (!assembler_) {
         assembler_ = new AssemblerDialog(emulator_, this);
@@ -1575,9 +1576,15 @@ void MainWindow::showAssembler()
                 debugger_->refresh();
         });
     }
-    assembler_->show();
-    assembler_->raise();
-    assembler_->activateWindow();
+    return assembler_;
+}
+
+void MainWindow::showAssembler()
+{
+    AssemblerDialog* assembler = assemblerInstance();
+    assembler->show();
+    assembler->raise();
+    assembler->activateWindow();
 }
 
 void MainWindow::applySettings(const Settings& settings)
@@ -1668,6 +1675,18 @@ void MainWindow::applySettings(const Settings& settings)
     screen_->setAmxMouse(settings.amxMouse);
     amxMouseAction_->setChecked(settings.amxMouse);
     applyWindowOptions();
+    // Local MCP socket, only while the user has switched automation on.
+    if (settings_.mcpEnabled) {
+        if (!mcp_)
+            mcp_ = new McpServer(this, this);
+        if (!mcp_->isRunning()) {
+            QString error;
+            if (!mcp_->start(&error))
+                report(tr("Cannot start local automation (MCP): %1").arg(error));
+        }
+    } else if (mcp_) {
+        mcp_->stop();
+    }
 }
 
 void MainWindow::applyWindowOptions()

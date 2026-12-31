@@ -131,6 +131,8 @@ public:
     bool saveAll();
     // Asks first about changes not saved; false if the user cancels.
     bool closeFile(int index);
+    // Closes a tab without asking to save it (for automation).
+    bool closeFileWithoutPrompt(int index);
     // The same question for every file, without closing any: before the
     // application ends.
     bool saveBeforeLeaving();
@@ -138,13 +140,15 @@ public:
     QString fileTitle(int index) const;  // what the tab says, without its star
     QString tabText(int index) const;
     CodeEditor* editor(int index = -1) const;  // the current file's by default
+    QString text(int index = -1) const;
+    void setText(const QString& text, int index = -1);
 
     // ---- Assembling ----
     // Assembles the current file and puts the result in the machine. True
     // if there was no error.
-    bool assemble();
+    bool assemble(bool showPanel = true);
     // The same, then starts the program at the address its `run` gives.
-    bool run();
+    bool run(bool showPanel = true);
     const tuxape::AsmResult& result() const { return result_; }
     QStringList errorTexts() const;
     // Goes to the source line of an error in the list.
