@@ -52,7 +52,7 @@
 
 namespace {
 
-constexpr int kMarginWidth = 18;
+constexpr int kBreakColumn = 18;
 const QColor kBreakLine(255, 205, 205);
 const QColor kErrorLine(255, 228, 225);
 const QColor kBreakDot(214, 0, 0);
@@ -162,11 +162,13 @@ QTextDocument::FindFlags flagsOf(const FindOptions& options)
 CodeEditor::CodeEditor(QWidget* parent)
     : QPlainTextEdit(parent)
 {
-    setFont(QFontDatabase::systemFont(QFontDatabase::FixedFont));
+    QFont editorFont = QFontDatabase::systemFont(QFontDatabase::FixedFont);
+    if (editorFont.pointSizeF() > 0)
+        editorFont.setPointSizeF(editorFont.pointSizeF() + 2);
+    setFont(editorFont);
     setLineWrapMode(QPlainTextEdit::NoWrap);
     setTabStopDistance(8 * fontMetrics().horizontalAdvance(QLatin1Char(' ')));
     margin_ = new Margin(this);
-    setViewportMargins(kMarginWidth, 0, 0, 0);
     new Highlighter(document());
     connect(this, &QPlainTextEdit::updateRequest, this, [this](const QRect& rect, int dy) {
         if (dy)
@@ -174,34 +176,62 @@ CodeEditor::CodeEditor(QWidget* parent)
         else
             margin_->update(0, rect.y(), margin_->width(), rect.height());
     });
+    connect(this, &QPlainTextEdit::blockCountChanged, this, &CodeEditor::updateMarginWidth);
+    connect(this, &QPlainTextEdit::cursorPositionChanged, margin_, qOverload<>(&QWidget::update));
     connect(this, &QPlainTextEdit::textChanged, this, [this] {
         errorLine_ = 0;
         markLines();
     });
+    updateMarginWidth();
+}
+
+void CodeEditor::updateMarginWidth()
+{
+    // Room for the breakpoint dot, the line number (at least three digits,
+    // so the text does not move while a file grows) and a small right pad.
+    const int digits = qMax(3, QString::number(qMax(1, blockCount())).size());
+    marginWidth_ = kBreakColumn + fontMetrics().horizontalAdvance(QLatin1Char('9')) * digits + 10;
+    setViewportMargins(marginWidth_, 0, 0, 0);
+    if (margin_) {
+        const QRect inside = contentsRect();
+        margin_->setGeometry(inside.left(), inside.top(), marginWidth_, inside.height());
+    }
 }
 
 void CodeEditor::resizeEvent(QResizeEvent* event)
 {
     QPlainTextEdit::resizeEvent(event);
     const QRect inside = contentsRect();
-    margin_->setGeometry(inside.left(), inside.top(), kMarginWidth, inside.height());
+    margin_->setGeometry(inside.left(), inside.top(), marginWidth_, inside.height());
 }
 
 void CodeEditor::paintMargin(QPaintEvent* event)
 {
     QPainter painter(margin_);
-    painter.fillRect(event->rect(), palette().color(QPalette::Button));
+    const QColor gutter = palette().color(QPalette::Button);
+    const QColor text = palette().color(QPalette::Text);
+    QColor muted = text;
+    muted.setAlpha(130);
+    painter.fillRect(event->rect(), gutter);
+    QColor border = palette().color(QPalette::Mid);
+    border.setAlpha(120);
+    painter.fillRect(QRect(event->rect().left() + marginWidth_ - 1, event->rect().top(), 1, event->rect().height()), border);
     painter.setRenderHint(QPainter::Antialiasing);
-    painter.setPen(Qt::NoPen);
-    painter.setBrush(kBreakDot);
+    painter.setFont(font());
+    const QTextBlock current = textCursor().block();
     for (QTextBlock block = firstVisibleBlock(); block.isValid(); block = block.next()) {
         const QRectF box = blockBoundingGeometry(block).translated(contentOffset());
         if (box.top() > event->rect().bottom())
             break;
         if (block.userState() == 1) {
-            const qreal size = qMin<qreal>(box.height(), kMarginWidth) - 4;
-            painter.drawEllipse(QRectF((kMarginWidth - size) / 2, box.top() + (box.height() - size) / 2, size, size));
+            painter.setPen(Qt::NoPen);
+            painter.setBrush(kBreakDot);
+            const qreal size = qMax<qreal>(4, qMin<qreal>(box.height(), kBreakColumn) - 6);
+            painter.drawEllipse(QRectF((kBreakColumn - size) / 2, box.top() + (box.height() - size) / 2, size, size));
         }
+        painter.setPen(block == current ? text : muted);
+        const QRectF numberBox(kBreakColumn, box.top(), marginWidth_ - kBreakColumn - 6, box.height());
+        painter.drawText(numberBox, Qt::AlignRight | Qt::AlignVCenter, QString::number(block.blockNumber() + 1));
     }
 }
 

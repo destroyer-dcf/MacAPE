@@ -20,8 +20,8 @@ class QTabBar;
 class QTreeWidget;
 
 // The editor of an assembler source: instructions, strings, numbers and
-// comments in colours, and a grey margin on the left where a click sets or
-// clears a breakpoint on the line. Lines are counted from 1.
+// comments in colours, a grey margin on the left with the line numbers and
+// a breakpoint dot where a click sets or clears one. Lines are counted from 1.
 class CodeEditor : public QPlainTextEdit {
     Q_OBJECT
 
@@ -54,8 +54,10 @@ protected:
 
 private:
     void markLines();
+    void updateMarginWidth();
 
     QWidget* margin_;
+    int marginWidth_ = 0;
     int errorLine_ = 0;
 };
 
