@@ -392,14 +392,19 @@ int main(int argc, char* argv[])
         file.insert(QStringLiteral("text"), QStringLiteral("HI"));
         const QJsonObject written = dataOf(rpc.call(QStringLiteral("disc_file_write"), file));
         CHECK(written.value(QStringLiteral("written")).toBool());
-        const QJsonObject read = dataOf(rpc.call(QStringLiteral("disc_file_read"), file));
+        QJsonObject byName;
+        byName.insert(QStringLiteral("drive"), QStringLiteral("A"));
+        byName.insert(QStringLiteral("name"), QStringLiteral("HELLO.TXT"));
+        const QJsonObject read = dataOf(rpc.call(QStringLiteral("disc_file_read"), byName));
         CHECK(read.value(QStringLiteral("text")).toString() == QLatin1String("HI"));
-        const QJsonObject list = dataOf(rpc.call(QStringLiteral("disc_files_list"), args));
+        QJsonObject byDrive;
+        byDrive.insert(QStringLiteral("drive"), QStringLiteral("A"));
+        const QJsonObject list = dataOf(rpc.call(QStringLiteral("disc_files_list"), byDrive));
         CHECK_EQ(list.value(QStringLiteral("files")).toArray().size(), 1);
-        CHECK(!isErrorResult(rpc.call(QStringLiteral("disc_save"), args)));
-        CHECK(!isErrorResult(rpc.call(QStringLiteral("disc_file_remove"), file)));
-        CHECK(dataOf(rpc.call(QStringLiteral("disc_files_list"), args)).value(QStringLiteral("files")).toArray().isEmpty());
-        CHECK(!isErrorResult(rpc.call(QStringLiteral("disc_eject"), args)));
+        CHECK(!isErrorResult(rpc.call(QStringLiteral("disc_save"), byDrive)));
+        CHECK(!isErrorResult(rpc.call(QStringLiteral("disc_file_remove"), byName)));
+        CHECK(dataOf(rpc.call(QStringLiteral("disc_files_list"), byDrive)).value(QStringLiteral("files")).toArray().isEmpty());
+        CHECK(!isErrorResult(rpc.call(QStringLiteral("disc_eject"), byDrive)));
     }
 
     // ---- unknown tool is a JSON-RPC error ----

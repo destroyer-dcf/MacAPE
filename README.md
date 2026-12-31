@@ -87,11 +87,16 @@ Exemple pour un client MCP :
 ```
 
 Les outils couvrent l'état de la machine, la capture d'écran PNG et le texte
-de l'écran, la saisie (Auto-Type, touches CPC, souris AMX), les
-disquettes et fichiers CP/M, la cassette, les snapshots et sessions, le
-débogueur (registres, mémoire, désassemblage, symboles, points d'arrêt) et
-l'assembleur. Les opérations longues ont un délai maximal et les erreurs
-reviennent en texte structuré, sans boîte de dialogue modale.
+de l'écran, la saisie (Auto-Type, touches CPC, souris AMX), les disquettes et
+fichiers CP/M, la cassette, les snapshots et sessions, le débogueur
+(registres, mémoire, désassemblage, symboles, points d'arrêt) et
+l'assembleur. Les arguments sont validés selon le schéma JSON déclaré par
+`tools/list` (types, champs requis, énumérations, bornes, clés inconnues
+refusées) et une erreur JSON-RPC `-32602` est renvoyée sinon. La version du
+protocole est négociée à l'initialisation. Les opérations longues ont un
+délai maximal et les erreurs reviennent en texte structuré, sans boîte de
+dialogue modale. `assembler_assemble` et `assembler_run` acceptent un index
+d'onglet pour travailler sur un onglet autre que l'onglet courant.
 
 Avec un compte Apple Developer, la signature Developer ID et la notarisation
 sont automatisées. Mettre le certificat `Developer ID Application` dans le

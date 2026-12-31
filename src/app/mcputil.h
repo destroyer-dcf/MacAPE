@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cmath>
 #include <cstdint>
 #include <functional>
 #include <optional>
@@ -138,6 +139,21 @@ inline bool parseUInt(const QJsonValue& v, uint32_t& out, int defaultBase = 10)
     return true;
 }
 
+inline bool requireBool(const Args& args, const char* key, bool& out, QString& error)
+{
+    if (!args.has(key)) {
+        error = QStringLiteral("Missing required argument '%1'").arg(QLatin1String(key));
+        return false;
+    }
+    const QJsonValue v = args.value(key);
+    if (!v.isBool()) {
+        error = QStringLiteral("Argument '%1' must be a boolean").arg(QLatin1String(key));
+        return false;
+    }
+    out = v.toBool();
+    return true;
+}
+
 inline bool requireUInt(const Args& args, const char* key, uint32_t& out, QString& error, int base = 10)
 {
     if (!args.has(key)) {
@@ -166,7 +182,9 @@ inline int driveArg(const Args& args, QString& error)
         return -1;
     }
     if (v.isString()) {
-        const QString s = v.toString().trimmed().toUpper();
+        QString s = v.toString().trimmed().toUpper();
+        if (s.endsWith(QLatin1Char(':')))
+            s.chop(1);
         if (s.size() == 1 && s[0] >= QLatin1Char('A') && s[0] <= QLatin1Char('D'))
             return s[0].unicode() - QChar('A').unicode();
         bool ok = false;
@@ -302,6 +320,79 @@ inline QJsonObject driveJson(const DiscManager& discs, int drive)
     o.insert(QStringLiteral("path"), info.path);
     o.insert(QStringLiteral("description"), info.description);
     return o;
+}
+
+// Checks tool arguments against the small JSON schema a tool declares:
+// types, required keys, enums, numeric bounds and no unknown keys. Keys
+// without a type, such as addresses, take whatever the handler parses.
+inline bool validateSchema(const QJsonObject& schema, const QJsonValue& value, const QString& path, QString& error)
+{
+    const auto fail = [&](const QString& what) {
+        error = path.isEmpty() ? what : QStringLiteral("argument '%1': %2").arg(path, what);
+        return false;
+    };
+    if (schema.contains(QStringLiteral("enum"))) {
+        bool found = false;
+        for (const QJsonValue& option : schema.value(QStringLiteral("enum")).toArray())
+            if (option == value) {
+                found = true;
+                break;
+            }
+        if (!found)
+            return fail(QStringLiteral("is not one of the allowed values"));
+    }
+    const QString type = schema.value(QStringLiteral("type")).toString();
+    if (!type.isEmpty()) {
+        const bool ok = type == QLatin1String("object") ? value.isObject()
+                        : type == QLatin1String("array") ? value.isArray()
+                        : type == QLatin1String("string") ? value.isString()
+                        : type == QLatin1String("boolean") ? value.isBool()
+                        : type == QLatin1String("number") ? value.isDouble()
+                        : type == QLatin1String("integer")
+                            ? value.isDouble() && std::floor(value.toDouble()) == value.toDouble()
+                            : type == QLatin1String("null") ? value.isNull()
+                            : true;
+        if (!ok)
+            return fail(QStringLiteral("must be of type %1").arg(type));
+    }
+    if (value.isDouble()) {
+        const double number = value.toDouble();
+        if (schema.contains(QStringLiteral("minimum")) && number < schema.value(QStringLiteral("minimum")).toDouble())
+            return fail(QStringLiteral("must be at least %1").arg(schema.value(QStringLiteral("minimum")).toDouble()));
+        if (schema.contains(QStringLiteral("maximum")) && number > schema.value(QStringLiteral("maximum")).toDouble())
+            return fail(QStringLiteral("must be at most %1").arg(schema.value(QStringLiteral("maximum")).toDouble()));
+    }
+    if (value.isObject() && (type.isEmpty() || type == QLatin1String("object"))) {
+        const QJsonObject object = value.toObject();
+        const QJsonObject properties = schema.value(QStringLiteral("properties")).toObject();
+        for (const QJsonValue& required : schema.value(QStringLiteral("required")).toArray()) {
+            const QString key = required.toString();
+            if (!object.contains(key) || object.value(key).isNull() || object.value(key).isUndefined())
+                return fail(QStringLiteral("missing required argument '%1'").arg(key));
+        }
+        const bool closed = schema.value(QStringLiteral("additionalProperties")) == QJsonValue(false);
+        for (auto it = object.begin(); it != object.end(); ++it) {
+            const QString key = it.key();
+            if (!properties.contains(key)) {
+                if (closed)
+                    return fail(QStringLiteral("unknown argument '%1'").arg(key));
+                continue;
+            }
+            const QString child = path.isEmpty() ? key : path + QStringLiteral(".") + key;
+            if (!validateSchema(properties.value(key).toObject(), it.value(), child, error))
+                return false;
+        }
+    }
+    if (value.isArray()) {
+        const QJsonObject items = schema.value(QStringLiteral("items")).toObject();
+        if (!items.isEmpty()) {
+            const QJsonArray array = value.toArray();
+            for (qsizetype i = 0; i < array.size(); ++i)
+                if (!validateSchema(items, array.at(i), path + QStringLiteral("[%1]").arg(i), error))
+                    return false;
+        }
+    }
+    return true;
 }
 
 }  // namespace mcputil

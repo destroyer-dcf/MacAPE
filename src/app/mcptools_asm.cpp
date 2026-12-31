@@ -31,8 +31,9 @@ QJsonObject tabInfo(AssemblerDialog* assembler, int index)
 QJsonObject resultJson(AssemblerDialog* assembler)
 {
     const tuxape::AsmResult& result = assembler->result();
+    const QStringList errorTexts = assembler->errorTexts();
     QJsonObject o;
-    o.insert(QStringLiteral("ok"), result.ok());
+    o.insert(QStringLiteral("ok"), result.ok() && errorTexts.isEmpty());
     o.insert(QStringLiteral("assembled"), result.lines > 0 || !result.errors.empty() || result.bytes > 0);
     o.insert(QStringLiteral("lines"), result.lines);
     o.insert(QStringLiteral("bytes"), result.bytes);
@@ -53,6 +54,10 @@ QJsonObject resultJson(AssemblerDialog* assembler)
         errors.append(e);
     }
     o.insert(QStringLiteral("errors"), errors);
+    QJsonArray messages;
+    for (const QString& text : errorTexts)
+        messages.append(text);
+    o.insert(QStringLiteral("error_messages"), messages);
     QJsonArray symbols;
     for (const tuxape::AsmSymbol& symbol : result.symbols) {
         QJsonObject s;
@@ -158,19 +163,25 @@ QJsonObject McpServer::runAssemblerTool(const QString& name, const QJsonObject& 
         o.insert(QStringLiteral("text"), assembler->text(index));
         return textResult(o);
     }
-    if (isAssemble) {
-        const bool ok = assembler->assemble(false);
-        QJsonObject o = resultJson(assembler);
-        o.insert(QStringLiteral("ok"), ok && o.value(QStringLiteral("ok")).toBool());
-        o.insert(QStringLiteral("tab"), tabInfo(assembler, assembler->currentFile()));
-        return textResult(o);
-    }
-    if (isRun) {
+    if (isAssemble || isRun) {
+        const int index = args.has("index") ? args.integer("index", -1) : assembler->currentFile();
+        if (index < 0 || index >= assembler->fileCount())
+            return errorResult(QStringLiteral("No assembler tab at index %1").arg(index));
+        assembler->setCurrentFile(index);
+        if (isAssemble) {
+            const bool ok = assembler->assemble(false);
+            QJsonObject o = resultJson(assembler);
+            o.insert(QStringLiteral("ok"), ok && o.value(QStringLiteral("ok")).toBool());
+            o.insert(QStringLiteral("tab"), tabInfo(assembler, assembler->currentFile()));
+            return textResult(o);
+        }
+        const bool assembledOk = assembler->result().ok();
+        const bool hasRun = assembler->result().run.has_value();
         const bool started = assembler->run(false);
         QJsonObject o = resultJson(assembler);
         QJsonArray errors = o.value(QStringLiteral("errors")).toArray();
         bool ok = o.value(QStringLiteral("ok")).toBool();
-        if (!started && ok) {
+        if (!started && assembledOk && !hasRun) {
             QJsonObject error;
             error.insert(QStringLiteral("file"), QString());
             error.insert(QStringLiteral("line"), 0);

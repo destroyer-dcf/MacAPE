@@ -90,8 +90,8 @@ const char kToolsJson[] = R"JSON([
 {"name":"assembler_open","description":"Open an assembler source path in a tab, or create a new tab when path is omitted.","inputSchema":{"type":"object","properties":{"path":{"type":"string"}},"additionalProperties":false}},
 {"name":"assembler_set_text","description":"Replace the text of an assembler tab.","inputSchema":{"type":"object","properties":{"text":{"type":"string"},"index":{"type":"integer","minimum":0}},"required":["text"],"additionalProperties":false}},
 {"name":"assembler_get_text","description":"Get the text and info of an assembler tab.","inputSchema":{"type":"object","properties":{"index":{"type":"integer","minimum":0}},"additionalProperties":false}},
-{"name":"assembler_assemble","description":"Assemble the current tab into the machine.","inputSchema":{"type":"object","properties":{},"additionalProperties":false}},
-{"name":"assembler_run","description":"Assemble the current tab and run it.","inputSchema":{"type":"object","properties":{},"additionalProperties":false}},
+{"name":"assembler_assemble","description":"Assemble a tab (current tab by default) into the machine.","inputSchema":{"type":"object","properties":{"index":{"type":"integer","minimum":0}},"additionalProperties":false}},
+{"name":"assembler_run","description":"Assemble a tab (current tab by default) and run it.","inputSchema":{"type":"object","properties":{"index":{"type":"integer","minimum":0}},"additionalProperties":false}},
 {"name":"assembler_result","description":"Result of the last assembly: errors, symbols, listing, memory and run address.","inputSchema":{"type":"object","properties":{},"additionalProperties":false}},
 {"name":"assembler_save","description":"Save an assembler tab to its file, or to path when given.","inputSchema":{"type":"object","properties":{"index":{"type":"integer","minimum":0},"path":{"type":"string"}},"additionalProperties":false}},
 {"name":"assembler_close","description":"Close an assembler tab without asking.","inputSchema":{"type":"object","properties":{"index":{"type":"integer","minimum":0}},"additionalProperties":false}},
@@ -345,17 +345,17 @@ QJsonObject McpServer::runCoreTool(const QString& name, const QJsonObject& raw, 
     }
     if (name == QLatin1String("machine_set_speed")) {
         found = true;
-        if (!args.has("percent"))
-            return errorResult(QStringLiteral("Missing required argument 'percent'"));
         const int percent = args.integer("percent", emulator->speedPercent());
         emulator->setSpeedPercent(percent);
         return textResult(status());
     }
     if (name == QLatin1String("machine_set_turbo")) {
         found = true;
-        if (!args.has("enabled"))
-            return errorResult(QStringLiteral("Missing required argument 'enabled'"));
-        emulator->setTurbo(args.boolean("enabled"));
+        QString error;
+        bool enabled = false;
+        if (!requireBool(args, "enabled", enabled, error))
+            return errorResult(error);
+        emulator->setTurbo(enabled);
         return textResult(status());
     }
     if (name == QLatin1String("machine_multiface_stop")) {
@@ -388,6 +388,8 @@ QJsonObject McpServer::runCoreTool(const QString& name, const QJsonObject& raw, 
         meta.insert(QStringLiteral("mime"), QStringLiteral("image/png"));
         if (args.has("save_path")) {
             const QString path = args.str("save_path");
+            if (path.isEmpty())
+                return errorResult(QStringLiteral("Argument 'save_path' must not be empty"));
             if (!image.save(path, "PNG"))
                 return errorResult(QStringLiteral("Cannot write %1").arg(path));
             meta.insert(QStringLiteral("saved"), path);
@@ -448,13 +450,19 @@ QJsonObject McpServer::runCoreTool(const QString& name, const QJsonObject& raw, 
         const auto set = [&](bool down) {
             emulator->withMachine([&](tuxape::Cpc& cpc) { cpc.keyboard().set(cpcKey, down); });
         };
+        const int keyId = static_cast<int>(cpcKey);
         if (action == QLatin1String("down")) {
+            ++tapGenerations_[keyId];
             set(true);
         } else if (action == QLatin1String("up")) {
+            ++tapGenerations_[keyId];
             set(false);
         } else {
+            const quint64 generation = ++tapGenerations_[keyId];
             set(true);
-            QTimer::singleShot(frames * 20, this, [this, cpcKey] {
+            QTimer::singleShot(frames * 20, this, [this, cpcKey, keyId, generation] {
+                if (tapGenerations_.value(keyId) != generation)
+                    return;
                 if (window_ && window_->emulator_)
                     window_->emulator_->withMachine([&](tuxape::Cpc& cpc) { cpc.keyboard().set(cpcKey, false); });
             });
@@ -467,6 +475,8 @@ QJsonObject McpServer::runCoreTool(const QString& name, const QJsonObject& raw, 
     }
     if (name == QLatin1String("input_amx_mouse")) {
         found = true;
+        if (args.has("enabled") && !args.value("enabled").isBool())
+            return errorResult(QStringLiteral("Argument 'enabled' must be a boolean"));
         const bool enable = args.boolean("enabled", true);
         if (!enable) {
             emulator->setAmxMouse(false);

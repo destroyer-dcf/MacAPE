@@ -108,6 +108,8 @@ QJsonObject McpServer::runMediaTool(const QString& name, const QJsonObject& raw,
         const QString path = args.requireString("path", error);
         if (!error.isEmpty())
             return errorResult(error);
+        if (path.trimmed().isEmpty())
+            return errorResult(QStringLiteral("Argument 'path' must not be empty"));
         const QString opened = discs->insert(drive, path);
         if (!opened.isEmpty())
             return errorResult(opened);
@@ -137,6 +139,9 @@ QJsonObject McpServer::runMediaTool(const QString& name, const QJsonObject& raw,
         const DiscManager::Info before = discs->info(drive);
         if (!before.present)
             return errorResult(QStringLiteral("There is no disc in drive %1").arg(QChar('A' + drive)));
+        if (before.readOnly)
+            return errorResult(QStringLiteral("The disc in drive %1 comes from a read-only file and cannot be saved")
+                                   .arg(QChar('A' + drive)));
         const QString error = discs->save(drive);
         if (!error.isEmpty())
             return errorResult(error);
@@ -154,6 +159,8 @@ QJsonObject McpServer::runMediaTool(const QString& name, const QJsonObject& raw,
         path = args.requireString("path", error);
         if (!error.isEmpty())
             return errorResult(error);
+        if (path.trimmed().isEmpty())
+            return errorResult(QStringLiteral("Argument 'path' must not be empty"));
         if (QFileInfo(path).suffix().isEmpty())
             path += QStringLiteral(".dsk");
         QString formatError;
@@ -256,6 +263,8 @@ QJsonObject McpServer::runMediaTool(const QString& name, const QJsonObject& raw,
         if (!error.isEmpty())
             return errorResult(error);
         const int user = args.integer("user", 0);
+        if (user < 0 || user > 15)
+            return errorResult(QStringLiteral("Argument 'user' must be 0 to 15"));
         QJsonObject o;
         emulator->withMachine([&](tuxape::Cpc& cpc) {
             tuxape::Disc* disc = cpc.fdc().drive(drive).disc.get();
@@ -324,6 +333,8 @@ QJsonObject McpServer::runMediaTool(const QString& name, const QJsonObject& raw,
         if (!bytesFromArgs(args, data, error))
             return errorResult(error);
         const int user = args.integer("user", 0);
+        if (user < 0 || user > 15)
+            return errorResult(QStringLiteral("Argument 'user' must be 0 to 15"));
         bool written = false;
         emulator->withMachine([&](tuxape::Cpc& cpc) {
             tuxape::Disc* disc = cpc.fdc().drive(drive).disc.get();
@@ -377,6 +388,8 @@ QJsonObject McpServer::runMediaTool(const QString& name, const QJsonObject& raw,
         if (!error.isEmpty())
             return errorResult(error);
         const int user = args.integer("user", 0);
+        if (user < 0 || user > 15)
+            return errorResult(QStringLiteral("Argument 'user' must be 0 to 15"));
         bool changed = false;
         QString resultName = fileName;
         emulator->withMachine([&](tuxape::Cpc& cpc) {
@@ -451,6 +464,8 @@ QJsonObject McpServer::runMediaTool(const QString& name, const QJsonObject& raw,
         const QString path = args.requireString("path", error);
         if (!error.isEmpty())
             return errorResult(error);
+        if (path.trimmed().isEmpty())
+            return errorResult(QStringLiteral("Argument 'path' must not be empty"));
         const auto bytes = tuxape::readFile(path.toStdString());
         if (!bytes)
             return errorResult(QStringLiteral("Cannot read %1").arg(path));
@@ -503,9 +518,16 @@ QJsonObject McpServer::runMediaTool(const QString& name, const QJsonObject& raw,
             if (!args.has("block"))
                 return errorResult(QStringLiteral("seek_block needs 'block'"));
             const int block = args.integer("block", 0);
+            if (block < 0)
+                return errorResult(QStringLiteral("Argument 'block' must be 0 or more"));
+            const size_t count = emulator->withMachine([](tuxape::Cpc& cpc) {
+                return cpc.tape().tape().blocks().size();
+            });
+            if (static_cast<size_t>(block) > count)
+                return errorResult(QStringLiteral("Block %1 is out of range; the tape has %2 blocks (0 to %2)")
+                                       .arg(block).arg(count));
             emulator->withMachine([&](tuxape::Cpc& cpc) {
-                const size_t count = cpc.tape().tape().blocks().size();
-                cpc.tape().seekBlock(static_cast<size_t>(std::clamp(block, 0, static_cast<int>(count))), cpc.microseconds());
+                cpc.tape().seekBlock(static_cast<size_t>(block), cpc.microseconds());
             });
         } else {
             emulator->withMachine([&](tuxape::Cpc& cpc) {
@@ -556,6 +578,8 @@ QJsonObject McpServer::runMediaTool(const QString& name, const QJsonObject& raw,
         const QString path = args.requireString("path", error);
         if (!error.isEmpty())
             return errorResult(error);
+        if (path.trimmed().isEmpty())
+            return errorResult(QStringLiteral("Argument 'path' must not be empty"));
         emulator->withMachine([](tuxape::Cpc& cpc) { cpc.tape().record(cpc.microseconds()); });
         window_->tapeRecording_ = path;
         if (window_->tapeDialog_)
@@ -608,6 +632,8 @@ QJsonObject McpServer::runMediaTool(const QString& name, const QJsonObject& raw,
         const QString path = args.requireString("path", error);
         if (!error.isEmpty())
             return errorResult(error);
+        if (path.trimmed().isEmpty())
+            return errorResult(QStringLiteral("Argument 'path' must not be empty"));
         const std::vector<uint8_t> bytes = window_->snapshotBytes();
         if (!tuxape::writeFile(path.toStdString(), bytes))
             return errorResult(QStringLiteral("Cannot write %1").arg(path));
@@ -686,6 +712,8 @@ QJsonObject McpServer::runMediaTool(const QString& name, const QJsonObject& raw,
         const QString path = args.requireString("path", error);
         if (!error.isEmpty())
             return errorResult(error);
+        if (path.trimmed().isEmpty())
+            return errorResult(QStringLiteral("Argument 'path' must not be empty"));
         emulator->startSessionRecording(args.boolean("from_cold_reset", false));
         sessionFile_ = path;
         window_->sessionPath_ = path;
@@ -723,6 +751,8 @@ QJsonObject McpServer::runMediaTool(const QString& name, const QJsonObject& raw,
         found = true;
         if (emulator->playingSession())
             return errorResult(QStringLiteral("A session is already playing"));
+        if (emulator->recordingSession())
+            return errorResult(QStringLiteral("Stop the session recording first (session_record_stop)"));
         QString error;
         const QString path = args.requireString("path", error);
         if (!error.isEmpty())

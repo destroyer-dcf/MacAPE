@@ -229,7 +229,7 @@ if(TUXAPE_BUILD_APP)
     add_executable(user_folder user_folder.cpp)
     target_link_libraries(user_folder PRIVATE tuxape_app)
     add_test(NAME user_folder COMMAND user_folder)
-    foreach(test gui_smoke gui_discs gui_sound gui_avi gui_snapshot gui_setup gui_tools gui_library gui_tape gui_plus gui_debugger gui_session gui_disceditor gui_assembler gui_registers gui_breakpoints gui_memtools gui_graphics gui_crt gui_multiface gui_theme gui_plugins gui_language gui_filedialogs gui_printer gui_keys gui_fdc gui_gotek gui_c4cpc mcp)
+    foreach(test gui_smoke gui_discs gui_sound gui_avi gui_snapshot gui_setup gui_tools gui_library gui_tape gui_plus gui_debugger gui_session gui_disceditor gui_assembler gui_registers gui_breakpoints gui_memtools gui_graphics gui_crt gui_multiface gui_theme gui_plugins gui_language gui_filedialogs gui_printer gui_keys gui_fdc gui_gotek gui_c4cpc mcp mcp_exhaustive)
         add_executable(${test} ${test}.cpp)
         target_link_libraries(${test} PRIVATE tuxape_app Qt6::Test)
         add_test(NAME ${test} COMMAND ${test})
@@ -243,6 +243,8 @@ if(TUXAPE_BUILD_APP)
         TUXAPE_WINAPE_DIR="${PROJECT_SOURCE_DIR}/reference/WinAPE20B2")
     add_dependencies(mcp macape-mcp)
     target_compile_definitions(mcp PRIVATE MACAPE_MCP_BIN="$<TARGET_FILE:macape-mcp>")
+    add_dependencies(mcp_exhaustive macape-mcp)
+    target_compile_definitions(mcp_exhaustive PRIVATE MACAPE_MCP_BIN="$<TARGET_FILE:macape-mcp>")
 
     # The model plugin of sdk/template, built and tested as an author builds
     # it, against this sdk/: the example given to others stays a right one.

@@ -45,10 +45,11 @@ private:
     QQueue<Request> queue_;
     bool busy_ = false;
     QString sessionFile_;  // where the running session recording will go
+    QHash<int, quint64> tapGenerations_;  // last tap per CPC key; older timers do nothing
 
     void enqueue(QLocalSocket* socket, const QJsonObject& object);
     void processQueue();
-    void dispatch(QLocalSocket* socket, const QJsonObject& object);
+    void dispatch(QPointer<QLocalSocket> socket, const QJsonObject& object);
     void send(QLocalSocket* socket, const QJsonObject& object);
     void sendResult(QLocalSocket* socket, const QJsonValue& id, const QJsonObject& result);
     void sendError(QLocalSocket* socket, const QJsonValue& id, int code, const QString& message);

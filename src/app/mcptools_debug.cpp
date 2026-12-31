@@ -5,6 +5,7 @@
 
 #include <QJsonArray>
 #include <QJsonObject>
+#include <QStringList>
 
 #include "debuggerdialog.h"
 #include "emulator.h"
@@ -148,6 +149,21 @@ QJsonObject McpServer::runDebugTool(const QString& name, const QJsonObject& raw,
         }
         if (!ok)
             return errorResult(QStringLiteral("Argument 'value' is not a valid number"));
+        const QStringList sixteenBit = {QStringLiteral("AF"), QStringLiteral("BC"), QStringLiteral("DE"),
+                                        QStringLiteral("HL"), QStringLiteral("AF'"), QStringLiteral("BC'"),
+                                        QStringLiteral("DE'"), QStringLiteral("HL'"), QStringLiteral("IX"),
+                                        QStringLiteral("IY"), QStringLiteral("SP"), QStringLiteral("PC")};
+        const QStringList eightBit = {QStringLiteral("I"), QStringLiteral("R"), QStringLiteral("F"),
+                                      QStringLiteral("FLAGS")};
+        const QStringList boolean = {QStringLiteral("IFF"), QStringLiteral("INTS"), QStringLiteral("INTERRUPTS")};
+        if (sixteenBit.contains(regName) && value > 0xFFFF)
+            return errorResult(QStringLiteral("Register %1 must be 0 to 65535").arg(regName));
+        if (eightBit.contains(regName) && value > 0xFF)
+            return errorResult(QStringLiteral("Register %1 must be 0 to 255").arg(regName));
+        if (regName == QLatin1String("IM") && value > 2)
+            return errorResult(QStringLiteral("Register IM must be 0, 1 or 2"));
+        if (boolean.contains(regName) && value > 1)
+            return errorResult(QStringLiteral("Register %1 must be true/false or 0/1").arg(regName));
         bool known = false;
         emulator->withMachine([&](tuxape::Cpc& cpc) {
             auto& z80 = cpc.cpu();
@@ -334,7 +350,9 @@ QJsonObject McpServer::runDebugTool(const QString& name, const QJsonObject& raw,
         if (!requireUInt(args, "address", address, error) || address > 0xFFFF)
             return errorResult(error.isEmpty() ? QStringLiteral("Address must be 0 to 65535") : error);
         const QString condition = args.str("condition");
-        const int passCount = std::max(0, args.integer("pass_count", 0));
+        const int passCount = args.integer("pass_count", 0);
+        if (passCount < 0)
+            return errorResult(QStringLiteral("Argument 'pass_count' must be 0 or more"));
         if (!condition.isEmpty() && !emulator->conditionValid(condition.toStdString()))
             return errorResult(QStringLiteral("Invalid breakpoint condition: %1").arg(condition));
         std::set<uint16_t> addresses = emulator->breakpoints();
@@ -385,8 +403,11 @@ QJsonObject McpServer::runDebugTool(const QString& name, const QJsonObject& raw,
         point.address = static_cast<uint16_t>(address);
         point.size = size;
         point.write = args.boolean("write", false);
+        const int passCount = args.integer("pass_count", 0);
+        if (passCount < 0)
+            return errorResult(QStringLiteral("Argument 'pass_count' must be 0 or more"));
         point.props.condition = condition.toStdString();
-        point.props.passCount = std::max(0, args.integer("pass_count", 0));
+        point.props.passCount = passCount;
         auto breaks = emulator->memoryBreaks();
         breaks.push_back(point);
         emulator->setMemoryBreaks(breaks);
@@ -443,15 +464,21 @@ QJsonObject McpServer::runDebugTool(const QString& name, const QJsonObject& raw,
         const QString condition = args.str("condition");
         if (!condition.isEmpty() && !emulator->conditionValid(condition.toStdString()))
             return errorResult(QStringLiteral("Invalid breakpoint condition: %1").arg(condition));
+        const QString filter = args.str("filter");
+        if (!filter.isEmpty() && !emulator->conditionValid(filter.toStdString()))
+            return errorResult(QStringLiteral("Invalid I/O breakpoint filter: %1").arg(filter));
+        const int passCount = args.integer("pass_count", 0);
+        if (passCount < 0)
+            return errorResult(QStringLiteral("Argument 'pass_count' must be 0 or more"));
         Emulator::IoBreak point;
         point.description = args.str("description").toStdString();
-        point.filter = args.str("filter").toStdString();
+        point.filter = filter.toStdString();
         point.port = static_cast<uint16_t>(port);
         point.mask = static_cast<uint16_t>(mask);
         point.input = args.boolean("input", true);
         point.output = args.boolean("output", true);
         point.props.condition = condition.toStdString();
-        point.props.passCount = std::max(0, args.integer("pass_count", 0));
+        point.props.passCount = passCount;
         auto breaks = emulator->ioBreaks();
         breaks.push_back(point);
         emulator->setIoBreaks(breaks);
@@ -487,9 +514,10 @@ QJsonObject McpServer::runDebugTool(const QString& name, const QJsonObject& raw,
     }
     if (name == QLatin1String("breakpoints_set_enabled")) {
         found = true;
-        if (!args.has("enabled"))
-            return errorResult(QStringLiteral("Missing required argument 'enabled'"));
-        const bool enabled = args.boolean("enabled");
+        QString error;
+        bool enabled = false;
+        if (!requireBool(args, "enabled", enabled, error))
+            return errorResult(error);
         emulator->setBreakpointsEnabled(enabled);
         QJsonObject o;
         o.insert(QStringLiteral("enabled"), emulator->breakpointsEnabled());
@@ -497,9 +525,10 @@ QJsonObject McpServer::runDebugTool(const QString& name, const QJsonObject& raw,
     }
     if (name == QLatin1String("debugger_set_break_instructions")) {
         found = true;
-        if (!args.has("enabled"))
-            return errorResult(QStringLiteral("Missing required argument 'enabled'"));
-        const bool enabled = args.boolean("enabled");
+        QString error;
+        bool enabled = false;
+        if (!requireBool(args, "enabled", enabled, error))
+            return errorResult(error);
         emulator->setBreakInstructions(enabled);
         QJsonObject o;
         o.insert(QStringLiteral("enabled"), emulator->breakInstructions());

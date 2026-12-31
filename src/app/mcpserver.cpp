@@ -5,11 +5,13 @@
 #include <QJsonParseError>
 #include <QLocalServer>
 #include <QLocalSocket>
+#include <QStringList>
 #include <QTimer>
 
 #include "emulator.h"
 #include "mainwindow.h"
 #include "mcpsocket.h"
+#include "mcputil.h"
 #include "core/version.h"
 
 McpServer::McpServer(MainWindow* window, QObject* parent)
@@ -73,8 +75,14 @@ void McpServer::stop()
     server_->deleteLater();
     server_ = nullptr;
     QLocalServer::removeServer(path);
+    const QList<QLocalSocket*> sockets = buffers_.keys();
     buffers_.clear();
     queue_.clear();
+    for (QLocalSocket* socket : sockets) {
+        socket->disconnect(this);
+        socket->abort();
+        socket->deleteLater();
+    }
 }
 
 void McpServer::onNewConnection()
@@ -103,8 +111,12 @@ void McpServer::onReadyRead()
             continue;
         QJsonParseError parse;
         const QJsonDocument document = QJsonDocument::fromJson(line, &parse);
-        if (parse.error != QJsonParseError::NoError || !document.isObject()) {
+        if (parse.error != QJsonParseError::NoError) {
             sendError(socket, QJsonValue(), -32700, QStringLiteral("Parse error"));
+            continue;
+        }
+        if (!document.isObject()) {
+            sendError(socket, QJsonValue(), -32600, QStringLiteral("Invalid Request"));
             continue;
         }
         enqueue(socket, document.object());
@@ -171,7 +183,7 @@ void McpServer::sendError(QLocalSocket* socket, const QJsonValue& id, int code, 
     send(socket, response);
 }
 
-void McpServer::dispatch(QLocalSocket* socket, const QJsonObject& object)
+void McpServer::dispatch(QPointer<QLocalSocket> socket, const QJsonObject& object)
 {
     const bool hasId = object.contains(QStringLiteral("id"));
     const QJsonValue id = object.value(QStringLiteral("id"));
@@ -187,7 +199,9 @@ void McpServer::dispatch(QLocalSocket* socket, const QJsonObject& object)
     if (method == QLatin1String("initialize")) {
         const QJsonObject params = object.value(QStringLiteral("params")).toObject();
         QString protocol = params.value(QStringLiteral("protocolVersion")).toString();
-        if (protocol.isEmpty())
+        static const QStringList supported = {
+            QStringLiteral("2025-06-18"), QStringLiteral("2025-03-26"), QStringLiteral("2024-11-05")};
+        if (!supported.contains(protocol))
             protocol = QStringLiteral("2025-06-18");
         QJsonObject tools;
         tools.insert(QStringLiteral("listChanged"), false);
@@ -239,11 +253,32 @@ void McpServer::dispatch(QLocalSocket* socket, const QJsonObject& object)
                 sendError(socket, id, -32602, QStringLiteral("Tool arguments must be an object"));
             return;
         }
+        const QString toolName = nameValue.toString();
+        QJsonObject schema;
+        for (const QJsonValue& value : toolsList()) {
+            const QJsonObject tool = value.toObject();
+            if (tool.value(QStringLiteral("name")).toString() == toolName) {
+                schema = tool.value(QStringLiteral("inputSchema")).toObject();
+                break;
+            }
+        }
+        if (schema.isEmpty()) {
+            if (hasId)
+                sendError(socket, id, -32602, QStringLiteral("Unknown tool: %1").arg(toolName));
+            return;
+        }
+        const QJsonObject callArguments = arguments.toObject();
+        QString argumentError;
+        if (!mcputil::validateSchema(schema, callArguments, QString(), argumentError)) {
+            if (hasId)
+                sendError(socket, id, -32602, QStringLiteral("Invalid arguments: %1").arg(argumentError));
+            return;
+        }
         bool found = false;
-        const QJsonObject result = handleToolCall(nameValue.toString(), arguments.toObject(), found);
+        const QJsonObject result = handleToolCall(toolName, callArguments, found);
         if (!found) {
             if (hasId)
-                sendError(socket, id, -32602, QStringLiteral("Unknown tool: %1").arg(nameValue.toString()));
+                sendError(socket, id, -32602, QStringLiteral("Unknown tool: %1").arg(toolName));
             return;
         }
         if (hasId)
