@@ -113,9 +113,11 @@ QJsonObject McpServer::runAssemblerTool(const QString& name, const QJsonObject& 
     const bool isAssemble = name == QLatin1String("assembler_assemble");
     const bool isRun = name == QLatin1String("assembler_run");
     const bool isResult = name == QLatin1String("assembler_result");
+    const bool isSave = name == QLatin1String("assembler_save");
     const bool isClose = name == QLatin1String("assembler_close");
     const bool isOptions = name == QLatin1String("assembler_set_options");
-    if (!isOpen && !isSetText && !isGetText && !isAssemble && !isRun && !isResult && !isClose && !isOptions)
+    if (!isOpen && !isSetText && !isGetText && !isAssemble && !isRun && !isResult && !isSave && !isClose
+        && !isOptions)
         return {};
     found = true;
     AssemblerDialog* assembler = window_->assemblerInstance();
@@ -187,6 +189,19 @@ QJsonObject McpServer::runAssemblerTool(const QString& name, const QJsonObject& 
         o.insert(QStringLiteral("information"), assembler->information());
         o.insert(QStringLiteral("tab"), tabInfo(assembler, assembler->currentFile()));
         return textResult(o);
+    }
+    if (isSave) {
+        const int index = args.has("index") ? args.integer("index", -1) : assembler->currentFile();
+        if (index < 0 || index >= assembler->fileCount())
+            return errorResult(QStringLiteral("No assembler tab at index %1").arg(index));
+        QString path = args.str("path");
+        if (path.isEmpty())
+            path = assembler->filePath(index);
+        if (path.isEmpty())
+            return errorResult(QStringLiteral("This tab has no file name; give 'path'"));
+        if (!assembler->saveFileAs(index, path, false))
+            return errorResult(QStringLiteral("Cannot write %1").arg(path));
+        return textResult(tabInfo(assembler, index));
     }
     if (isClose) {
         const int index = args.has("index") ? args.integer("index", -1) : assembler->currentFile();

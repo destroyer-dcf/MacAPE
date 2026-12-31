@@ -87,7 +87,7 @@ Exemple pour un client MCP :
 ```
 
 Les outils couvrent l'état de la machine, la capture d'écran PNG et le texte
-de l'écran, la saisie (Auto-Type, touches CPC, joystick, souris AMX), les
+de l'écran, la saisie (Auto-Type, touches CPC, souris AMX), les
 disquettes et fichiers CP/M, la cassette, les snapshots et sessions, le
 débogueur (registres, mémoire, désassemblage, symboles, points d'arrêt) et
 l'assembleur. Les opérations longues ont un délai maximal et les erreurs

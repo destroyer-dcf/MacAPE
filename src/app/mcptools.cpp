@@ -10,7 +10,6 @@
 
 #include "assemblerdialog.h"
 #include "emulator.h"
-#include "hostjoystick.h"
 #include "mainwindow.h"
 #include "mcputil.h"
 
@@ -35,9 +34,8 @@ const char kToolsJson[] = R"JSON([
 {"name":"screen_text","description":"Read the text shown on the CPC screen.","inputSchema":{"type":"object","properties":{},"additionalProperties":false}},
 {"name":"input_type","description":"Type text on the CPC keyboard using Auto Type; waits for completion or timeout.","inputSchema":{"type":"object","properties":{"text":{"type":"string"},"timeout_ms":{"type":"integer","minimum":1,"maximum":60000,"default":5000}},"required":["text"],"additionalProperties":false}},
 {"name":"input_key","description":"Press, release or tap one CPC key by name (e.g. Enter, Space, A, JoyFire1).","inputSchema":{"type":"object","properties":{"key":{"type":"string"},"action":{"type":"string","enum":["tap","down","up"],"default":"tap"},"frames":{"type":"integer","minimum":1,"maximum":200,"default":4}},"required":["key"],"additionalProperties":false}},
-{"name":"input_joystick","description":"Set virtual joystick bits (1 up, 2 down, 4 left, 8 right, 16 fire1, 32 fire2, 64 fire3). 0 releases.","inputSchema":{"type":"object","properties":{"bits":{"type":"integer","minimum":0,"maximum":127}},"required":["bits"],"additionalProperties":false}},
-{"name":"input_amx_mouse","description":"Move/click the AMX mouse (buttons: bit0 left, bit1 right, bit2 middle).","inputSchema":{"type":"object","properties":{"dx":{"type":"integer"},"dy":{"type":"integer"},"buttons":{"type":"integer","minimum":0,"maximum":7}},"additionalProperties":false}},
-{"name":"input_release_all","description":"Release all held keys and joystick directions.","inputSchema":{"type":"object","properties":{},"additionalProperties":false}},
+{"name":"input_amx_mouse","description":"Move/click the AMX mouse (buttons: bit0 left, bit1 right, bit2 middle); enabled=false turns AMX mouse mode off.","inputSchema":{"type":"object","properties":{"dx":{"type":"integer"},"dy":{"type":"integer"},"buttons":{"type":"integer","minimum":0,"maximum":7},"enabled":{"type":"boolean","default":true}},"additionalProperties":false}},
+{"name":"input_release_all","description":"Release all held CPC keys, including Joy keys.","inputSchema":{"type":"object","properties":{},"additionalProperties":false}},
 {"name":"disc_list","description":"List the discs in all drives.","inputSchema":{"type":"object","properties":{},"additionalProperties":false}},
 {"name":"disc_insert","description":"Insert a disc image into a drive.","inputSchema":{"type":"object","properties":{"drive":{"type":"string","description":"A-D or 0-3"},"path":{"type":"string"}},"required":["drive","path"],"additionalProperties":false}},
 {"name":"disc_eject","description":"Remove the disc from a drive.","inputSchema":{"type":"object","properties":{"drive":{"type":"string"}},"required":["drive"],"additionalProperties":false}},
@@ -85,7 +83,7 @@ const char kToolsJson[] = R"JSON([
 {"name":"breakpoint_io_list","description":"List I/O port breakpoints.","inputSchema":{"type":"object","properties":{},"additionalProperties":false}},
 {"name":"breakpoint_io_add","description":"Add an I/O port breakpoint.","inputSchema":{"type":"object","properties":{"port":{"description":"Port"},"mask":{"description":"Port mask, default 0xFFFF"},"input":{"type":"boolean","default":true},"output":{"type":"boolean","default":true},"description":{"type":"string"},"filter":{"type":"string"},"condition":{"type":"string"},"pass_count":{"type":"integer","minimum":0,"default":0}},"required":["port"],"additionalProperties":false}},
 {"name":"breakpoint_io_remove","description":"Remove an I/O breakpoint by index or port.","inputSchema":{"type":"object","properties":{"index":{"type":"integer","minimum":0},"port":{"description":"Port"}},"additionalProperties":false}},
-{"name":"debugger_set_enabled","description":"Enable or disable all breakpoints.","inputSchema":{"type":"object","properties":{"enabled":{"type":"boolean"}},"required":["enabled"],"additionalProperties":false}},
+{"name":"breakpoints_set_enabled","description":"Enable or disable all breakpoints.","inputSchema":{"type":"object","properties":{"enabled":{"type":"boolean"}},"required":["enabled"],"additionalProperties":false}},
 {"name":"debugger_set_break_instructions","description":"Enable or disable pausing on ED FF break instructions.","inputSchema":{"type":"object","properties":{"enabled":{"type":"boolean"}},"required":["enabled"],"additionalProperties":false}},
 {"name":"debug_run_until_stopped","description":"Run the machine until a breakpoint/step stops it or the timeout expires.","inputSchema":{"type":"object","properties":{"timeout_ms":{"type":"integer","minimum":1,"maximum":60000,"default":5000}},"additionalProperties":false}},
 {"name":"debug_step","description":"Single-step while paused; set over=true to step over calls.","inputSchema":{"type":"object","properties":{"over":{"type":"boolean","default":false}},"additionalProperties":false}},
@@ -95,6 +93,7 @@ const char kToolsJson[] = R"JSON([
 {"name":"assembler_assemble","description":"Assemble the current tab into the machine.","inputSchema":{"type":"object","properties":{},"additionalProperties":false}},
 {"name":"assembler_run","description":"Assemble the current tab and run it.","inputSchema":{"type":"object","properties":{},"additionalProperties":false}},
 {"name":"assembler_result","description":"Result of the last assembly: errors, symbols, listing, memory and run address.","inputSchema":{"type":"object","properties":{},"additionalProperties":false}},
+{"name":"assembler_save","description":"Save an assembler tab to its file, or to path when given.","inputSchema":{"type":"object","properties":{"index":{"type":"integer","minimum":0},"path":{"type":"string"}},"additionalProperties":false}},
 {"name":"assembler_close","description":"Close an assembler tab without asking.","inputSchema":{"type":"object","properties":{"index":{"type":"integer","minimum":0}},"additionalProperties":false}},
 {"name":"assembler_set_options","description":"Set assembler options: library_path, push_pc_on_run, hide_output.","inputSchema":{"type":"object","properties":{"library_path":{"type":"string"},"push_pc_on_run":{"type":"boolean"},"hide_output":{"type":"boolean"}},"additionalProperties":false}}
 ])JSON";
@@ -466,22 +465,15 @@ QJsonObject McpServer::runCoreTool(const QString& name, const QJsonObject& raw, 
         o.insert(QStringLiteral("frames"), frames);
         return textResult(o);
     }
-    if (name == QLatin1String("input_joystick")) {
-        found = true;
-        if (!args.has("bits"))
-            return errorResult(QStringLiteral("Missing required argument 'bits'"));
-        const int bits = args.integer("bits", 0);
-        if (bits < 0 || bits > 127)
-            return errorResult(QStringLiteral("Joystick bits must be 0 to 127"));
-        // The host pad is not polled while MCP drives the joystick.
-        emulator->setJoystickEnabled(false);
-        emulator->applyJoystick(static_cast<unsigned>(bits));
-        QJsonObject o;
-        o.insert(QStringLiteral("bits"), bits);
-        return textResult(o);
-    }
     if (name == QLatin1String("input_amx_mouse")) {
         found = true;
+        const bool enable = args.boolean("enabled", true);
+        if (!enable) {
+            emulator->setAmxMouse(false);
+            QJsonObject o;
+            o.insert(QStringLiteral("enabled"), false);
+            return textResult(o);
+        }
         if (!emulator->amxMouse())
             emulator->setAmxMouse(true);
         const int dx = args.integer("dx", 0);
@@ -501,7 +493,6 @@ QJsonObject McpServer::runCoreTool(const QString& name, const QJsonObject& raw, 
     if (name == QLatin1String("input_release_all")) {
         found = true;
         emulator->releaseAllKeys();
-        emulator->applyJoystick(0);
         QJsonObject o;
         o.insert(QStringLiteral("released"), true);
         return textResult(o);

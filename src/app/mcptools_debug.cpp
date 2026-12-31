@@ -485,7 +485,7 @@ QJsonObject McpServer::runDebugTool(const QString& name, const QJsonObject& raw,
         o.insert(QStringLiteral("breakpoints"), ioBreaksJson(emulator));
         return textResult(o);
     }
-    if (name == QLatin1String("debugger_set_enabled")) {
+    if (name == QLatin1String("breakpoints_set_enabled")) {
         found = true;
         if (!args.has("enabled"))
             return errorResult(QStringLiteral("Missing required argument 'enabled'"));

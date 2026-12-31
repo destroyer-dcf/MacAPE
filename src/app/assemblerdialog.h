@@ -127,7 +127,7 @@ public:
     // Saving asks for a name when the file has none. False if it could not
     // be written or the user gave up.
     bool saveFile(int index);
-    bool saveFileAs(int index, const QString& path);
+    bool saveFileAs(int index, const QString& path, bool showError = true);
     bool saveAll();
     // Asks first about changes not saved; false if the user cancels.
     bool closeFile(int index);

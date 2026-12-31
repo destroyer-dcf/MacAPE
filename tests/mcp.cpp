@@ -176,10 +176,12 @@ int main(int argc, char* argv[])
         const QJsonObject tools = rpc.request(QStringLiteral("tools/list")).value(QStringLiteral("result")).toObject();
         const QJsonArray list = tools.value(QStringLiteral("tools")).toArray();
         CHECK(list.size() >= 70);
-        bool foundStatus = false, foundAsm = false, foundReadOnly = false;
+        bool foundStatus = false, foundAsm = false, foundReadOnly = false, foundJoystick = false;
         for (const QJsonValue& value : list) {
             const QJsonObject tool = value.toObject();
             const QString name = tool.value(QStringLiteral("name")).toString();
+            if (name == QLatin1String("input_joystick"))
+                foundJoystick = true;
             if (name == QLatin1String("macape_status")) {
                 foundStatus = true;
                 foundReadOnly = tool.value(QStringLiteral("annotations")).toObject().value(QStringLiteral("readOnlyHint")).toBool();
@@ -189,6 +191,7 @@ int main(int argc, char* argv[])
                 foundAsm = true;
         }
         CHECK(foundStatus && foundAsm && foundReadOnly);
+        CHECK(!foundJoystick);
     }
 
     // ---- status and screen ----
@@ -362,6 +365,12 @@ int main(int argc, char* argv[])
         }, 5000));
         const QJsonObject textBack = dataOf(rpc.call(QStringLiteral("assembler_get_text")));
         CHECK(textBack.value(QStringLiteral("text")).toString().contains(QStringLiteral("ld a,#42")));
+        const QString savedPath = folder.filePath("program.asm");
+        QJsonObject save;
+        save.insert(QStringLiteral("index"), 0);
+        save.insert(QStringLiteral("path"), savedPath);
+        CHECK(!isErrorResult(rpc.call(QStringLiteral("assembler_save"), save)));
+        CHECK(QFileInfo::exists(savedPath));
         QJsonObject close;
         close.insert(QStringLiteral("index"), 0);
         CHECK(!isErrorResult(rpc.call(QStringLiteral("assembler_close"), close)));

@@ -810,7 +810,7 @@ bool AssemblerDialog::saveFile(int index)
     return saveFileAs(index, path);
 }
 
-bool AssemblerDialog::saveFileAs(int index, const QString& path)
+bool AssemblerDialog::saveFileAs(int index, const QString& path, bool showError)
 {
     if (index < 0 || index >= fileCount() || path.isEmpty())
         return false;
@@ -821,7 +821,8 @@ bool AssemblerDialog::saveFileAs(int index, const QString& path)
     const QByteArray data = text.toLatin1();
     QFile file(path);
     if (!file.open(QIODevice::WriteOnly) || file.write(data) != data.size()) {
-        QMessageBox::warning(this, windowTitle(), tr("Cannot write %1.").arg(QDir::toNativeSeparators(path)));
+        if (showError)
+            QMessageBox::warning(this, windowTitle(), tr("Cannot write %1.").arg(QDir::toNativeSeparators(path)));
         return false;
     }
     source.path = QFileInfo(path).absoluteFilePath();
