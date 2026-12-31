@@ -34,7 +34,7 @@ Registro de las mejoras hechas sobre TuxAPE para adaptarlo a macOS.
 
 - Eliminada la pequeña muesca negra en la última fila del borde azul del modo Whole Raster: la línea parcial de VSYNC se pinta negra en la vista, sin tocar el core.
 
-## Soporte MCP (fase 1)
+## Soporte MCP (fases 1 y 2)
 
 - Ajuste **Permitir automatización local (MCP)** en Ajustes ▸ General, desactivado por defecto; se guarda en `[MCP] Enabled` de `MacAPE.ini` y arranca o para el servidor sin reiniciar.
 - Servidor local en la app con `QLocalServer` sobre socket Unix solo del usuario (`MACAPE_MCP_SOCKET` o `macape-<uid>.sock` en temporal), permisos `0600`; sin HTTP ni puertos de red.
@@ -42,7 +42,17 @@ Registro de las mejoras hechas sobre TuxAPE para adaptarlo a macOS.
 - Validación estricta de argumentos contra el esquema JSON de cada herramienta (tipos, obligatorios, enums, mínimos/máximos, claves desconocidas rechazadas) con error `-32602`; al apagar MCP se cierran también los clientes conectados.
 - 76 herramientas de fase 1: estado de máquina, reset/pausa/paso/paso sobre/run-to/velocidad/turbo/Multiface, captura PNG y texto de pantalla, Auto-Type, teclas CPC, ratón AMX, discos y ficheros CP/M (crear, insertar, expulsar, guardar, formatear, flip, swap, listar/leer/escribir/borrar/renombrar/atributos), cinta (insertar, expulsar, control, bloques, grabar CDT), snapshots y sesiones, depurador (registros, memoria, desensamblado, símbolos, breakpoints de código/memoria/IO, espera hasta parada y paso) y ensamblador (abrir, editar, guardar, ensamblar, ejecutar, resultado, cerrar, opciones); `assembler_assemble` y `assembler_run` aceptan `index` de pestaña.
 - Puente stdio `macape-mcp` en `MacAPE.app/Contents/MacOS/macape-mcp`, con `QtNetwork` empaquetado, rpath en todos los ejecutables y errores claros si la app no está escuchando.
-- Traducciones es/fr de los textos nuevos; pruebas `tests/mcp.cpp` (servidor y puente stdio) y `tests/mcp_exhaustive.cpp` (protocolo, las 76 herramientas, errores de validación, estado, desconexión y puente sin app).
+- 47 herramientas de fase 2 (total 123):
+  - Expansiones/cartuchos: `cartridge_insert`, `cartridge_eject`, `machine_configure` (modelo, RAM, ROMs, Multiface, tarjetas), `c4cpc_config`, `dandanator_config`, `xmem_write_roms`, `xmem_flash_info`, `gotek_status`, `gotek_set_drive`, `gotek_set_key`, `gotek_press`.
+  - Gráficos: `graphics_view` (PNG + metadatos), `graphics_set_view`, `graphics_select`, `graphics_selection` (PNG/texto/bytes), `graphics_mark_as_data`, `graphics_mark_data_clear`.
+  - Librería: `library_search` (consulta, tipos, máquina, categoría, orden, límite), `library_categories`, `library_insert` (título/ruta, unidad), `library_set_folders`.
+  - Grabaciones/medios: `recording_start`/`recording_stop` (WAV/YM/AVI), `screenshot_save`, `thumbnail_save` (reemplazar/añadir).
+  - Impresora/DMP2000: `printer_get_output`, `printer_clear_output`, `printer_set_mode`, `dmp2000_status`, `dmp2000_paper`, `printer_export_pdf`, `dmp2000_button`; la salida de ensamblador se conserva para MCP aunque la ventana la muestre.
+  - Ajustes/perfiles: `settings_get`, `settings_update` (claves seguras de vídeo, sonido, entrada, capturas, ensamblador y depurador), `profiles_list`, `profile_load` (mantiene MCP activo), `profile_save` (partes elegibles).
+  - Diagnóstico: `crtc_registers`, `asic_registers`, `fdc_status`, `fdc_log`, `timers_list`, `timers_clear`, `memory_search`, `memory_compare`, `memory_mark_data`.
+  - Plugins: `plugins_list` (solo lectura/estado).
+- `session_play` y `library_insert` reconocen sesiones WinAPE, resolviendo ROMs/cartucho/discos sin diálogos modales y devolviendo los elementos que faltan; `applySettings` admite modo silencioso para MCP y se añadieron variantes sin diálogo de cartuchos, C4CPC y sesiones WinAPE.
+- Traducciones es/fr de los textos nuevos; pruebas `tests/mcp.cpp` (servidor y puente stdio) y `tests/mcp_exhaustive.cpp` (protocolo, las 123 herramientas, errores de validación, estado, desconexión, WinAPE y puente sin app).
 - Pruebas exhaustivas MCP y correcciones: negociación de versión, `-32600` para JSON válido no objeto, cierre de clientes al parar, validación de esquema, carreras de `tap` en teclas, rangos de registros, filtro IO, `pass_count` negativo, guardado de disco de solo lectura, rutas vacías, `session_play` durante grabación, `seek_block` fuera de rango, usuarios CP/M 0-15, errores de almacenamiento del ensamblador y selección de pestaña al ensamblar/ejecutar.
 - Empaquetado macOS verificado con `macape-mcp` dentro de `Contents/MacOS` y `QtNetwork` resuelto por `@loader_path`/`@rpath`.
 

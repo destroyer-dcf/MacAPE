@@ -111,13 +111,17 @@ public:
     // discs a session of WinAPE's names to be looked for beside it first.
     bool playSessionData(std::span<const uint8_t> data, const QString& name, const QString& folder = QString());
     bool playWinApeSession(const tuxape::WinApeSession& session, const QString& name, const QString& folder);
+    QString playWinApeSessionImpl(const tuxape::WinApeSession& session, const QString& name, const QString& folder,
+                                  QStringList* missing, bool interactive);
     // Plugs a cartridge (a CPR file) in. The machine becomes a Plus if it
     // was not one, and starts afresh, as one does when its cartridge is
     // changed.
     bool insertCartridgeFile(const QString& path);
+    QString insertCartridgeFileImpl(const QString& path, bool reportErrors);
     // Takes the cartridge out and returns to the machine it was put into
     // (or a CPC 6128, if that is not known); it starts afresh.
     void ejectCartridge();
+    QString ejectCartridgeImpl(bool reportErrors);
     // Puts a Dandanator cartridge (a .des or .rom file) in the expansion
     // port, in a free place if it has none there, and starts the machine on
     // it. An empty string if done; else why not.
@@ -131,7 +135,7 @@ public:
 
     // Puts the user's settings into effect. The window starts with the
     // defaults; it is for the application to load the saved ones.
-    void applySettings(const Settings& settings);
+    QString applySettings(const Settings& settings, bool reportErrors = true);
     const Settings& settings() const { return settings_; }
 
     // TuxAPE's own: the windows where they were when TuxAPE last left
@@ -288,6 +292,7 @@ private:
     // The machine paused by itself, on a breakpoint or at the end of a step.
     void machineStopped();
     void showDebugger();
+    DebuggerDialog* debuggerInstance();
     void showAssembler();
     void showPrinter();
     // The DMP2000's window, there while one is on the printer's port.
@@ -300,6 +305,7 @@ private:
     // and switches (kept in the settings); its card chosen.
     void showC4cpc();
     void setC4cpc(bool fitted, QString card, int switches);
+    QString setC4cpcImpl(bool fitted, const QString& card, int switches, bool reportErrors);
     void chooseC4cpcCard();
     void showBreakpoints();
     void showDataAreas();
@@ -307,6 +313,7 @@ private:
     void showHelp();
     QString helpText() const;
     void showGraphics();
+    GraphicsDialog* graphicsInstance();
     void updateDebugActions();
     // Shows the Setup window on one of its pages (SetupDialog::Page).
     void showSetup(int page);

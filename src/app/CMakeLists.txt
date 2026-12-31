@@ -65,6 +65,8 @@ add_library(tuxape_app STATIC
     mcptools.cpp
     mcptools_asm.cpp
     mcptools_debug.cpp
+    mcptools_extra.cpp
+    mcptools_hw.cpp
     mcptools_media.cpp
     mcputil.h
     ${PROJECT_SOURCE_DIR}/sdk/plugin.h

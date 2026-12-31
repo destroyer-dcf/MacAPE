@@ -21,6 +21,7 @@
 #include "core/session.h"
 #include "core/snapshot.h"
 #include "core/tape.h"
+#include "core/winape_session.h"
 
 namespace {
 
@@ -760,7 +761,35 @@ QJsonObject McpServer::runMediaTool(const QString& name, const QJsonObject& raw,
         const auto bytes = tuxape::readFile(path.toStdString());
         if (!bytes)
             return errorResult(QStringLiteral("Cannot read %1").arg(path));
-        const auto session = tuxape::Session::parse(*bytes);
+        const std::span<const uint8_t> data{bytes->data(), bytes->size()};
+        if (tuxape::WinApeSession::isOne(data)) {
+            const auto win = tuxape::WinApeSession::parse(data);
+            if (!win)
+                return errorResult(QStringLiteral("%1 is not a valid WinAPE session file").arg(path));
+            QStringList missing;
+            const QString playError = window_->playWinApeSessionImpl(*win, path, QFileInfo(path).absolutePath(),
+                                                                     &missing, false);
+            if (!playError.isEmpty())
+                return errorResult(playError);
+            if (window_->playSessionAction_)
+                window_->playSessionAction_->setChecked(true);
+            if (window_->recordSessionAction_)
+                window_->recordSessionAction_->setChecked(false);
+            window_->updateDebugActions();
+            QJsonArray missingArray;
+            for (const QString& item : missing)
+                missingArray.append(item);
+            const auto [at, total] = emulator->playbackPosition();
+            QJsonObject o;
+            o.insert(QStringLiteral("path"), path);
+            o.insert(QStringLiteral("playing"), true);
+            o.insert(QStringLiteral("format"), QStringLiteral("winape"));
+            o.insert(QStringLiteral("position"), static_cast<int>(at));
+            o.insert(QStringLiteral("frames"), static_cast<int>(total));
+            o.insert(QStringLiteral("missing"), missingArray);
+            return textResult(o);
+        }
+        const auto session = tuxape::Session::parse(data);
         if (!session)
             return errorResult(QStringLiteral("%1 is not a TuxAPE/MacAPE session file").arg(path));
         QString playError;
@@ -775,6 +804,7 @@ QJsonObject McpServer::runMediaTool(const QString& name, const QJsonObject& raw,
         QJsonObject o;
         o.insert(QStringLiteral("path"), path);
         o.insert(QStringLiteral("playing"), true);
+        o.insert(QStringLiteral("format"), QStringLiteral("tuxape"));
         o.insert(QStringLiteral("position"), static_cast<int>(at));
         o.insert(QStringLiteral("frames"), static_cast<int>(total));
         return textResult(o);

@@ -188,6 +188,7 @@ bool Emulator::setPrinter(int mode, const QString& file)
                     std::lock_guard lock(printerMutex_);
                     first = printerBuffer_.isEmpty();
                     printerBuffer_ += static_cast<char>(character);
+                    printerCaptured_ += static_cast<char>(character);
                 }
                 // One notice is enough until the text has been taken.
                 if (first)
@@ -320,6 +321,21 @@ QByteArray Emulator::takePrinterOutput()
     std::lock_guard lock(printerMutex_);
     QByteArray text;
     text.swap(printerBuffer_);
+    return text;
+}
+
+QByteArray Emulator::peekPrinterOutput()
+{
+    std::lock_guard lock(printerMutex_);
+    return printerCaptured_;
+}
+
+QByteArray Emulator::clearPrinterOutput()
+{
+    std::lock_guard lock(printerMutex_);
+    QByteArray text;
+    text.swap(printerCaptured_);
+    printerBuffer_.clear();
     return text;
 }
 

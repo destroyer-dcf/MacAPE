@@ -46,6 +46,7 @@ private:
     bool busy_ = false;
     QString sessionFile_;  // where the running session recording will go
     QHash<int, quint64> tapGenerations_;  // last tap per CPC key; older timers do nothing
+    QHash<QString, QString> recordingPaths_;  // active recordings by kind
 
     void enqueue(QLocalSocket* socket, const QJsonObject& object);
     void processQueue();
@@ -60,4 +61,6 @@ private:
     QJsonObject runMediaTool(const QString& name, const QJsonObject& args, bool& found);
     QJsonObject runDebugTool(const QString& name, const QJsonObject& args, bool& found);
     QJsonObject runAssemblerTool(const QString& name, const QJsonObject& args, bool& found);
+    QJsonObject runHwTool(const QString& name, const QJsonObject& args, bool& found);
+    QJsonObject runExtraTool(const QString& name, const QJsonObject& args, bool& found);
 };

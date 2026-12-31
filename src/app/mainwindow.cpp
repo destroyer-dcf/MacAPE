@@ -1263,12 +1263,24 @@ void MainWindow::showC4cpc()
 
 void MainWindow::setC4cpc(bool fitted, QString card, int switches)
 {
+    setC4cpcImpl(fitted, card, switches, true);
+}
+
+QString MainWindow::setC4cpcImpl(bool fitted, const QString& cardIn, int switches, bool reportErrors)
+{
     Settings settings = settings_;
     settings.machine = emulator_->machine();
+    QString card = cardIn;
     // Its card, the first time: the one TuxAPE comes with.
     if (fitted && card.isEmpty())
         if (const QString ready = userFolder() + QStringLiteral("/c4cpc"); QFileInfo(ready).isDir())
             card = ready;
+    if (fitted && !card.isEmpty() && !QFileInfo(card).isDir()) {
+        const QString message = tr("%1 is not a folder: the C4CPC needs its micro SD card's folder").arg(card);
+        if (reportErrors)
+            report(message);
+        return message;
+    }
     const bool wasFitted = settings.machine.c4cpc && settings.machine.isPlus();
     // Put in or out, or another card: the machine is switched off and on.
     // The switches alone are read at the next reset, as on the cartridge.
@@ -1289,17 +1301,26 @@ void MainWindow::setC4cpc(bool fitted, QString card, int switches)
         // Out: the Plus's own cartridge in its place.
         settings.machine.cartridge = "CPC_PLUS.CPR";
     }
+    QString result;
     const QString error = emulator_->setupMachine(settings.machine, replug);
+    if (!error.isEmpty())
+        result = tr("%1.").arg(error.left(1).toUpper() + error.mid(1));
     if (fitted)
         emulator_->setCrtcType(tuxape::CrtcType::AsicPlus);
     settings_ = settings;
-    if (!settings_.save())
-        report(tr("Cannot save the settings to %1.").arg(QDir::toNativeSeparators(Settings::file())));
-    if (!error.isEmpty())
+    if (!settings_.save()) {
+        const QString saveError = tr("Cannot save the settings to %1.").arg(QDir::toNativeSeparators(Settings::file()));
+        if (reportErrors)
+            report(saveError);
+        else if (result.isEmpty())
+            result = saveError;
+    }
+    if (!error.isEmpty() && reportErrors)
         report(tr("%1.").arg(error.left(1).toUpper() + error.mid(1)));
     updateCartridgeActions();
     if (c4cpcDialog_)
         c4cpcDialog_->refresh();
+    return result;
 }
 
 void MainWindow::chooseC4cpcCard()
@@ -1314,7 +1335,7 @@ void MainWindow::chooseC4cpcCard()
         setC4cpc(true, folder, machine.c4cpcSwitches);
 }
 
-void MainWindow::showGraphics()
+GraphicsDialog* MainWindow::graphicsInstance()
 {
     if (!graphics_) {
         graphics_ = new GraphicsDialog(emulator_, this);
@@ -1322,11 +1343,7 @@ void MainWindow::showGraphics()
         // "Mark as data": the debugger's disassembly shows the tiles as
         // bytes. The debugger need not be on the screen for that.
         connect(graphics_, &GraphicsDialog::dataMarked, this, [this](unsigned address, int size) {
-            if (!debugger_) {
-                showDebugger();
-                debugger_->hide();
-            }
-            debugger_->addDataArea(address, size);
+            debuggerInstance()->addDataArea(address, size);
         });
         // With the debugger's Any view, the tiles are looked for in the
         // memory that shows there: a cartridge's banks, a ROM, a RAM bank.
@@ -1337,6 +1354,12 @@ void MainWindow::showGraphics()
         for (const QPointer<QAction>& action : pluginTilesActions_)
             graphics_->addExtraAction(action);
     }
+    return graphics_;
+}
+
+void MainWindow::showGraphics()
+{
+    graphicsInstance();
     graphics_->show();
     graphics_->raise();
 }
@@ -1496,7 +1519,7 @@ void MainWindow::machineStopped()
         showDebugger();
 }
 
-void MainWindow::showDebugger()
+DebuggerDialog* MainWindow::debuggerInstance()
 {
     if (!debugger_) {
         debugger_ = new DebuggerDialog(emulator_, this);
@@ -1528,6 +1551,12 @@ void MainWindow::showDebugger()
             cursor.insertText(source);
         });
     }
+    return debugger_;
+}
+
+void MainWindow::showDebugger()
+{
+    debuggerInstance();
     debugger_->refresh();
     debugger_->show();
     // The machine stopped, or the window was asked for: the keys are the
@@ -1587,8 +1616,17 @@ void MainWindow::showAssembler()
     assembler->activateWindow();
 }
 
-void MainWindow::applySettings(const Settings& settings)
+QString MainWindow::applySettings(const Settings& settings, bool reportErrors)
 {
+    QStringList errors;
+    const auto fail = [&](const QString& error) {
+        if (error.isEmpty())
+            return;
+        if (reportErrors)
+            report(error);
+        else
+            errors.append(error);
+    };
     const bool romFolderChanged = settings.romFolder != settings_.romFolder;
     settings_ = settings;
     if (romFolderChanged) {
@@ -1606,8 +1644,7 @@ void MainWindow::applySettings(const Settings& settings)
         const bool otherCartridge = settings.machine.isPlus() != before.isPlus()
                                     || (before.isPlus() && settings.machine.cartridge != before.cartridge);
         const QString error = emulator_->setupMachine(settings.machine, otherCartridge);
-        if (!error.isEmpty())
-            report(tr("%1.").arg(error.left(1).toUpper() + error.mid(1)));
+        fail(error.isEmpty() ? QString() : tr("%1.").arg(error.left(1).toUpper() + error.mid(1)));
     }
     // Its red button is there to press only if the Multiface is.
     multifaceAction_->setEnabled(emulator_->hasMultiface());
@@ -1618,14 +1655,28 @@ void MainWindow::applySettings(const Settings& settings)
     // disc with changes in one of them is offered to be saved first; if
     // that is turned down, the drives stay.
     if (discs_->fourDrives() != settings.fourDrives) {
-        const bool keep = !settings.fourDrives && !(saveBeforeLeaving(2) && saveBeforeLeaving(3));
+        bool keep = false;
+        if (!settings.fourDrives) {
+            if (reportErrors) {
+                keep = !(saveBeforeLeaving(2) && saveBeforeLeaving(3));
+            } else {
+                for (int drive = 2; drive < DiscManager::kDrives; ++drive) {
+                    const DiscManager::Info info = discs_->info(drive);
+                    if (info.present && info.modified && !info.readOnly) {
+                        keep = true;
+                        fail(tr("The disc in drive %1: has unsaved changes").arg(driveLetter(drive)));
+                    }
+                }
+            }
+        }
         if (keep)
             settings_.fourDrives = true;
-        else
+        else {
             discs_->setFourDrives(settings.fourDrives);
-        for (int drive = 2; drive < DiscManager::kDrives; ++drive) {
-            driveMenu_[drive]->menuAction()->setVisible(discs_->fourDrives());
-            driveLedBox_[drive]->setVisible(discs_->fourDrives());
+            for (int drive = 2; drive < DiscManager::kDrives; ++drive) {
+                driveMenu_[drive]->menuAction()->setVisible(discs_->fourDrives());
+                driveLedBox_[drive]->setVisible(discs_->fourDrives());
+            }
         }
     }
     // The Gotek as the settings have it, its key with it.
@@ -1637,7 +1688,7 @@ void MainWindow::applySettings(const Settings& settings)
         else
             discs_->setGotek(-1);
         if (discs_->gotekDrive() >= 0 && !key.isEmpty() && QFileInfo(key).isDir())
-            report(discs_->setGotekKey(key));
+            fail(discs_->setGotekKey(key));
     }
     emulator_->setSpeedPercent(settings.speedPercent);
     emulator_->setTurbo(settings.turbo);
@@ -1663,7 +1714,7 @@ void MainWindow::applySettings(const Settings& settings)
     emulator_->setKeyboardSounds(settings.keyboardSounds);
     emulator_->setNoiseVolume(settings.noiseVolume);
     if (!emulator_->setPrinter(settings.printerMode, settings.printerFile))
-        report(dmp2000 ? tr("The DMP2000's typefaces were not found: DMP2000.ROM and DMP3160.ROM, in the ROM folder's "
+        fail(dmp2000 ? tr("The DMP2000's typefaces were not found: DMP2000.ROM and DMP3160.ROM, in the ROM folder's "
                             "printer folder.")
                        : tr("Cannot write what is printed to %1.").arg(QDir::toNativeSeparators(settings.printerFile)));
     updatePrinterWindow(dmp2000 && emulator_->hasDmp2000());
@@ -1682,11 +1733,12 @@ void MainWindow::applySettings(const Settings& settings)
         if (!mcp_->isRunning()) {
             QString error;
             if (!mcp_->start(&error))
-                report(tr("Cannot start local automation (MCP): %1").arg(error));
+                fail(tr("Cannot start local automation (MCP): %1").arg(error));
         }
     } else if (mcp_) {
         mcp_->stop();
     }
+    return errors.join(QLatin1Char('\n'));
 }
 
 void MainWindow::applyWindowOptions()
@@ -1958,6 +2010,19 @@ QString findNamedFile(const std::string& named, const QStringList& folders)
 // the session played all the same: many never read their disc again.
 bool MainWindow::playWinApeSession(const tuxape::WinApeSession& session, const QString& name, const QString& folder)
 {
+    const QString error = playWinApeSessionImpl(session, name, folder, nullptr, true);
+    if (error == QLatin1String("__cancelled__"))
+        return false;
+    if (!error.isEmpty()) {
+        report(error);
+        return false;
+    }
+    return true;
+}
+
+QString MainWindow::playWinApeSessionImpl(const tuxape::WinApeSession& session, const QString& name,
+                                          const QString& folder, QStringList* missingOut, bool interactive)
+{
     using tuxape::CpcModel;
     using tuxape::SnapshotMachine;
     QStringList folders{folder};
@@ -2012,29 +2077,52 @@ bool MainWindow::playWinApeSession(const tuxape::WinApeSession& session, const Q
         if (discs[drive].isEmpty())
             missing << tr("the disc %1").arg(QString::fromLatin1(named[drive]->c_str()));
     }
-    for (int drive = 0; drive < 2; ++drive)
-        if (!discs[drive].isEmpty() && !saveBeforeLeaving(drive))
-            return false;
-    if (!missing.isEmpty())
+    if (interactive) {
+        for (int drive = 0; drive < 2; ++drive)
+            if (!discs[drive].isEmpty() && !saveBeforeLeaving(drive))
+                return QStringLiteral("__cancelled__");
+    } else {
+        for (int drive = 0; drive < 2; ++drive) {
+            if (discs[drive].isEmpty())
+                continue;
+            const DiscManager::Info info = discs_->info(drive);
+            if (info.present && info.modified && !info.readOnly)
+                return tr("The disc in drive %1 has unsaved changes; save or eject it first")
+                    .arg(driveLetter(drive));
+        }
+    }
+    if (missingOut)
+        *missingOut = missing;
+    if (!missing.isEmpty() && interactive)
         report(tr("%1 was recorded with:\n\n%2\n\nwhich could not be found. It is played without, and may go wrong where "
                   "they are needed.")
                    .arg(name, missing.join("\n")));
 
     // Always from a cold start: what the snapshot does not hold is then
     // the same each time.
-    emulator_->setupMachine(config, true);
+    const QString setupError = emulator_->setupMachine(config, true);
+    if (!setupError.isEmpty()) {
+        const QString message = tr("%1.").arg(setupError.left(1).toUpper() + setupError.mid(1));
+        if (interactive)
+            report(message);
+        return message;
+    }
     for (int drive = 0; drive < 2; ++drive) {
         if (discs[drive].isEmpty())
             continue;
         const QString error = discs_->insert(drive, discs[drive]);
-        if (!error.isEmpty())
-            report(error);
+        if (!error.isEmpty()) {
+            if (interactive)
+                report(error);
+            else
+                return error;
+        }
     }
     QString error;
     const bool playing = emulator_->playWinApeSession(session, &error);
     if (!playing)
-        report(tr("Cannot play %1:\n%2.").arg(name, error));
-    return playing;
+        return tr("Cannot play %1:\n%2.").arg(name, error);
+    return {};
 }
 
 bool MainWindow::playSessionData(std::span<const uint8_t> data, const QString& name, const QString& folder)
@@ -2167,12 +2255,20 @@ void MainWindow::toggleYmRecording()
 
 bool MainWindow::insertCartridgeFile(const QString& path)
 {
+    return insertCartridgeFileImpl(path, true).isEmpty();
+}
+
+QString MainWindow::insertCartridgeFileImpl(const QString& path, bool reportErrors)
+{
+    const auto fail = [&](const QString& message) {
+        if (reportErrors)
+            report(message);
+        return message;
+    };
     const auto data = tuxape::readFile(path.toStdString());
     const auto cartridge = data ? tuxape::Cartridge::parseCpr(*data) : std::nullopt;
-    if (!cartridge) {
-        report(tr("%1 is not a cartridge image.").arg(QDir::toNativeSeparators(path)));
-        return false;
-    }
+    if (!cartridge)
+        return fail(tr("%1 is not a cartridge image.").arg(QDir::toNativeSeparators(path)));
     Settings settings = settings_;
     settings.machine = emulator_->machine();
     if (!settings.machine.isPlus()) {
@@ -2192,28 +2288,47 @@ bool MainWindow::insertCartridgeFile(const QString& path)
     // A cartridge takes the C4CPC's place.
     settings.machine.c4cpc = false;
     settings.crtcType = static_cast<int>(tuxape::CrtcType::AsicPlus);
+    QString result;
     const QString error = emulator_->setupMachine(settings.machine, true);
     emulator_->setCrtcType(tuxape::CrtcType::AsicPlus);
     settings_ = settings;
     cartridgeFolder_ = QFileInfo(path).absolutePath();
     lastProgram_ = path;
     if (!error.isEmpty())
-        report(tr("%1.").arg(error.left(1).toUpper() + error.mid(1)));
-    else if (cartridge->pages() > tuxape::Cartridge::kMaxPages && !settings_.machine.largeCartridges)
-        report(tr("This cartridge is of %1K: only its first 512K are used. \"Cartridges over 512K\", on the Memory "
-                  "page of the settings, gives the rest.")
-                   .arg(cartridge->pages() * 16));
-    if (!settings_.save())
-        report(tr("Cannot save the settings to %1.").arg(QDir::toNativeSeparators(Settings::file())));
+        result = fail(tr("%1.").arg(error.left(1).toUpper() + error.mid(1)));
+    else if (cartridge->pages() > tuxape::Cartridge::kMaxPages && !settings_.machine.largeCartridges) {
+        const QString warning = tr("This cartridge is of %1K: only its first 512K are used. \"Cartridges over 512K\", on the Memory "
+                                   "page of the settings, gives the rest.")
+                                    .arg(cartridge->pages() * 16);
+        if (reportErrors)
+            report(warning);
+    }
+    if (!settings_.save()) {
+        const QString saveError = tr("Cannot save the settings to %1.").arg(QDir::toNativeSeparators(Settings::file()));
+        if (reportErrors)
+            report(saveError);
+        else if (result.isEmpty())
+            result = saveError;
+    }
     updateCartridgeActions();
-    return error.isEmpty();
+    return result;
 }
 
 void MainWindow::ejectCartridge()
 {
+    ejectCartridgeImpl(true);
+}
+
+QString MainWindow::ejectCartridgeImpl(bool reportErrors)
+{
+    const auto fail = [&](const QString& message) {
+        if (reportErrors)
+            report(message);
+        return message;
+    };
     const tuxape::MachineConfig now = emulator_->machine();
     if (!now.isPlus() || now.c4cpc)
-        return;
+        return tr("There is no cartridge in the machine to eject");
     tuxape::MachineConfig machine = haveMachineBeforeCartridge_ ? machineBeforeCartridge_
                                                                 : tuxape::stockMachine(tuxape::CpcModel::Cpc6128);
     const int crtc = haveMachineBeforeCartridge_ ? crtcBeforeCartridge_ : 0;
@@ -2224,16 +2339,23 @@ void MainWindow::ejectCartridge()
     Settings settings = settings_;
     settings.machine = machine;
     settings.crtcType = crtc;
+    QString result;
     const QString error = emulator_->setupMachine(settings.machine, true);
     emulator_->setCrtcType(static_cast<tuxape::CrtcType>(settings.crtcType));
     settings_ = settings;
     haveMachineBeforeCartridge_ = false;
     if (!error.isEmpty())
-        report(tr("%1.").arg(error.left(1).toUpper() + error.mid(1)));
-    if (!settings_.save())
-        report(tr("Cannot save the settings to %1.").arg(QDir::toNativeSeparators(Settings::file())));
+        result = fail(tr("%1.").arg(error.left(1).toUpper() + error.mid(1)));
+    if (!settings_.save()) {
+        const QString saveError = tr("Cannot save the settings to %1.").arg(QDir::toNativeSeparators(Settings::file()));
+        if (reportErrors)
+            report(saveError);
+        else if (result.isEmpty())
+            result = saveError;
+    }
     updateCartridgeActions();
     screen_->setFocus();
+    return result;
 }
 
 void MainWindow::updateCartridgeActions()

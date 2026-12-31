@@ -135,6 +135,8 @@ public:
     // typefaces are not there (see dmp2000Fonts()).
     bool setPrinter(int mode, const QString& file);
     QByteArray takePrinterOutput();
+    QByteArray peekPrinterOutput();
+    QByteArray clearPrinterOutput();
 
     // The DMP2000 (Settings::PrinterHost), its DIP switches and its paper
     // given to setDmp2000() before setPrinter(). Its typefaces are read from
@@ -471,6 +473,7 @@ private:
     void dropDmp2000();   // no DMP2000 any more, nor what it did; the lock held
     std::mutex printerMutex_;
     QByteArray printerBuffer_;   // printed for the assembler, not yet taken
+    QByteArray printerCaptured_;  // all printed since last cleared (for MCP)
     std::set<uint16_t> breakpoints_;
     std::map<uint16_t, BreakProps> breakProps_;
     std::vector<MemoryBreak> memoryBreaks_;

@@ -289,7 +289,7 @@ int main(int argc, char* argv[])
     {
         const QJsonObject tools = rpc.request(QStringLiteral("tools/list")).value(QStringLiteral("result")).toObject();
         const QJsonArray list = tools.value(QStringLiteral("tools")).toArray();
-        CHECK_EQ(list.size(), 76);
+        CHECK_EQ(list.size(), 123);
         for (const QJsonValue& value : list) {
             const QJsonObject tool = value.toObject();
             const QString name = tool.value(QStringLiteral("name")).toString();
@@ -1725,6 +1725,462 @@ int main(int argc, char* argv[])
         QTest::qWait(40);
         CHECK(failed(callTool(QStringLiteral("session_record_stop"))));
         CHECK(!dataOf(callTool(QStringLiteral("session_status"))).value(QStringLiteral("recording")).toBool());
+    }
+
+    // ---- phase 2: hardware, diagnostics, graphics, library, media, printer, settings, plugins ----
+    {
+        // Diagnostics: CRTC, ASIC, FDC, timers, memory search/compare/mark.
+        const QJsonObject crtc = dataOf(callTool(QStringLiteral("crtc_registers")));
+        CHECK_EQ(crtc.value(QStringLiteral("registers")).toArray().size(), 32);
+        CHECK(crtc.contains(QStringLiteral("type_name")));
+        CHECK(crtc.contains(QStringLiteral("frame_line")));
+        const QJsonObject asic = dataOf(callTool(QStringLiteral("asic_registers")));
+        CHECK_EQ(asic.value(QStringLiteral("palette")).toArray().size(), 32);
+        CHECK_EQ(asic.value(QStringLiteral("sprites")).toArray().size(), 16);
+        CHECK_EQ(asic.value(QStringLiteral("channels")).toArray().size(), 3);
+        CHECK(asic.contains(QStringLiteral("unlocked")));
+        const QJsonObject fdc = dataOf(callTool(QStringLiteral("fdc_status")));
+        CHECK(fdc.value(QStringLiteral("phase")).isString());
+        CHECK_EQ(fdc.value(QStringLiteral("units")).toArray().size(), 4);
+        CHECK_EQ(fdc.value(QStringLiteral("drives")).toArray().size(), 4);
+        CHECK(fdc.contains(QStringLiteral("status_bits")));
+        const QJsonObject fdcLog = dataOf(callTool(QStringLiteral("fdc_log")));
+        CHECK(fdcLog.value(QStringLiteral("commands")).isArray());
+        CHECK(fdcLog.contains(QStringLiteral("commands_given")));
+        const QJsonObject timers0 = dataOf(callTool(QStringLiteral("timers_list")));
+        CHECK(timers0.value(QStringLiteral("timers")).isArray());
+        CHECK(!failed(callTool(QStringLiteral("timers_clear"))));
+
+        CHECK(!failed(callTool(QStringLiteral("memory_write"),
+                               obj({{QStringLiteral("address"), 0x9200}, {QStringLiteral("text"), QStringLiteral("UNIQUE-PATTERN")}}))));
+        CHECK(!failed(callTool(QStringLiteral("memory_write"),
+                               obj({{QStringLiteral("address"), 0x9300}, {QStringLiteral("text"), QStringLiteral("ABCD")}}))));
+        CHECK(!failed(callTool(QStringLiteral("memory_write"),
+                               obj({{QStringLiteral("address"), 0x9310}, {QStringLiteral("text"), QStringLiteral("ABXD")}}))));
+        const QJsonObject search = dataOf(callTool(QStringLiteral("memory_search"),
+                                                   obj({{QStringLiteral("text"), QStringLiteral("UNIQUE")},
+                                                        {QStringLiteral("address"), 0x9200},
+                                                        {QStringLiteral("length"), 32}})));
+        CHECK_EQ(search.value(QStringLiteral("count")).toInt(), 1);
+        CHECK_EQ(search.value(QStringLiteral("matches")).toArray().at(0).toObject().value(QStringLiteral("address")).toInt(), 0x9200);
+        CHECK(failed(callTool(QStringLiteral("memory_search"), obj({{QStringLiteral("text"), QString()}}))));
+        CHECK(failed(callTool(QStringLiteral("memory_search"), QJsonObject())));
+        CHECK(failed(callTool(QStringLiteral("memory_search"),
+                              obj({{QStringLiteral("text"), QStringLiteral("A")}, {QStringLiteral("length"), 70000}}))));
+        const QJsonObject compare = dataOf(callTool(QStringLiteral("memory_compare"),
+                                                    obj({{QStringLiteral("address_a"), 0x9300},
+                                                         {QStringLiteral("address_b"), 0x9310},
+                                                         {QStringLiteral("length"), 4}})));
+        CHECK(!compare.value(QStringLiteral("equal")).toBool());
+        CHECK_EQ(compare.value(QStringLiteral("count")).toInt(), 1);
+        CHECK_EQ(compare.value(QStringLiteral("differences")).toArray().at(0).toObject().value(QStringLiteral("offset")).toInt(), 2);
+        CHECK(failed(callTool(QStringLiteral("memory_compare"), QJsonObject())));
+        CHECK(failed(callTool(QStringLiteral("memory_compare"),
+                              obj({{QStringLiteral("address_a"), 0xFFFF},
+                                   {QStringLiteral("address_b"), 0x9300},
+                                   {QStringLiteral("length"), 4}}))));
+        CHECK(failed(callTool(QStringLiteral("memory_mark_data"), QJsonObject())));
+        const QJsonObject marked = dataOf(callTool(QStringLiteral("memory_mark_data"),
+                                                   obj({{QStringLiteral("address"), 0x9200}, {QStringLiteral("length"), 16}})));
+        CHECK_EQ(marked.value(QStringLiteral("data_areas")).toArray().size(), 1);
+        CHECK_EQ(marked.value(QStringLiteral("data_areas")).toArray().at(0).toObject().value(QStringLiteral("start")).toInt(), 0x9200);
+        CHECK(failed(callTool(QStringLiteral("memory_mark_data"),
+                              obj({{QStringLiteral("address"), 0x10000}, {QStringLiteral("length"), 1}}))));
+
+        // Graphics Finder tools.
+        const QJsonObject gview = callTool(QStringLiteral("graphics_view"),
+                                           obj({{QStringLiteral("mode"), 0}, {QStringLiteral("zoom"), 2},
+                                                {QStringLiteral("address"), 0xC000}, {QStringLiteral("width"), 2},
+                                                {QStringLiteral("height"), 8}, {QStringLiteral("encoding"), QStringLiteral("cpc")}}));
+        CHECK(!failed(gview));
+        {
+            const QJsonArray content = gview.value(QStringLiteral("result")).toObject().value(QStringLiteral("content")).toArray();
+            bool image = false;
+            for (const QJsonValue& value : content) {
+                const QJsonObject part = value.toObject();
+                if (part.value(QStringLiteral("type")).toString() == QLatin1String("image")) {
+                    CHECK(part.value(QStringLiteral("mimeType")).toString() == QLatin1String("image/png"));
+                    CHECK(QByteArray::fromBase64(part.value(QStringLiteral("data")).toString().toLatin1()).startsWith("\x89PNG"));
+                    image = true;
+                }
+            }
+            CHECK(image);
+        }
+        CHECK_EQ(dataOf(gview).value(QStringLiteral("width")).toInt(), 2);
+        CHECK_EQ(dataOf(gview).value(QStringLiteral("height")).toInt(), 8);
+        CHECK(dataOf(gview).value(QStringLiteral("tile_count")).toInt() >= 1);
+        const QJsonObject gset = dataOf(callTool(QStringLiteral("graphics_set_view"),
+                                                 obj({{QStringLiteral("mode"), 1}, {QStringLiteral("zoom"), 1},
+                                                      {QStringLiteral("address"), QStringLiteral("0xC100")},
+                                                      {QStringLiteral("encoding"), QStringLiteral("screen")}})));
+        CHECK_EQ(gset.value(QStringLiteral("mode")).toInt(), 1);
+        CHECK_EQ(gset.value(QStringLiteral("address")).toInt(), 0xC100);
+        CHECK(gset.value(QStringLiteral("encoding")).toString() == QStringLiteral("screen"));
+        CHECK(failed(callTool(QStringLiteral("graphics_set_view"), obj({{QStringLiteral("mode"), 9}}))));
+        CHECK(failed(callTool(QStringLiteral("graphics_select"), obj({{QStringLiteral("start"), 999999}}))));
+        CHECK(!failed(callTool(QStringLiteral("graphics_set_view"),
+                               obj({{QStringLiteral("mode"), 0}, {QStringLiteral("address"), 0xC000},
+                                    {QStringLiteral("width"), 2}, {QStringLiteral("height"), 8},
+                                    {QStringLiteral("encoding"), QStringLiteral("cpc")}}))));
+        const QJsonObject select = dataOf(callTool(QStringLiteral("graphics_select"),
+                                                   obj({{QStringLiteral("start"), 0}, {QStringLiteral("count"), 1}})));
+        CHECK(select.value(QStringLiteral("selected")).toBool());
+        CHECK_EQ(select.value(QStringLiteral("selection_count")).toInt(), 1);
+        const QJsonObject gsel = callTool(QStringLiteral("graphics_selection"),
+                                          obj({{QStringLiteral("merged"), true}}));
+        CHECK(!failed(gsel));
+        CHECK_EQ(dataOf(gsel).value(QStringLiteral("bytes")).toInt(), 16);
+        CHECK(QByteArray::fromHex(dataOf(gsel).value(QStringLiteral("bytes_hex")).toString().toLatin1()).size() == 16);
+        CHECK(dataOf(gsel).value(QStringLiteral("text")).toString().contains(QStringLiteral("db")));
+        const QJsonObject gmarks = dataOf(callTool(QStringLiteral("graphics_mark_as_data")));
+        CHECK(!gmarks.value(QStringLiteral("data_areas")).toArray().isEmpty());
+        const QJsonObject gclear = dataOf(callTool(QStringLiteral("graphics_mark_data_clear"),
+                                                   obj({{QStringLiteral("address"), 0xC000}, {QStringLiteral("length"), 16}})));
+        CHECK_EQ(gclear.value(QStringLiteral("cleared")).toInt(), 1);
+        CHECK_EQ(gclear.value(QStringLiteral("data_areas")).toArray().size(), 1);
+        const QJsonObject gclearAll = dataOf(callTool(QStringLiteral("graphics_mark_data_clear")));
+        CHECK_EQ(gclearAll.value(QStringLiteral("cleared")).toInt(), 1);
+        CHECK(gclearAll.value(QStringLiteral("data_areas")).toArray().isEmpty());
+        CHECK(!failed(callTool(QStringLiteral("graphics_select"), QJsonObject())));
+        CHECK(failed(callTool(QStringLiteral("graphics_selection"))));
+
+        // Library: folders, scan, search, categories, insert, thumbnails.
+        const QString libraryDir = folder.filePath(QStringLiteral("library"));
+        CHECK(QDir().mkpath(libraryDir));
+        const QJsonObject foldersSet = dataOf(callTool(QStringLiteral("library_set_folders"),
+                                                       obj({{QStringLiteral("folders"), QJsonArray{libraryDir}}})));
+        CHECK(foldersSet.value(QStringLiteral("saved")).toBool());
+        CHECK(failed(callTool(QStringLiteral("library_set_folders"),
+                              obj({{QStringLiteral("folders"), QStringLiteral("not-an-array")}}))));
+        const QString libDisc = libraryDir + QStringLiteral("/Testing Game (1990).dsk");
+        CHECK(!failed(callTool(QStringLiteral("disc_new_blank"),
+                               obj({{QStringLiteral("drive"), QStringLiteral("A")}, {QStringLiteral("path"), libDisc}}))));
+        CHECK(!failed(callTool(QStringLiteral("disc_eject"), obj({{QStringLiteral("drive"), QStringLiteral("A")}}))));
+        const QJsonObject libSearch = dataOf(callTool(QStringLiteral("library_search"),
+                                                      obj({{QStringLiteral("query"), QStringLiteral("Testing")}})));
+        CHECK_EQ(libSearch.value(QStringLiteral("count")).toInt(), 1);
+        const QJsonObject libEntry = libSearch.value(QStringLiteral("entries")).toArray().at(0).toObject();
+        CHECK(libEntry.value(QStringLiteral("title")).toString() == QStringLiteral("Testing Game"));
+        CHECK(libEntry.value(QStringLiteral("year")).toString() == QStringLiteral("1990"));
+        CHECK(libEntry.value(QStringLiteral("kind")).toString() == QStringLiteral("disc"));
+        CHECK(!dataOf(callTool(QStringLiteral("library_search"),
+                               obj({{QStringLiteral("query"), QStringLiteral("Testing")}, {QStringLiteral("machine"), QStringLiteral("plus")}})))
+                   .value(QStringLiteral("count")).toInt());
+        CHECK(!dataOf(callTool(QStringLiteral("library_search"),
+                               obj({{QStringLiteral("query"), QStringLiteral("Testing")}, {QStringLiteral("kinds"), QJsonArray{QStringLiteral("tape")}}})))
+                   .value(QStringLiteral("count")).toInt());
+        CHECK(failed(callTool(QStringLiteral("library_search"), obj({{QStringLiteral("limit"), 0}}))));
+        const QJsonObject libCats = dataOf(callTool(QStringLiteral("library_categories")));
+        CHECK_EQ(libCats.value(QStringLiteral("total")).toInt(), 1);
+        CHECK_EQ(libCats.value(QStringLiteral("categories")).toArray().size(), 8);
+        CHECK(failed(callTool(QStringLiteral("library_insert"), QJsonObject())));
+        CHECK(failed(callTool(QStringLiteral("library_insert"), obj({{QStringLiteral("title"), QStringLiteral("No Such Game")}}))));
+        const QJsonObject insertedLib = callTool(QStringLiteral("library_insert"),
+                                                 obj({{QStringLiteral("title"), QStringLiteral("Testing Game")},
+                                                      {QStringLiteral("drive"), QStringLiteral("B")}}));
+        CHECK(!failed(insertedLib));
+        CHECK(dataOf(insertedLib).value(QStringLiteral("inserted")).toBool());
+        CHECK(dataOf(insertedLib).value(QStringLiteral("drive")).toObject().value(QStringLiteral("present")).toBool());
+        const QJsonObject thumb = dataOf(callTool(QStringLiteral("thumbnail_save"),
+                                                  obj({{QStringLiteral("mode"), QStringLiteral("replace")}})));
+        CHECK(!thumb.value(QStringLiteral("path")).toString().isEmpty());
+        CHECK(QFileInfo::exists(thumb.value(QStringLiteral("path")).toString()));
+        const QJsonObject thumbAdd = dataOf(callTool(QStringLiteral("thumbnail_save"),
+                                                     obj({{QStringLiteral("mode"), QStringLiteral("add")}})));
+        CHECK(QFileInfo::exists(thumbAdd.value(QStringLiteral("path")).toString()));
+        CHECK(thumbAdd.value(QStringLiteral("added")).toBool());
+        CHECK(failed(callTool(QStringLiteral("thumbnail_save"), obj({{QStringLiteral("mode"), QStringLiteral("bogus")}}))));
+        CHECK(!failed(callTool(QStringLiteral("disc_eject"), obj({{QStringLiteral("drive"), QStringLiteral("B")}}))));
+        CHECK(failed(callTool(QStringLiteral("thumbnail_save"))));
+
+        // Recordings and screenshots.
+        CHECK(!failed(callTool(QStringLiteral("machine_run"))));
+        QTest::qWait(180);
+        for (const QString& kind : {QStringLiteral("wav"), QStringLiteral("ym"), QStringLiteral("avi")}) {
+            const QString recPath = folder.filePath(QStringLiteral("phase2.") + kind);
+            const QJsonObject started = callTool(QStringLiteral("recording_start"),
+                                                 obj({{QStringLiteral("kind"), kind}, {QStringLiteral("path"), recPath}}));
+            CHECK(!failed(started));
+            CHECK(dataOf(started).value(QStringLiteral("recording")).toBool());
+            CHECK(failed(callTool(QStringLiteral("recording_start"),
+                                  obj({{QStringLiteral("kind"), kind}, {QStringLiteral("path"), recPath}}))));
+            QTest::qWait(kind == QLatin1String("avi") ? 350 : 180);
+            const QJsonObject stopped = callTool(QStringLiteral("recording_stop"),
+                                                 obj({{QStringLiteral("kind"), kind}}));
+            CHECK(!failed(stopped));
+            CHECK(dataOf(stopped).value(QStringLiteral("stopped")).toArray().contains(kind));
+            CHECK(QFileInfo::exists(recPath));
+            CHECK(QFileInfo(recPath).size() > 0);
+        }
+        CHECK(failed(callTool(QStringLiteral("recording_start"), QJsonObject())));
+        CHECK(failed(callTool(QStringLiteral("recording_start"),
+                              obj({{QStringLiteral("kind"), QStringLiteral("ogg")}, {QStringLiteral("path"), folder.filePath(QStringLiteral("x"))}}))));
+        CHECK(failed(callTool(QStringLiteral("recording_start"),
+                              obj({{QStringLiteral("kind"), QStringLiteral("wav")},
+                                   {QStringLiteral("path"), folder.filePath(QStringLiteral("missing_dir/a.wav"))}}))));
+        CHECK(failed(callTool(QStringLiteral("recording_stop"))));
+        CHECK(failed(callTool(QStringLiteral("recording_stop"), obj({{QStringLiteral("kind"), QStringLiteral("wav")}}))));
+        const QString shot = folder.filePath(QStringLiteral("shot.png"));
+        const QJsonObject shotSaved = callTool(QStringLiteral("screenshot_save"),
+                                               obj({{QStringLiteral("path"), shot},
+                                                    {QStringLiteral("half_size"), true},
+                                                    {QStringLiteral("half_height"), true},
+                                                    {QStringLiteral("on_flyback"), true}}));
+        CHECK(!failed(shotSaved));
+        CHECK(QFileInfo::exists(shot));
+        CHECK(dataOf(shotSaved).value(QStringLiteral("bytes")).toInt() > 0);
+        QImage shotImage(shot);
+        CHECK(!shotImage.isNull());
+        CHECK_EQ(shotImage.width(), dataOf(shotSaved).value(QStringLiteral("width")).toInt());
+        CHECK_EQ(shotImage.height(), dataOf(shotSaved).value(QStringLiteral("height")).toInt());
+        CHECK(failed(callTool(QStringLiteral("screenshot_save"), QJsonObject())));
+        CHECK(failed(callTool(QStringLiteral("screenshot_save"), obj({{QStringLiteral("path"), QString()}}))));
+
+        // Printer and DMP2000.
+        CHECK_EQ(dataOf(callTool(QStringLiteral("printer_get_output"))).value(QStringLiteral("bytes")).toInt(), 0);
+        CHECK(!failed(callTool(QStringLiteral("printer_clear_output"))));
+        CHECK(!failed(callTool(QStringLiteral("printer_set_mode"), obj({{QStringLiteral("mode"), QStringLiteral("assembler")}}))));
+        emulator.withMachine([](tuxape::Cpc& cpc) {
+            for (const char c : QByteArray("HELLO\n")) {
+                cpc.out(0xEF00, static_cast<uint8_t>(c));
+                cpc.out(0xEF00, static_cast<uint8_t>(static_cast<uint8_t>(c) | 0x80));
+            }
+        });
+        const QJsonObject pout = callTool(QStringLiteral("printer_get_output"));
+        CHECK(!failed(pout));
+        CHECK(dataOf(pout).value(QStringLiteral("text")).toString() == QStringLiteral("HELLO\n"));
+        CHECK(dataOf(pout).value(QStringLiteral("bytes")).toInt() == 6);
+        const QJsonObject pclear = callTool(QStringLiteral("printer_clear_output"));
+        CHECK(!failed(pclear));
+        CHECK_EQ(dataOf(pclear).value(QStringLiteral("cleared")).toInt(), 6);
+        CHECK_EQ(dataOf(callTool(QStringLiteral("printer_get_output"))).value(QStringLiteral("bytes")).toInt(), 0);
+        const QString printerFile = folder.filePath(QStringLiteral("printer.txt"));
+        CHECK(!failed(callTool(QStringLiteral("printer_set_mode"),
+                               obj({{QStringLiteral("mode"), QStringLiteral("file")}, {QStringLiteral("file"), printerFile}}))));
+        emulator.withMachine([](tuxape::Cpc& cpc) {
+            for (const char c : QByteArray("FILEOUT")) {
+                cpc.out(0xEF00, static_cast<uint8_t>(c));
+                cpc.out(0xEF00, static_cast<uint8_t>(static_cast<uint8_t>(c) | 0x80));
+            }
+        });
+        CHECK(!failed(callTool(QStringLiteral("printer_set_mode"), obj({{QStringLiteral("mode"), QStringLiteral("disabled")}}))));
+        {
+            QFile file(printerFile);
+            CHECK(file.open(QIODevice::ReadOnly));
+            CHECK(file.readAll() == QByteArray("FILEOUT"));
+        }
+        CHECK(failed(callTool(QStringLiteral("printer_set_mode"), obj({{QStringLiteral("mode"), QStringLiteral("file")}}))));
+        CHECK(failed(callTool(QStringLiteral("printer_set_mode"), obj({{QStringLiteral("mode"), QStringLiteral("bogus")}}))));
+        const QJsonObject paperSet = callTool(QStringLiteral("dmp2000_paper"),
+                                              obj({{QStringLiteral("paper"), QStringLiteral("fanfold11")},
+                                                   {QStringLiteral("lever"), 3},
+                                                   {QStringLiteral("ds1"), 5},
+                                                   {QStringLiteral("ds2"), 33}}));
+        CHECK(!failed(paperSet));
+        CHECK(dataOf(paperSet).value(QStringLiteral("paper")).toString() == QStringLiteral("fanfold11"));
+        CHECK_EQ(dataOf(paperSet).value(QStringLiteral("lever")).toInt(), 3);
+        CHECK_EQ(dataOf(paperSet).value(QStringLiteral("ds1")).toInt(), 5);
+        CHECK_EQ(dataOf(paperSet).value(QStringLiteral("ds2")).toInt(), 33);
+        CHECK(failed(callTool(QStringLiteral("dmp2000_paper"), obj({{QStringLiteral("lever"), 9}}))));
+        const QJsonObject dmpMode = callTool(QStringLiteral("printer_set_mode"), obj({{QStringLiteral("mode"), QStringLiteral("dmp2000")}}));
+        const bool dmpAvailable = !failed(dmpMode);
+        const QJsonObject dmpSt = dataOf(callTool(QStringLiteral("dmp2000_status")));
+        CHECK_EQ(dmpSt.value(QStringLiteral("present")).toBool(), dmpAvailable);
+        CHECK(dmpSt.value(QStringLiteral("paper")).toString() == QStringLiteral("fanfold11"));
+        const QJsonObject dmpBtn = callTool(QStringLiteral("dmp2000_button"), obj({{QStringLiteral("button"), QStringLiteral("online")}}));
+        CHECK_EQ(!failed(dmpBtn), dmpAvailable);
+        CHECK(failed(callTool(QStringLiteral("dmp2000_button"), QJsonObject())));
+        CHECK(failed(callTool(QStringLiteral("printer_export_pdf"),
+                              obj({{QStringLiteral("path"), folder.filePath(QStringLiteral("print.pdf"))}}))));
+        CHECK(!failed(callTool(QStringLiteral("printer_set_mode"), obj({{QStringLiteral("mode"), QStringLiteral("disabled")}}))));
+
+        // Settings and profiles.
+        const QJsonObject sett = dataOf(callTool(QStringLiteral("settings_get")));
+        CHECK(sett.value(QStringLiteral("mcp_enabled")).toBool());
+        CHECK_EQ(sett.value(QStringLiteral("speed_percent")).toInt(), 1000);
+        CHECK(sett.value(QStringLiteral("machine")).isObject());
+        const QJsonObject upd = callTool(QStringLiteral("settings_update"),
+                                         obj({{QStringLiteral("speed_percent"), 250},
+                                              {QStringLiteral("turbo"), true},
+                                              {QStringLiteral("brightness"), 12},
+                                              {QStringLiteral("sound_volume"), 4},
+                                              {QStringLiteral("screenshot_folder"), folder.path()}}));
+        CHECK(!failed(upd));
+        CHECK(dataOf(upd).value(QStringLiteral("settings")).toObject().value(QStringLiteral("speed_percent")).toInt() == 250);
+        CHECK(dataOf(upd).value(QStringLiteral("settings")).toObject().value(QStringLiteral("turbo")).toBool());
+        CHECK(!failed(callTool(QStringLiteral("settings_update"),
+                               obj({{QStringLiteral("speed_percent"), 1000}, {QStringLiteral("turbo"), false},
+                                    {QStringLiteral("brightness"), 0}, {QStringLiteral("sound_volume"), 7}}))));
+        CHECK(failed(callTool(QStringLiteral("settings_update"), obj({{QStringLiteral("nope"), 1}}))));
+        CHECK(failed(callTool(QStringLiteral("settings_update"), obj({{QStringLiteral("speed_percent"), 4}}))));
+        CHECK(failed(callTool(QStringLiteral("settings_update"), obj({{QStringLiteral("turbo"), QStringLiteral("yes")}}))));
+        CHECK(dataOf(callTool(QStringLiteral("settings_get"))).value(QStringLiteral("mcp_enabled")).toBool());
+        const QJsonObject plist = dataOf(callTool(QStringLiteral("profiles_list")));
+        CHECK(plist.value(QStringLiteral("profiles")).isArray());
+        const QString profPath = folder.filePath(QStringLiteral("phase2.tpf"));
+        const QJsonObject psave = callTool(QStringLiteral("profile_save"),
+                                           obj({{QStringLiteral("path"), profPath},
+                                                {QStringLiteral("parts"), QJsonArray{QStringLiteral("crtc"), QStringLiteral("speed"), QStringLiteral("ram"), QStringLiteral("roms")}}}));
+        CHECK(!failed(psave));
+        CHECK(QFileInfo::exists(profPath));
+        CHECK(dataOf(psave).value(QStringLiteral("bytes")).toInt() > 0);
+        CHECK(!failed(callTool(QStringLiteral("profile_save"), obj({{QStringLiteral("path"), folder.filePath(QStringLiteral("phase2b.tpf"))}}))));
+        CHECK(failed(callTool(QStringLiteral("profile_save"), QJsonObject())));
+        const QJsonObject pload = callTool(QStringLiteral("profile_load"), obj({{QStringLiteral("path"), profPath}}));
+        CHECK(!failed(pload));
+        CHECK(dataOf(pload).value(QStringLiteral("loaded")).toBool());
+        CHECK(dataOf(callTool(QStringLiteral("settings_get"))).value(QStringLiteral("mcp_enabled")).toBool());
+        CHECK(failed(callTool(QStringLiteral("profile_load"), QJsonObject())));
+        CHECK(failed(callTool(QStringLiteral("profile_load"),
+                              obj({{QStringLiteral("path"), folder.filePath(QStringLiteral("missing.tpf"))}}))));
+        CHECK(failed(callTool(QStringLiteral("profile_load"),
+                              obj({{QStringLiteral("name"), QStringLiteral("No Such Profile")}}))));
+        const QJsonObject plugins = dataOf(callTool(QStringLiteral("plugins_list")));
+        CHECK(plugins.value(QStringLiteral("plugins")).isArray());
+        CHECK(plugins.value(QStringLiteral("count")).isDouble());
+        CHECK(plugins.contains(QStringLiteral("folder")));
+
+        // Expansions and cartridges.
+        const QString keyDir = folder.filePath(QStringLiteral("gotek-key"));
+        CHECK(QDir().mkpath(keyDir));
+        CHECK(!failed(callTool(QStringLiteral("gotek_status"))));
+        CHECK(!failed(callTool(QStringLiteral("gotek_set_key"), obj({{QStringLiteral("path"), keyDir}}))));
+        const QJsonObject gotekOn = callTool(QStringLiteral("gotek_set_drive"), obj({{QStringLiteral("drive"), QStringLiteral("A")}}));
+        CHECK(!failed(gotekOn));
+        CHECK(dataOf(gotekOn).value(QStringLiteral("drive")).toInt() == 0);
+        CHECK(dataOf(gotekOn).value(QStringLiteral("key_in")).toBool());
+        CHECK(!failed(callTool(QStringLiteral("gotek_press"), obj({{QStringLiteral("buttons"), QStringLiteral("left")}}))));
+        CHECK(!failed(callTool(QStringLiteral("gotek_press"), obj({{QStringLiteral("buttons"), QStringLiteral("both")}}))));
+        const QJsonObject gotekOff = callTool(QStringLiteral("gotek_set_drive"), obj({{QStringLiteral("drive"), QStringLiteral("none")}}));
+        CHECK(!failed(gotekOff));
+        CHECK(!dataOf(gotekOff).value(QStringLiteral("fitted")).toBool());
+        CHECK(failed(callTool(QStringLiteral("gotek_press"), obj({{QStringLiteral("buttons"), QStringLiteral("left")}}))));
+        CHECK(failed(callTool(QStringLiteral("gotek_set_drive"), obj({{QStringLiteral("drive"), QStringLiteral("Z")}}))));
+        CHECK(!failed(callTool(QStringLiteral("gotek_set_key"), obj({{QStringLiteral("path"), QString()}}))));
+        CHECK(failed(callTool(QStringLiteral("gotek_set_key"), obj({{QStringLiteral("path"), folder.filePath(QStringLiteral("no-key"))}}))));
+
+        const QString xmemFile = folder.filePath(QStringLiteral("xmem.flash"));
+        QJsonObject romItem;
+        romItem.insert(QStringLiteral("place"), 3);
+        romItem.insert(QStringLiteral("hex"), QStringLiteral("DEADBEEF"));
+        const QJsonObject xmemWrite = callTool(QStringLiteral("xmem_write_roms"),
+                                               obj({{QStringLiteral("roms"), QJsonArray{romItem}},
+                                                    {QStringLiteral("file"), xmemFile}}));
+        CHECK(!failed(xmemWrite));
+        CHECK(QFileInfo(xmemFile).size() == 512 * 1024);
+        const QJsonObject xmemInfo = dataOf(callTool(QStringLiteral("xmem_flash_info"), obj({{QStringLiteral("file"), xmemFile}})));
+        CHECK_EQ(xmemInfo.value(QStringLiteral("flash_bytes")).toInt(), 512 * 1024);
+        CHECK_EQ(xmemInfo.value(QStringLiteral("roms")).toArray().size(), 32);
+        CHECK(failed(callTool(QStringLiteral("xmem_write_roms"), obj({{QStringLiteral("roms"), QJsonArray{}}}))));
+        QJsonObject badRom;
+        badRom.insert(QStringLiteral("place"), 32);
+        badRom.insert(QStringLiteral("hex"), QStringLiteral("00"));
+        CHECK(failed(callTool(QStringLiteral("xmem_write_roms"), obj({{QStringLiteral("roms"), QJsonArray{badRom}}}))));
+        CHECK(failed(callTool(QStringLiteral("xmem_flash_info"),
+                              obj({{QStringLiteral("file"), folder.filePath(QStringLiteral("missing.flash"))}}))));
+
+        const QString dandanatorFile = folder.filePath(QStringLiteral("test.des"));
+        {
+            QFile file(dandanatorFile);
+            CHECK(file.open(QIODevice::WriteOnly));
+            file.write(QByteArray(0x4000, '\0'));
+        }
+        const QJsonObject ddn = callTool(QStringLiteral("dandanator_config"),
+                                         obj({{QStringLiteral("file"), dandanatorFile},
+                                              {QStringLiteral("boot"), QStringLiteral("slot31")},
+                                              {QStringLiteral("place"), 0}}));
+        CHECK(!failed(ddn));
+        CHECK(dataOf(ddn).value(QStringLiteral("dandanator_boot")).toString() == QStringLiteral("slot31"));
+        CHECK(dataOf(ddn).value(QStringLiteral("present")).toBool());
+        CHECK(dataOf(ddn).value(QStringLiteral("flash_bytes")).toInt() == 512 * 1024);
+        CHECK(failed(callTool(QStringLiteral("dandanator_config"),
+                              obj({{QStringLiteral("file"), folder.filePath(QStringLiteral("missing.des"))}}))));
+        CHECK(failed(callTool(QStringLiteral("dandanator_config"), obj({{QStringLiteral("place"), 9}}))));
+
+        const QString c4cpcDir = folder.filePath(QStringLiteral("c4cpc-card"));
+        CHECK(QDir().mkpath(c4cpcDir));
+        CHECK(failed(callTool(QStringLiteral("c4cpc_config"),
+                              obj({{QStringLiteral("fitted"), true}, {QStringLiteral("card"), folder.filePath(QStringLiteral("missing-card"))}}))));
+        const QJsonObject c4 = callTool(QStringLiteral("c4cpc_config"),
+                                        obj({{QStringLiteral("fitted"), true}, {QStringLiteral("card"), c4cpcDir},
+                                             {QStringLiteral("switches"), 5}}));
+        CHECK(!failed(c4));
+        CHECK(dataOf(c4).value(QStringLiteral("c4cpc")).toBool());
+        CHECK_EQ(dataOf(c4).value(QStringLiteral("c4cpc_switches")).toInt(), 5);
+        const QJsonObject c4off = callTool(QStringLiteral("c4cpc_config"), obj({{QStringLiteral("fitted"), false}}));
+        CHECK(!failed(c4off));
+        CHECK(!dataOf(c4off).value(QStringLiteral("c4cpc")).toBool());
+
+        const QString cartridgePath = QString::fromStdString(tuxape::findRom(std::string("CPC_PLUS.CPR"), tuxape::defaultRomDir()).string());
+        CHECK(QFileInfo::exists(cartridgePath));
+        const QString junkCartridge = folder.filePath(QStringLiteral("junk.cpr"));
+        {
+            QFile file(junkCartridge);
+            CHECK(file.open(QIODevice::WriteOnly));
+            file.write("not a cartridge");
+        }
+        CHECK(failed(callTool(QStringLiteral("cartridge_insert"), obj({{QStringLiteral("path"), junkCartridge}}))));
+        const QJsonObject cart = callTool(QStringLiteral("cartridge_insert"), obj({{QStringLiteral("path"), cartridgePath}}));
+        CHECK(!failed(cart));
+        CHECK(dataOf(cart).value(QStringLiteral("plus")).toBool());
+        CHECK(dataOf(cart).value(QStringLiteral("inserted")).toBool());
+        const QJsonObject ej = callTool(QStringLiteral("cartridge_eject"));
+        CHECK(!failed(ej));
+        CHECK(!dataOf(ej).value(QStringLiteral("plus")).toBool());
+        CHECK(failed(callTool(QStringLiteral("cartridge_eject"))));
+
+        const QJsonObject cfg = callTool(QStringLiteral("machine_configure"),
+                                         obj({{QStringLiteral("model"), QStringLiteral("cpc6128")},
+                                              {QStringLiteral("ram"), QStringLiteral("128k")},
+                                              {QStringLiteral("cards"), QJsonArray{QStringLiteral("xmem")}},
+                                              {QStringLiteral("xmem_switches"), obj({{QStringLiteral("boot_rom"), true},
+                                                                                      {QStringLiteral("rom_free"), true}})}}));
+        CHECK(!failed(cfg));
+        CHECK(dataOf(cfg).value(QStringLiteral("model")).toString().contains(QStringLiteral("6128")));
+        CHECK(dataOf(cfg).value(QStringLiteral("cards")).toArray().at(0).toString() == QStringLiteral("xmem"));
+        CHECK(dataOf(cfg).value(QStringLiteral("xmem_switches")).toObject().value(QStringLiteral("boot_rom")).toBool());
+        const QJsonObject restore = callTool(QStringLiteral("machine_configure"),
+                                             obj({{QStringLiteral("model"), QStringLiteral("cpc6128")}}));
+        CHECK(!failed(restore));
+        CHECK(dataOf(restore).value(QStringLiteral("model")).toString().contains(QStringLiteral("6128")));
+        CHECK(failed(callTool(QStringLiteral("machine_configure"), QJsonObject())));
+        CHECK(failed(callTool(QStringLiteral("machine_configure"), obj({{QStringLiteral("model"), QStringLiteral("cpc9999")}}))));
+    }
+
+    // ---- WinAPE session playback through session_play ----
+    {
+        const QString base = folder.filePath(QStringLiteral("winape-base.sna"));
+        const QJsonObject saved = callTool(QStringLiteral("snapshot_save"), obj({{QStringLiteral("path"), base}}));
+        CHECK(!failed(saved));
+        QFile baseFile(base);
+        CHECK(baseFile.open(QIODevice::ReadOnly));
+        QByteArray file = baseFile.readAll();
+        baseFile.close();
+        file.replace(0, 8, "RW - SNR");
+        const auto chunk = [&](const char* id, const QByteArray& data, bool toTheEnd = false) {
+            const quint32 length = toTheEnd ? 0xFFFFFFFFu : static_cast<quint32>(data.size());
+            file += QByteArray(id, 4);
+            for (int n = 0; n < 4; ++n)
+                file += static_cast<char>(length >> (8 * n));
+            file += data;
+        };
+        chunk("ROMS", QByteArray("A\0OS6128\0BASIC1-1\0\0\0\0\0\0\0AMSDOS\0\0\0\0\0\0\0\0\0", 39));
+        chunk("DSCA", QByteArray());
+        chunk("DSCB", QByteArray());
+        chunk("SNRV", QByteArray(1, '\1'));
+        chunk("SNR ", QByteArray(78, '\0') + QByteArray("\x32\x01\x2F\x05\x7F\xC8", 6), true);
+        const QString winSnr = folder.filePath(QStringLiteral("winape.snr"));
+        QFile winFile(winSnr);
+        CHECK(winFile.open(QIODevice::WriteOnly));
+        CHECK_EQ(winFile.write(file), static_cast<qlonglong>(file.size()));
+        winFile.close();
+        if (emulator.recordingSession())
+            CHECK(!failed(callTool(QStringLiteral("session_record_stop"))));
+        const QJsonObject played = callTool(QStringLiteral("session_play"), obj({{QStringLiteral("path"), winSnr}}));
+        CHECK(!failed(played));
+        CHECK(dataOf(played).value(QStringLiteral("format")).toString() == QStringLiteral("winape"));
+        CHECK(dataOf(played).value(QStringLiteral("playing")).toBool());
+        CHECK(!failed(callTool(QStringLiteral("session_stop"))));
     }
 
     // ---- every catalogued tool was called ----
