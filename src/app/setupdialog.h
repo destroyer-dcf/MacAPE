@@ -31,6 +31,7 @@ class QSpinBox;
 class QTableWidget;
 class QListWidget;
 class QStackedWidget;
+class QTabBar;
 class QTreeWidget;
 
 // WinAPE's Setup window: a profile selector above six pages of settings
@@ -339,11 +340,10 @@ private:
     QLabel* dandanatorLabel_ = nullptr;
     QString dandanatorFile_;
     QRadioButton* dandanatorBoot_[3] = {};
-    // Each card's frame folds under a title of its own: open while the card
-    // is in a place, closed when it is taken out, and as the user likes.
-    QToolButton* folds_[3] = {};
-    int foldFitted_[3] = {-1, -1, -1};
-    void setUnfolded(int which, bool open);
+    // The cards' settings as horizontal tabs; a card put in shows its tab.
+    QTabBar* expansionTabs_ = nullptr;
+    QStackedWidget* expansionStack_ = nullptr;
+    int cardFitted_[3] = {-1, -1, -1};
 };
 
 // The DMP2000's settings (Settings, Other, Printer, "DMP2000..."): its

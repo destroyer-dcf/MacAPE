@@ -4908,10 +4908,6 @@ Elige otras imágenes ROM en Ajustes &gt; Memoria.</translation>
         <translation>Un cartucho de 512K de memoria flash en 32 ranuras de 16K, en un archivo .des o .rom. Sus ranuras se muestran en lugar de la memoria de la máquina cuando un programa las pide, mediante instrucciones Z80 que el cartucho vigila; no se usan los números de ROM de la máquina. La máquina arranca en su ranura 0, o en su ranura 31 o sus propias ROM si se mantiene un botón pulsado. Lo que la máquina escribe en la flash se conserva en el archivo.</translation>
     </message>
     <message>
-        <source>Fold or unfold</source>
-        <translation>Plegar o desplegar</translation>
-    </message>
-    <message>
         <source>(empty)</source>
         <translation>(vacío)</translation>
     </message>

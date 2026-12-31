@@ -38,6 +38,7 @@
 #include <QStandardItemModel>
 #include <QStyledItemDelegate>
 #include <QTableWidget>
+#include <QTabBar>
 #include <QTemporaryDir>
 #include <QTest>
 #include <QTimer>
@@ -1052,17 +1053,17 @@ void testDandanatorFrame(const QString& folder)
     place->setCurrentIndex(item);
     emit place->activated(item);
     CHECK(dialog.card(1) == Card::Dandanator && box->isEnabled());
-    // Its frame opens as it is put in, and folds and unfolds at its title.
-    auto* fold = dialog.findChild<QToolButton*>("tbFoldDandanator");
-    CHECK(fold && fold->arrowType() == Qt::DownArrow && !box->isHidden());
-    if (fold) {
-        fold->click();
-        CHECK(fold->arrowType() == Qt::RightArrow && box->isHidden());
-        fold->click();
-        CHECK(fold->arrowType() == Qt::DownArrow && !box->isHidden());
+    // The cards are laid out as horizontal tabs; a card put in brings its tab forward.
+    auto* tabs = dialog.findChild<QTabBar*>("tbExpansionTabs");
+    CHECK(tabs && tabs->count() == 3 && tabs->tabText(0) == "X-MEM" && tabs->tabText(1) == "X-MASS"
+          && tabs->tabText(2) == "Dandanator");
+    CHECK(tabs && tabs->currentIndex() == 2 && !box->isHidden());
+    if (tabs) {
+        tabs->setCurrentIndex(0);
+        CHECK(box->isHidden());
+        tabs->setCurrentIndex(2);
+        CHECK(!box->isHidden());
     }
-    auto* xmemFold = dialog.findChild<QToolButton*>("tbFoldXMEM");
-    CHECK(xmemFold && xmemFold->arrowType() == Qt::RightArrow);
 
     // A cartridge of two slots: a program in slot 0, a ROM in slot 1.
     QByteArray image(2 * 16384, '\0');

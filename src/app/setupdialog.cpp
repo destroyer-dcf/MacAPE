@@ -42,6 +42,7 @@
 #include <QScrollArea>
 #include <QStackedWidget>
 #include <QTableWidget>
+#include <QTabBar>
 #include <QTextBrowser>
 #include <QToolButton>
 #include <QTreeWidget>
@@ -2830,26 +2831,22 @@ QWidget* SetupDialog::createExpansionsPage()
 
     auto* layout = new QVBoxLayout(page);
     layout->addWidget(board);
+    expansionTabs_ = new QTabBar;
+    expansionTabs_->setObjectName("tbExpansionTabs");
+    expansionTabs_->setDocumentMode(true);
+    expansionTabs_->setExpanding(false);
+    expansionTabs_->setDrawBase(false);
+    expansionStack_ = new QStackedWidget;
+    expansionStack_->setObjectName("swExpansionBodies");
     QGroupBox* bodies[3] = {xmemBox_, xmassBox_, dandanatorBox_};
-    const char* foldNames[3] = {"tbFoldXMEM", "tbFoldXMASS", "tbFoldDandanator"};
     for (int which = 0; which < 3; ++which) {
-        auto* fold = new QToolButton;
-        fold->setObjectName(foldNames[which]);
-        fold->setText(bodies[which]->title());
-        fold->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
-        fold->setAutoRaise(true);
-        fold->setToolTip(tr("Fold or unfold"));
-        QFont bold = fold->font();
-        bold.setBold(true);
-        fold->setFont(bold);
+        expansionTabs_->addTab(bodies[which]->title());
         bodies[which]->setTitle(QString());
-        folds_[which] = fold;
-        connect(fold, &QToolButton::clicked, this,
-                [this, which] { setUnfolded(which, folds_[which]->arrowType() != Qt::DownArrow); });
-        layout->addWidget(fold);
-        layout->addWidget(bodies[which]);
-        setUnfolded(which, false);
+        expansionStack_->addWidget(bodies[which]);
     }
+    connect(expansionTabs_, &QTabBar::currentChanged, expansionStack_, &QStackedWidget::setCurrentIndex);
+    layout->addWidget(expansionTabs_);
+    layout->addWidget(expansionStack_);
     layout->addStretch(1);
 
     // However many frames are open, the page scrolls rather than squeeze them.
@@ -2861,13 +2858,6 @@ QWidget* SetupDialog::createExpansionsPage()
     scroll->viewport()->setAutoFillBackground(false);
     page->setAutoFillBackground(false);
     return scroll;
-}
-
-void SetupDialog::setUnfolded(int which, bool open)
-{
-    QGroupBox* bodies[3] = {xmemBox_, xmassBox_, dandanatorBox_};
-    folds_[which]->setArrowType(open ? Qt::DownArrow : Qt::RightArrow);
-    bodies[which]->setVisible(open);
 }
 
 tuxape::Card SetupDialog::card(int place) const
@@ -3214,12 +3204,14 @@ void SetupDialog::updateCards()
     for (int place = 0; place < tuxape::kCardPlaces; ++place)
         dandanator = dandanator || card(place) == tuxape::Card::Dandanator;
     dandanatorBox_->setEnabled(dandanator);
-    // A card put in opens its frame, one taken out closes it.
+    // A card put in brings its tab forward.
     const bool fitted[3] = {xmem, xmass, dandanator};
     for (int which = 0; which < 3; ++which) {
-        if (foldFitted_[which] != static_cast<int>(fitted[which]))
-            setUnfolded(which, fitted[which]);
-        foldFitted_[which] = fitted[which];
+        if (cardFitted_[which] != static_cast<int>(fitted[which])) {
+            if (fitted[which] && expansionTabs_)
+                expansionTabs_->setCurrentIndex(which);
+            cardFitted_[which] = fitted[which];
+        }
     }
     if (xmass && xmassDisc_.isEmpty())
         setXmassDisc(Settings::xmassDiscFile());
