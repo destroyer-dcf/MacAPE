@@ -86,6 +86,10 @@ int main(int argc, char* argv[])
         for (const QString& folder : folders)
             if (qEnvironmentVariableIsEmpty(variable) && where->exists(folder))
                 qputenv(variable, QFile::encodeName(where->filePath(folder)));
+    // No ROMs beside the program (a development build): the user's own folder
+    // is the ROM folder too, unless another one was chosen or given.
+    if (qEnvironmentVariableIsEmpty("MACAPE_ROM_DIR") && own.exists("roms"))
+        qputenv("MACAPE_ROM_DIR", QFile::encodeName(own.filePath("roms")));
 
     // Filled when TuxAPE is to start again, once everything below is
     // closed and written.
