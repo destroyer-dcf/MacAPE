@@ -21,5 +21,5 @@ QString userFolder();
 // (no `home` yet), its folders and the files TuxAPE comes with; at the first
 // start of another `version`, the files it does not have yet, no folder
 // made again; otherwise nothing. The version done is kept in
-// home/.tuxape-version.
+// home/.macape-version.
 void fillUserFolder(const QString& program, const QString& home, const QString& version);

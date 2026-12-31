@@ -5,6 +5,7 @@
 
 #include <QCoreApplication>
 #include <QDir>
+#include <QFile>
 #include <QFileInfo>
 #include <QStandardPaths>
 
@@ -16,6 +17,17 @@
 namespace {
 
 QString g_file;
+
+// A file under TuxAPE's name, taken over by MacAPE: renamed once, the
+// first time the new name is asked for, so what was chosen is kept.
+QString migratedFile(const QString& path, const QString& legacy)
+{
+    if (!QFileInfo::exists(path) && QFileInfo::exists(legacy)) {
+        QDir().mkpath(QFileInfo(path).absolutePath());
+        QFile::rename(legacy, path);
+    }
+    return path;
+}
 
 constexpr const char* kConfiguration = "Configuration";
 constexpr const char* kDrives = "Drives";
@@ -57,10 +69,14 @@ QString Settings::file()
     if (!g_file.isEmpty())
         return g_file;
 #ifdef Q_OS_MACOS
-    if (QCoreApplication::applicationDirPath().endsWith("/Contents/MacOS"))
-        return QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + "/MacAPE/TuxAPE.ini";
+    if (QCoreApplication::applicationDirPath().endsWith("/Contents/MacOS")) {
+        const QString folder = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + "/MacAPE";
+        return migratedFile(folder + "/MacAPE.ini", folder + "/TuxAPE.ini");
+    }
 #endif
-    return QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + "/TuxAPE/TuxAPE.ini";
+    const QString folder = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + "/MacAPE";
+    const QString legacy = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + "/TuxAPE/TuxAPE.ini";
+    return migratedFile(folder + "/MacAPE.ini", legacy);
 }
 
 void Settings::setFile(const QString& path)
@@ -561,7 +577,8 @@ QString Settings::xmassDiscFile()
 
 QString Settings::keyMapFile()
 {
-    return QFileInfo(file()).absolutePath() + "/TuxAPE.kbd";
+    const QString folder = QFileInfo(file()).absolutePath();
+    return migratedFile(folder + "/MacAPE.kbd", folder + "/TuxAPE.kbd");
 }
 
 bool Settings::loadKeyMap(tuxape::KeyMap& map)

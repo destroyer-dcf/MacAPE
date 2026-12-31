@@ -75,7 +75,10 @@ void fillUserFolder(const QString& program, const QString& home, const QString& 
 {
     // Done when TuxAPE is installed: the first time it runs, and once more
     // with each new version (the files it brings), not at every start.
-    const QString mark = home + "/.tuxape-version";
+    const QString mark = home + "/.macape-version";
+    const QString legacyMark = home + "/.tuxape-version";
+    if (!QFileInfo::exists(mark) && QFileInfo::exists(legacyMark))
+        QFile::rename(legacyMark, mark);
     const bool first = !QFileInfo::exists(home);
     QFile done(mark);
     if (!first && done.open(QIODevice::ReadOnly) && QString::fromUtf8(done.readAll()).trimmed() == version)

@@ -16,7 +16,7 @@ class KeyMap;
 }
 
 // What the user chose in the Setup window, kept from one run to the next in
-// TuxAPE.ini. The file has the format of WinAPE.ini and uses its section and
+// MacAPE.ini. The file has the format of WinAPE.ini and uses its section and
 // key names wherever WinAPE has the same setting.
 struct Settings {
     int crtcType = 0;             // 0 to 4, numbered as in WinAPE
@@ -236,7 +236,7 @@ struct Settings {
 
     bool operator==(const Settings&) const = default;
 
-    // The file read and written: TuxAPE.ini in the user's configuration
+    // The file read and written: MacAPE.ini in the user's configuration
     // folder, unless a test has pointed it elsewhere.
     static QString file();
     static void setFile(const QString& path);
