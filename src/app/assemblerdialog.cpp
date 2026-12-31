@@ -36,7 +36,6 @@
 #include <QSet>
 #include <QSplitter>
 #include <QStackedWidget>
-#include <QStatusBar>
 #include <QSyntaxHighlighter>
 #include <QTabBar>
 #include <QTextBlock>
@@ -506,9 +505,12 @@ AssemblerDialog::AssemblerDialog(Emulator* emulator, QWidget* parent)
     splitter->setSizes({400, 48});
     layout->addWidget(splitter, 1);
 
-    auto* footer = new QStatusBar(this);
+    auto* footer = new QFrame(this);
     footer->setObjectName("assemblerFooter");
-    footer->setSizeGripEnabled(false);
+    footer->setFrameShape(QFrame::NoFrame);
+    auto* footerLayout = new QHBoxLayout(footer);
+    footerLayout->setContentsMargins(12, 4, 14, 4);
+    footerLayout->setSpacing(12);
     QFont footerFont = font();
     if (footerFont.pointSizeF() > 0)
         footerFont.setPointSizeF(footerFont.pointSizeF() * 0.9);
@@ -516,11 +518,12 @@ AssemblerDialog::AssemblerDialog(Emulator* emulator, QWidget* parent)
     position_->setObjectName("lPos");
     position_->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
     position_->setFont(footerFont);
+    position_->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Preferred);
     status_ = new QLabel;
     status_->setObjectName("lStatus");
     status_->setFont(footerFont);
-    footer->addWidget(status_, 1);
-    footer->addPermanentWidget(position_);
+    footerLayout->addWidget(status_, 1);
+    footerLayout->addWidget(position_);
     layout->addWidget(footer);
     resize(640, 520);
 
