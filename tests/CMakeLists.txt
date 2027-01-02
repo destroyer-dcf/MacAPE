@@ -246,6 +246,21 @@ if(TUXAPE_BUILD_APP)
     add_dependencies(mcp_exhaustive macape-mcp)
     target_compile_definitions(mcp_exhaustive PRIVATE MACAPE_MCP_BIN="$<TARGET_FILE:macape-mcp>")
 
+    # End to end: the real MacAPE executable and the stdio bridge. Real ROMS
+    # and DSK folders are used too when MACAPE_REAL_ROMS_DIR/MACAPE_REAL_DSK_DIR
+    # are set or Downloads/ROMS and Downloads/DSK exist; otherwise that part
+    # is skipped.
+    add_executable(mcp_e2e mcp_e2e.cpp)
+    target_link_libraries(mcp_e2e PRIVATE tuxape_app Qt6::Test)
+    add_dependencies(mcp_e2e tuxape macape-mcp)
+    target_compile_definitions(mcp_e2e PRIVATE
+        MACAPE_MCP_BIN="$<TARGET_FILE:macape-mcp>"
+        MACAPE_APP_BIN="$<TARGET_FILE:tuxape>")
+    add_test(NAME mcp_e2e COMMAND mcp_e2e)
+    set_tests_properties(mcp_e2e PROPERTIES
+        SKIP_RETURN_CODE 77
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen;XDG_CONFIG_HOME=${CMAKE_CURRENT_BINARY_DIR}/config/mcp_e2e")
+
     # The model plugin of sdk/template, built and tested as an author builds
     # it, against this sdk/: the example given to others stays a right one.
     add_test(NAME sdk_template

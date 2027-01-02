@@ -52,10 +52,10 @@ Registro de las mejoras hechas sobre TuxAPE para adaptarlo a macOS.
   - Diagnóstico: `crtc_registers`, `asic_registers`, `fdc_status`, `fdc_log`, `timers_list`, `timers_clear`, `memory_search`, `memory_compare`, `memory_mark_data`.
   - Plugins: `plugins_list` (solo lectura/estado).
 - `session_play` y `library_insert` reconocen sesiones WinAPE, resolviendo ROMs/cartucho/discos sin diálogos modales y devolviendo los elementos que faltan; `applySettings` admite modo silencioso para MCP y se añadieron variantes sin diálogo de cartuchos, C4CPC y sesiones WinAPE.
-- Traducciones es/fr de los textos nuevos; pruebas `tests/mcp.cpp` (servidor y puente stdio) y `tests/mcp_exhaustive.cpp` (protocolo, las 123 herramientas, errores de validación, estado, desconexión, WinAPE y puente sin app).
+- Traducciones es/fr de los textos nuevos; pruebas `tests/mcp.cpp` (servidor y puente stdio), `tests/mcp_exhaustive.cpp` (protocolo, las 123 herramientas, errores de validación, estado, desconexión, WinAPE y puente sin app) y `tests/mcp_e2e.cpp` (app real + puente stdio; usa `MACAPE_REAL_ROMS_DIR`/`MACAPE_REAL_DSK_DIR` o `Downloads/ROMS` y `Downloads/DSK` si existen para cartuchos Plus, librería y DSK reales; si no, omite esa parte).
 - Pruebas exhaustivas MCP y correcciones: negociación de versión, `-32600` para JSON válido no objeto, cierre de clientes al parar, validación de esquema, carreras de `tap` en teclas, rangos de registros, filtro IO, `pass_count` negativo, guardado de disco de solo lectura, rutas vacías, `session_play` durante grabación, `seek_block` fuera de rango, usuarios CP/M 0-15, errores de almacenamiento del ensamblador y selección de pestaña al ensamblar/ejecutar.
 - Empaquetado macOS verificado con `macape-mcp` dentro de `Contents/MacOS` y `QtNetwork` resuelto por `@loader_path`/`@rpath`.
 
 ## Pruebas
 
-- Suite de pruebas ampliada y actualizada para configuración, ROMs, variables nuevas y MCP; 81/81 tests en verde (con los omitidos habituales por falta de ROMs de test).
+- Suite de pruebas ampliada y actualizada para configuración, ROMs, variables nuevas y MCP; 82/82 tests en verde (con los omitidos habituales por falta de ROMs de test).
